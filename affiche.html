@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#2D3A8C;--deep:#1E2766;--coral:#E8453C}
+body{width:1080px;height:1350px;font-family:Montserrat,sans-serif;background:var(--navy);overflow:hidden}
+.poster{position:relative;width:1080px;height:1350px;background:linear-gradient(160deg,#34429a 0%,var(--navy) 45%,var(--deep) 100%);color:#fff;overflow:hidden}
+.top{position:absolute;top:0;left:0;right:0;height:190px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 70px;border-bottom:8px solid var(--coral)}
+.top img{height:118px}
+.badge{background:var(--coral);color:#fff;font-weight:900;font-size:34px;letter-spacing:4px;padding:16px 30px;border-radius:14px;transform:rotate(-3deg);box-shadow:0 8px 0 #b8322b}
+.ring{position:absolute;border-radius:50%;border:60px solid rgba(255,255,255,.05)}
+.r1{width:700px;height:700px;right:-260px;top:260px}
+.r2{width:420px;height:420px;left:-200px;bottom:120px;border-color:rgba(232,69,60,.18)}
+.content{position:absolute;top:250px;left:70px;right:70px}
+.kicker{font-weight:700;font-size:30px;letter-spacing:6px;text-transform:uppercase;color:#ffb3ae}
+h1{font-weight:900;font-size:92px;line-height:1.02;margin-top:18px;letter-spacing:-1px}
+h1 span{color:var(--coral)}
+.mock{position:absolute;right:70px;top:420px;width:330px;height:225px;transform:rotate(4deg);background:#fff;border-radius:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);overflow:hidden}
+.mock .bar{height:34px;background:#eef0f8;display:flex;gap:9px;align-items:center;padding:0 14px}
+.mock .bar i{width:12px;height:12px;border-radius:50%;background:#cfd3e6}
+.mock .bar i:first-child{background:var(--coral)}
+.mock .hero{margin:16px;height:66px;border-radius:10px;background:linear-gradient(120deg,var(--navy),#4a59b8)}
+.mock .l{height:12px;border-radius:6px;background:#e3e6f2;margin:12px 18px}
+.mock .l.s{width:55%}.mock .btn{width:110px;height:28px;border-radius:8px;background:var(--coral);margin:16px 18px}
+.price{position:absolute;left:70px;top:640px}
+.price .lbl{font-weight:600;font-size:30px;color:#c9cff0}
+.price .amount{font-weight:900;font-size:170px;line-height:.95;letter-spacing:-4px}
+.price .cur{display:inline-block;background:var(--coral);font-weight:800;font-size:44px;padding:8px 22px;border-radius:10px;margin-top:14px}
+.feats{position:absolute;left:70px;right:70px;top:1000px;display:flex;gap:18px}
+.feat{flex:1;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:20px 18px;font-weight:700;font-size:25px;line-height:1.25;display:flex;align-items:center;gap:12px}
+.feat b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--coral);display:grid;place-items:center;font-size:22px}
+.note{position:absolute;left:70px;top:1128px;font-weight:500;font-size:23px;color:#c9cff0;font-style:italic}
+.foot{position:absolute;left:0;right:0;bottom:0;height:130px;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 70px;font-weight:700;font-size:25px}
+.foot .cta{background:var(--navy);color:#fff;padding:14px 24px;border-radius:12px;font-weight:800;font-size:26px}
+.foot div{line-height:1.45}
+.foot small{display:block;color:var(--coral);font-size:22px;font-weight:700}
+</style></head><body>
+<div class="poster">
+  <div class="ring r1"></div><div class="ring r2"></div>
+  <div class="top"><img src="logo.png" alt="Nasir Consulting"><div class="badge">PROMO</div></div>
+  <div class="content">
+    <div class="kicker">Offre spéciale</div>
+    <h1>Votre site web<br><span>vitrine</span></h1>
+  </div>
+  <div class="price">
+    <div class="lbl">à seulement</div>
+    <div class="amount">100 000</div>
+    <div class="cur">FRS CFA</div>
+  </div>
+  <div class="mock"><div class="bar"><i></i><i></i><i></i></div><div class="hero"></div><div class="l"></div><div class="l s"></div><div class="btn"></div></div>
+  <div class="feats">
+    <div class="feat"><b>✓</b>Adapté au mobile</div>
+    <div class="feat"><b>✓</b>Image professionnelle</div>
+    <div class="feat"><b>✓</b>Votre activité en ligne</div>
+  </div>
+  <div class="note">* Nom de domaine et hébergement non inclus</div>
+  <div class="foot">
+    <div>📞 +221 77 592 43 33<small>partners@nasirconsulting.com</small></div>
+    <div style="text-align:right">nasirconsulting.com<small>@nasirconsulting</small></div>
+  </div>
+</div>
+</body></html>
