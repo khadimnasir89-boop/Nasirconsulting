@@ -44,7 +44,7 @@ def b(G, f):
     q = (-dirv).to_track_quat('Z', 'Y'); q = q @ Euler((-.42*k+s*2.2, .95*k-s*2.4, -.26*k+s*1.5)).to_quaternion()
     # le viseur est centré sur le QR : léger décalage vertical de l'écran
     phone.location = p; phone.rotation_mode = 'XYZ'; phone.rotation_euler = q.to_euler()
-    look(pos, pos+dirv, 40, 2.6 if f < 100 else 4, p)
+    look(pos, pos+dirv, 40, 2.6*(4/2.6)**(lambda x: x*x*(3-2*x))(max(0, min(1, (f-92)/20))), p)
     im = f'{F}/tex/viseur/{max(0,min(138,f)):04d}.png'
     if os.path.exists(im): G['screen'](im)
 

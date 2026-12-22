@@ -4,7 +4,7 @@ import sys, os, re, numpy as np, cv2, hashlib
 F, SRC, OUT, W, H = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); part, parts = (int(sys.argv[6]), int(sys.argv[7])) if len(sys.argv) > 7 else (0, 1)
 sys.path.insert(0, F+'/src'); from develop import lire, develop
 cv2.setNumThreads(1); os.makedirs(F+'/'+OUT, exist_ok=True)
-LEN = {'A': 138, 'B': 139, 'CK': 52, 'CR': 52, 'CS': 139, 'D': 139}; EXPO = {'A': 1.12, 'B': 1.06, 'CK': 1.08, 'CR': 1.08, 'CS': 1.12, 'D': 1.10}
+LEN = {'A': 138, 'B': 139, 'CK': 52, 'CR': 52, 'CS': 139, 'D': 139}; EXPO = {'A': 1.22, 'B': 1.06, 'CK': 1.08, 'CR': 1.08, 'CS': 1.12, 'D': 1.10}
 FLOU = {'D': .5, 'CK': .4, 'CR': .4, 'CS': .4}
 dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 gris = lambda im: cv2.cvtColor((np.clip(im, 0, 1)*255).astype(np.uint8), cv2.COLOR_BGR2GRAY)
@@ -15,7 +15,10 @@ def charge(n, f):
 def milieu(a, b, t):
     ga, gb = gris(a), gris(b); ab = dis.calc(ga, gb, None); ba = dis.calc(gb, ga, None)
     if np.percentile(np.hypot(ab[..., 0], ab[..., 1]), 99) > 160: return a if t < .5 else b
-    return warp(a, ab, -t)*(1-t)+warp(b, ba, -(1-t))*t
+    # ab : déplacement a vers b. Une lumière qui s'allume trompe le flot : on mélange alors simplement les deux images.
+    x, y = warp(a, ab, -t), warp(b, ba, -(1-t))
+    m = a*(1-t)+b*t if np.abs(cv2.GaussianBlur(x-y, (0, 0), 12)).mean() > .006 else x*(1-t)+y*t
+    return np.clip(m+(m-cv2.GaussianBlur(m, (0, 0), 1.0))*.32, 0, 1)
 # --- vapeur au-dessus du plat (plan CS) : deux nappes de bruit qui montent, placées avec la caméra du plan
 T0 = .75; io = lambda x, p: (lambda x: .5*(2*x)**p if x < .5 else 1-.5*(2-2*x)**p)(max(0, min(1, x)))
 def nappe(seed, n=1024):
@@ -35,8 +38,8 @@ def vapeur(im, f):
     r = foc*.052/np.linalg.norm(pl-pos)*(1+.9*np.clip(v, 0, 1.4)); u = (xx-cx-(tx-cx)*np.clip(v, 0, 2)-np.sin(v*3.1-t*1.3)*.16*r*np.clip(v, 0, 1))/r
     q = 210/hh; mx = lambda a: np.mod(a, 1023).astype(np.float32); wrp = cv2.remap(NAP[1], mx(xx*q*.5+90), mx(yy*q*.5+t*60), cv2.INTER_LINEAR)*26
     a = cv2.remap(NAP[0], mx(xx*q+wrp), mx(yy*q+t*150), cv2.INTER_LINEAR); b = cv2.remap(NAP[1], mx(xx*q*1.3-wrp+300), mx(yy*q*1.1+t*205), cv2.INTER_LINEAR)
-    d = np.clip(a*.6+b*.6+.15, 0, 2.2)**1.5*np.exp(-(u**2)*1.5)*np.clip(v/.16, 0, 1)*np.clip((1.15-v)/.8, 0, 1)**1.3*k*np.clip((f-14)/40, 0, 1)
-    d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3.5*W/1920)*.17; c = np.array([.72, .86, 1.], np.float32); return 1-(1-im)*(1-np.clip(d, 0, .55)[..., None]*c)
+    d = np.clip(a*.55+b*.55+.75, 0, 2.4)**1.25*np.exp(-(u**2)*1.3)*np.clip((v+.12)/.3, 0, 1)*np.clip((1.2-v)/.95, 0, 1)**1.4*k*np.clip((f-14)/40, 0, 1)
+    d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3.5*W/1920)*.115; c = np.array([.72, .86, 1.], np.float32); return 1-(1-im)*(1-np.clip(d, 0, .55)[..., None]*c)
 for n in LEN:
     fs = sorted(int(m.group(1)) for x in os.listdir(F+'/'+SRC) if (m := re.fullmatch(n+r'(\d{4})\.exr', x)) and os.path.getsize(F+'/'+SRC+'/'+x) > 1000)
     if not fs: continue

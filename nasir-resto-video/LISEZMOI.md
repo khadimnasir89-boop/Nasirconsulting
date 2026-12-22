@@ -2,6 +2,9 @@
 
 Film de 46 secondes, 1920 × 1080, 30 images par seconde, sans voix. Il se comprend aussi sans le son.
 
+- `nasir-resto-film-1080p.mp4` : site, YouTube, Facebook, LinkedIn, écran de présentation (36 Mo).
+- `nasir-resto-film-whatsapp.mp4` : envoi direct sur WhatsApp (12 Mo, 1280 × 720).
+
 ## Ce que montre le film
 
 1. La nuit tombe sur une terrasse. « Ce soir, la table 5 a faim. »
@@ -33,7 +36,7 @@ Les sources sont dans `source/`. Ordre des étapes :
 1. `textures.js`, `ecrans.py`, `viseur.js` : images posées sur les objets 3D.
 2. `rendu.sh` (`scene.py`, `plans.py`) : plans 3D avec Blender (module Python `bpy`).
 3. `plaques.py`, `fond.py` : développement, images intermédiaires, vapeur et mise au point.
-4. `construire.js`, `tourner.sh` : page du film et rendu des images avec Playwright.
+4. `construire.js`, `tourner.sh` : page du film et rendu des images avec Playwright. `plan.sh` enchaîne les étapes 3 et 4 pour un plan.
 5. `sons.py`, `mixage.py` : bruitages et mixage.
 6. `monter.sh` : assemblage final avec ffmpeg.
 
