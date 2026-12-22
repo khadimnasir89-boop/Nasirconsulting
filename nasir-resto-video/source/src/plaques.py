@@ -31,15 +31,16 @@ def vapeur(im, f):
     global NAP
     if NAP is None: NAP = (nappe(3), nappe(8))
     e = io(f/150, 1.6); L = lambda a, b, t: np.array(a)*(1-t)+np.array(b)*t
-    pos, tgt = L((-.22, -.62, .955), (-.30, -.60, 1.0), e), L((-.045, -.085, .8), (-.07, -.08, .79), e); z = tgt-pos; z /= np.linalg.norm(z); x = np.cross(z, (0, 0, 1)); x /= np.linalg.norm(x); y = np.cross(x, z)
-    k = 1-(1-max(0, min(1, (f-6)/16)))**2.6; pl = np.array((-.145, -.115, T0+.03))+np.array((-.42, .10, .11))*(1-k); foc = 46/36*max(W, H*16/9)
+    VERT = H > W; foc = 70/36*W if VERT else 46/36*W; plat = (-.012, -.262, T0+.03) if VERT else (-.145, -.115, T0+.03); av = (-.42, .06, .11) if VERT else (-.42, .10, .11)
+    pos, tgt = (L((-.085, -.655, 1.045), (-.115, -.64, 1.075), e), L((.026, -.130, .812), (.014, -.140, .804), e)) if VERT else (L((-.22, -.62, .955), (-.30, -.60, 1.0), e), L((-.045, -.085, .8), (-.07, -.08, .79), e)); z = tgt-pos; z /= np.linalg.norm(z); x = np.cross(z, (0, 0, 1)); x /= np.linalg.norm(x); y = np.cross(x, z)
+    k = 1-(1-max(0, min(1, (f-6)/16)))**2.6; pl = np.array(plat)+np.array(av)*(1-k)
     def pr(p): d = p-pos; return W/2+foc*(d@x)/(d@z), H/2-foc*(d@y)/(d@z)
     cx, cy = pr(pl); tx, ty = pr(pl+np.array((.015, 0, .20))); hh = cy-ty; v = (cy-yy)/hh; t = f/30
     r = foc*.052/np.linalg.norm(pl-pos)*(1+.9*np.clip(v, 0, 1.4)); u = (xx-cx-(tx-cx)*np.clip(v, 0, 2)-np.sin(v*3.1-t*1.3)*.16*r*np.clip(v, 0, 1))/r
     q = 210/hh; mx = lambda a: np.mod(a, 1023).astype(np.float32); wrp = cv2.remap(NAP[1], mx(xx*q*.5+90), mx(yy*q*.5+t*60), cv2.INTER_LINEAR)*26
     a = cv2.remap(NAP[0], mx(xx*q+wrp), mx(yy*q+t*150), cv2.INTER_LINEAR); b = cv2.remap(NAP[1], mx(xx*q*1.3-wrp+300), mx(yy*q*1.1+t*205), cv2.INTER_LINEAR)
     d = np.clip(a*.55+b*.55+.75, 0, 2.4)**1.25*np.exp(-(u**2)*1.3)*np.clip((v+.12)/.3, 0, 1)*np.clip((1.2-v)/.95, 0, 1)**1.4*k*np.clip((f-14)/40, 0, 1)
-    d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3.5*W/1920)*.115; c = np.array([.72, .86, 1.], np.float32); return 1-(1-im)*(1-np.clip(d, 0, .55)[..., None]*c)
+    d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3.5*max(W, H)/1920)*.115; c = np.array([.72, .86, 1.], np.float32); return 1-(1-im)*(1-np.clip(d, 0, .55)[..., None]*c)
 for n in LEN:
     fs = sorted(int(m.group(1)) for x in os.listdir(F+'/'+SRC) if (m := re.fullmatch(n+r'(\d{4})\.exr', x)) and os.path.getsize(F+'/'+SRC+'/'+x) > 1000)
     if not fs: continue

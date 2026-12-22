@@ -249,7 +249,7 @@ def clone(e):
 floor = obj('sol', [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)], M['sol'])
 PX, PY = 1.62, 1.62
 wide = SHOT == 'D'
-COLS, ROWS = (range(-4, 5), range(-3, 4)) if wide else (range(-2, 3), range(0, 4))
+COLS, ROWS = ((range(-3, 4), range(-5, 6)) if VERT else (range(-4, 5), range(-3, 4))) if wide else (range(-2, 3), range(0, 4))
 table = make_table(); chair = make_chair()
 lamp = make_lamp(); glass = make_glass(); support = make_card()
 TABLES = []; LAMPS = []
@@ -260,7 +260,7 @@ for iy in ROWS:
         t = table if hero else clone(table); t.location = o
         for sx, rz in ((-1, math.pi/2), (1, -math.pi/2)):
             c = clone(chair); c.location = o+Vector((sx*.60, .02, 0)); c.rotation_euler.z = rz
-        l = lamp if hero else clone(lamp); l.location = o+Vector((-.24, .20, T))
+        l = lamp if hero else clone(lamp); l.location = o+Vector((-.15, .23, T) if VERT and hero and not wide else (-.24, .20, T))
         if not hero:
             for q in l.children:
                 if q.name.startswith('abatjour'): q.material_slots[0].link = 'OBJECT'; q.material_slots[0].material = M['abat2']
@@ -268,7 +268,7 @@ for iy in ROWS:
         if not hero:
             g = clone(glass); g.location = o+Vector((.24, -.12, T))
         TABLES.append((ix, iy, o))
-        LAMPS.append((hero, light('lampe', 'POINT', o+Vector((-.24, .20, T+.195)), (2.6 if hero else 2.0), (1, .56, .25), .035)))
+        LAMPS.append((hero, light('lampe', 'POINT', o+Vector((-.15, .23, T+.195) if VERT and hero and not wide else (-.24, .20, T+.195)), (2.6 if hero else 2.0), (1, .56, .25), .035)))
 D.objects.remove(chair) if False else setattr(chair, 'location', (0, -40, 0))
 glass.location = (.215, -.03, T); glass.rotation_euler.z = .4
 # guirlandes
@@ -301,13 +301,13 @@ def pool_mat(k):
 # ---------- caméra ----------
 cd = D.cameras.new('cam'); cam = D.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.dof.use_dof = True; cd.sensor_width = 36; cd.sensor_fit = 'HORIZONTAL'; cd.clip_start = .005; cd.dof.aperture_blades = 0
 def look(pos, tgt, lens, fstop, focus=None, roll=0):
-    pos, tgt = Vector(pos), Vector(tgt); cam.location = pos; q = (tgt-pos).to_track_quat('-Z', 'Y'); cam.rotation_euler = (q @ Euler((0, 0, roll)).to_quaternion()).to_euler(); cd.lens = lens*(.62 if VERT else 1); cd.dof.aperture_fstop = fstop; cd.dof.focus_distance = ((Vector(focus) if focus is not None else tgt)-pos).length
+    pos, tgt = Vector(pos), Vector(tgt); cam.location = pos; q = (tgt-pos).to_track_quat('-Z', 'Y'); cam.rotation_euler = (q @ Euler((0, 0, roll)).to_quaternion()).to_euler(); cd.lens = lens; cd.dof.aperture_fstop = fstop; cd.dof.focus_distance = ((Vector(focus) if focus is not None else tgt)-pos).length
 phone = scr = tex = None
 def screen(path):
     if tex.image.filepath != path:
         old = tex.image; tex.image = D.images.load(path, check_existing=True)
 
-sys.path.insert(0, F+'/src'); import plans
+sys.path.insert(0, F+'/src'); import plans; plans.VERT = VERT
 setup, frame, N_ = plans.PLANS[SHOT]
 G = globals()
 setup(G)

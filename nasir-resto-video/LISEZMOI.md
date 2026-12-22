@@ -1,9 +1,13 @@
 # Film de présentation Nasir Resto
 
-Film de 46 secondes, 1920 × 1080, 30 images par seconde, sans voix. Il se comprend aussi sans le son.
+Film de 46 secondes, 30 images par seconde, sans voix, en horizontal (16:9) et en vertical (9:16). Il se comprend aussi sans le son.
 
 - `nasir-resto-film-1080p.mp4` : site, YouTube, Facebook, LinkedIn, écran de présentation (36 Mo).
 - `nasir-resto-film-whatsapp.mp4` : envoi direct sur WhatsApp (12 Mo, 1280 × 720).
+- `nasir-resto-film-vertical-1080x1920.mp4` : TikTok, Reels, Shorts et stories (37 Mo).
+- `nasir-resto-film-vertical-whatsapp.mp4` : statut et envoi WhatsApp (12 Mo, 720 × 1280).
+
+Le vertical n'est pas un recadrage : chaque plan 3D a son propre cadrage. Les phrases laissent libres 380 px en bas et 120 px à droite, là où TikTok et Instagram affichent le pseudo, la légende et les boutons.
 
 ## Ce que montre le film
 
@@ -37,6 +41,7 @@ Les sources sont dans `source/`. Ordre des étapes :
 2. `rendu.sh` (`scene.py`, `plans.py`) : plans 3D avec Blender (module Python `bpy`).
 3. `plaques.py`, `fond.py` : développement, images intermédiaires, vapeur et mise au point.
 4. `construire.js`, `tourner.sh` : page du film et rendu des images avec Playwright. `plan.sh` enchaîne les étapes 3 et 4 pour un plan.
+   Pour le vertical : `rendu-v.sh`, puis `plan-v.sh`, avec les mêmes sources (elles s'adaptent quand la hauteur dépasse la largeur).
 5. `sons.py`, `mixage.py` : bruitages et mixage.
 6. `monter.sh` : assemblage final avec ffmpeg.
 

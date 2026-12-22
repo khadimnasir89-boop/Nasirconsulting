@@ -3,6 +3,7 @@ import math, os
 from mathutils import Vector, Euler, Quaternion
 import os as _os; F = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 BLUR = {'B': True}
+VERT = False  # cadrage 9:16, fixé par scene.py
 T = .75
 def io(x, p=3): x = max(0, min(1, x)); return .5*(2*x)**p if x < .5 else 1-.5*(2-2*x)**p
 def out(x, p=3): x = max(0, min(1, x)); return 1-(1-x)**p
@@ -22,6 +23,8 @@ def a(G, f):
         if o.name.startswith('applique'): o.data.energy = 90*(.10+.90*on(f, 45, 8))
     e = out(f/138, 1.7)
     pos = V(-.30, -.66, .872).lerp(V(-.06, -.55, .865), e); tgt = V(-.085, .10, .868).lerp(V(-.012, .10, .866), e)
+    if VERT:
+        pos = V(-.13, -.84, .905).lerp(V(.01, -.66, .890), e); tgt = V(-.030, .14, .900).lerp(V(-.010, .14, .896), e); return G['look'](pos, tgt, 76, 2.8, (.10, .115, .83))
     G['look'](pos, tgt, 44, 1.8, (.10, .115, .83))
 
 # B : le téléphone entre, vise le QR code, puis la caméra plonge dans l'écran.
@@ -29,7 +32,7 @@ QR_W = .62   # largeur du QR dans le viseur, en fraction de l'écran
 def b_dist(f):  # distance caméra -> écran
     d0 = .37-.012*out(f/112)
     if f <= 108: return d0
-    u = (f-108)/30.5; return d0*math.exp(-1.62*u**2.6)
+    u = (f-108)/30.5; return d0*math.exp(-(1.42 if VERT else 1.62)*u**2.6)
 def b_set(G):
     G['key'].data.energy = 9; G['phone'], G['scr'], G['tex'] = G['make_phone'](F+'/tex/viseur/0000.png', 1.0)
 def b(G, f):
@@ -44,7 +47,7 @@ def b(G, f):
     q = (-dirv).to_track_quat('Z', 'Y'); q = q @ Euler((-.42*k+s*2.2, .95*k-s*2.4, -.26*k+s*1.5)).to_quaternion()
     # le viseur est centré sur le QR : léger décalage vertical de l'écran
     phone.location = p; phone.rotation_mode = 'XYZ'; phone.rotation_euler = q.to_euler()
-    look(pos, pos+dirv, 40, 2.6*(4/2.6)**(lambda x: x*x*(3-2*x))(max(0, min(1, (f-92)/20))), p)
+    look(pos, pos+dirv, 72 if VERT else 40, (1.7 if VERT else 1)*2.6*(4/2.6)**(lambda x: x*x*(3-2*x))(max(0, min(1, (f-92)/20))), p)
     im = f'{F}/tex/viseur/{max(0,min(138,f)):04d}.png'
     if os.path.exists(im): G['screen'](im)
 
@@ -67,15 +70,24 @@ def c_shot(img0, imgdir, cam, k0, k1):
         jet(G, k0, k1, f); cam(G, f)
     return st, fr
 def cam_k(G, f):
-    e = f/52; pos = V(-.115, -.50, .905).lerp(V(-.085, -.46, .898), e); G['look'](pos, V(-.036, -.10, .8515), 50, 2.4, (.045, -.128, .82))
+    e = f/52
+    if VERT: return G['look'](V(-.105, -.52, .905).lerp(V(-.075, -.48, .898), e), V(.040, -.125, .806), 84, 3.6, (.045, -.128, .82))
+    pos = V(-.115, -.50, .905).lerp(V(-.085, -.46, .898), e); G['look'](pos, V(-.036, -.10, .8515), 50, 2.4, (.045, -.128, .82))
 def cam_r(G, f):
-    e = f/52; pos = V(.225, -.46, .868).lerp(V(.195, -.43, .865), e); G['look'](pos, V(.004, -.10, .8500), 50, 2.4, (.045, -.128, .82))
+    e = f/52
+    if VERT: return G['look'](V(.215, -.48, .872).lerp(V(.185, -.45, .868), e), V(.046, -.125, .806), 80, 3.6, (.045, -.128, .82))
+    pos = V(.225, -.46, .868).lerp(V(.195, -.43, .865), e); G['look'](pos, V(.004, -.10, .8500), 50, 2.4, (.045, -.128, .82))
 def s_set(G):
     c_common(G, F+'/tex/nuit-ready.png'); G['plat'] = G['make_plate'](); G['key'].data.energy = 14; G['rim'].data.energy = 1.2; G['jet'].data.energy = .8; G['light']('table', 'AREA', (-.36, .16, 1.0), 4.2, (1, .74, .46), .20, (-.14, -.1, .77)).visible_camera = False
+    if VERT:  # l'assiette passe devant le téléphone
+        G['phone'].location.y += .075; G['glass'].location = V(.066, .012, T); G['jet'].location.y += .06; G['jet'].data.energy = .08; o = [x for x in G['D'].objects if x.type == 'LIGHT' and x.name.startswith('table')][0]; o.location = (-.36, .02, 1.02); o.rotation_euler = (V(0, -.22, .77)-o.location).to_track_quat('-Z', 'Y').to_euler()
 def cam_s(G, f):
     jet(G, 'ready', 'served', f)
     im = f'{F}/tex/ds/{min(f,24):04d}.png'
     if os.path.exists(im): G['screen'](im)
+    if VERT:
+        e = io(f/150, 1.6); G['look'](V(-.085, -.655, 1.045).lerp(V(-.115, -.64, 1.075), e), V(.026, -.130, .812).lerp(V(.014, -.140, .804), e), 70, 7, V(.04, -.055, .82).lerp(V(0, -.235, .785), io((f-45)/50)))
+        k = max(0, out((f-6)/16, 2.6)); G['plat'].location = V(-.012, -.262, T+.0005)+V(-.42, .06, .11)*(1-k); G['plat'].rotation_euler.z = .5+.5*(1-k); return
     e = io(f/150, 1.6); pos = V(-.22, -.62, .955).lerp(V(-.30, -.60, 1.00), e); G['look'](pos, V(-.045, -.085, .800).lerp(V(-.070, -.080, .790), e), 46, 2.8, V(.03, -.128, .80).lerp(V(-.12, -.09, .78), io((f-45)/50)))
     k = out((f-6)/16, 2.6); k = max(0, k); G['plat'].location = V(-.145, -.115, T+.0005)+V(-.42, .10, .11)*(1-k); G['plat'].rotation_euler.z = .5+.5*(1-k)
 
@@ -90,6 +102,8 @@ def d_state(ix, iy, f):
 def d_set(G):
     D = G['D']; G['key'].data.energy = 6; G['rim'].data.energy = 9; G['dos'].data.energy = .3
     for x in (-3.2, 0, 3.2): G['light']('lune', 'AREA', (x, 2.5, 5.2), 34, (.42, .52, 1), 2.6, (x*.6, 0, 0)).visible_camera = False
+    if VERT:
+        for y in (-4.5, 6.5): G['light']('lune', 'AREA', (0, y, 5.2), 34, (.42, .52, 1), 2.6, (0, y*.8, 0)).visible_camera = False
     G['pools'] = {k: G['pool_mat'](k) for k in ORDER}; G['phones'] = {}
     ims = {k: F+f'/tex/nuit-{k}.png' for k in ORDER}; ph, _, _ = G['make_phone'](ims['served'], 1.05); mats = {}
     for k in ORDER: mats[k], _ = G['image_mat']('e-'+k, ims[k], .07, 1.6)
@@ -105,12 +119,12 @@ def d(G, f):
         k = d_state(ix, iy, f); scr.data.materials[0] = G['emats'][k]; pl.data.materials[0] = G['pools'][k][0]
     u = f/138; g = io(u, 2.2)
     for k in ORDER: G['pools'][k][1].inputs[1].default_value = (.10+1.05*g)*(1 if k != 'ready' else .8)
-    dist = .95*math.exp(math.log(12.2/.95)*io(u, 1.7)); el = math.radians(18+72*io((u-.12)/.88, 2.0))
+    d0, d1 = (1.22, 9.3) if VERT else (.95, 12.2); dist = d0*math.exp(math.log(d1/d0)*io(u, 1.7)); el = math.radians(18+72*io((u-.12)/.88, 2.0))
     c = V(0, -.08, .83).lerp(V(0, 0, T), io(u, 2)); pos = c+V(-.10*(1-g)*dist*.6, -math.cos(el)*dist, math.sin(el)*dist)
     cam, cd = G['cam'], G['cd']; dirv = (c-pos).normalized(); up = V(0, 1, 0) if el > 1.2 else V(0, 0, 1)
     z = -dirv; upv = V(0, math.sin(el), math.cos(el)); x = upv.cross(z).normalized(); y = z.cross(x)
     from mathutils import Matrix
-    cam.location = pos; cam.rotation_euler = Matrix((x, y, z)).transposed().to_euler(); cd.lens = 35*(.62 if G['VERT'] else 1); cd.dof.aperture_fstop = 2.8+10*g; cd.dof.focus_distance = dist
+    cam.location = pos; cam.rotation_euler = Matrix((x, y, z)).transposed().to_euler(); cd.lens = 45 if VERT else 35; cd.dof.aperture_fstop = 2.8+10*g; cd.dof.focus_distance = dist
 def v_set(G):
     G['key'].data.energy = 9; G['glass'].location = (.24, .05, T)
 def v(G, f):
