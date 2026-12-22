@@ -2,13 +2,13 @@
 import numpy as np, soundfile as sf, subprocess, json, re, sys
 from scipy.signal import butter, sosfilt, sosfiltfilt
 from common import WORK, FPS
-SR = 48000; N = 31 * SR; rng = np.random.default_rng(5)
+SR = 48000; N = 34 * SR; rng = np.random.default_rng(5)
 m, _ = sf.read(f"{WORK}/audio/score.wav"); mus = np.zeros((N, 2)); X = int(.012 * SR)
 def lay(t0, src, d):      # pose un segment de musique, fondu très court à la coupe (sur le premier temps)
     a, s, n = int(t0 * SR), int(src * SR), int(d * SR); pre = X if a else 0; seg = m[s - pre:s + n].copy(); w = np.ones(len(seg)); w[:2 * X] = np.sin(np.linspace(0, np.pi / 2, 2 * X)) if a else np.linspace(0, 1, 2 * X)
     if a: mus[a - pre:a + X] *= np.cos(np.linspace(0, np.pi / 2, 2 * X))[:, None]; mus[a + X:] = 0
     e = min(N, a - pre + len(seg)); mus[a - pre:e] += (seg * w[:, None])[:e - a + pre]
-lay(0, 12, 26); lay(26, 56, 5)          # montée 12-16 s, drop à 4 s, pause à 20 s, reprise à 22 s, coup final à 28 s
+lay(0, 12, 26); lay(26, 54, 8)          # montée 12-16 s, drop à 4 s, pause à 20 s, reprise à 22 s, coup final à 30 s
 fx = np.zeros((N, 2)); cues = []
 t_ = lambda d: np.arange(int(d * SR)) / SR
 def bp(x, a, b, o=2): return sosfilt(butter(o, [a, min(b, 22000)], "band", fs=SR, output="sos"), x)
@@ -41,7 +41,7 @@ for q, p in ((417, .6), (420, -.6), (424, .4)): W_(q, .34, .45, -18, (p, -p), "r
 add(427, brush(.62), -25, np.linspace(-.5, .5, len(t_(.62))), "écriture"); add(466, brush(.52), -25, np.linspace(-.4, .4, len(t_(.52))), "écriture")
 for q, f in ((510, 640), (525, 720), (540, 800), (555, 900)): add(q, clack(f), -18, .15 * (-1) ** q, "coupe")
 W_(573, .5, .3, -20, 0, "sachet"); add(659 - 2 * 30, swell(2.0), -14, 0, "montée"); add(660, boom(2.0, 100, 34), -8, 0, "reprise"); add(661, beans_(1.6, 100), -16, 0, "gerbe de grains"); W_(696, 1.3, .5, -25, (-.6, .6), "reflet")
-W_(764, .9, .8, -15, 0, "la fente se referme"); add(769, clack(430, .22), -13, 0, "clac"); add(769, boom(.8, 80, 40), -14, 0, "clac grave"); W_(787, .8, .45, -17, 0, "recul"); add(796, brush(.4), -26, 0, "écriture"); add(840, boom(2.2, 84, 32), -13, 0, "final")
+W_(764, .9, .8, -15, 0, "la fente se referme"); add(769, clack(430, .22), -13, 0, "clac"); add(769, boom(.8, 80, 40), -14, 0, "clac grave"); W_(787, .8, .45, -17, 0, "recul"); add(796, brush(.4), -26, 0, "écriture"); add(840, boom(1.4, 84, 36), -18, 0, "téléphone"); W_(895, .7, .6, -15, (.2, -.2), "volet"); add(900, boom(2.2, 84, 32), -12, 0, "final, signature"); add(921, clack(1180), -24, .15, "arc corail")
 fx = sosfiltfilt(butter(2, 28, "high", fs=SR, output="sos"), fx, axis=0)
 g = np.ones(N)                           # la musique s'efface légèrement sous les gros contacts
 for f in (120, 660): a = int(f / FPS * SR); k = t_(.5); g[a:a + len(k)] *= 1 - .22 * np.exp(-k * 9)

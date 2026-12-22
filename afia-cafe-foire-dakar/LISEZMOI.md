@@ -1,4 +1,4 @@
-# Afia Café · Foire de Dakar — film vertical 31 s
+# Afia Café · Foire de Dakar — film vertical 34 s
 
 1080 × 1920, 30 i/s, H.264 / AAC, −14 LUFS. Montage calé sur 120 BPM (1 temps = 15 images).
 
@@ -14,15 +14,16 @@
 | 0:19 | Le sachet en main devient le visuel produit | IMG_9023 |
 | 0:22 | Visuel produit animé | image fournie |
 | 0:25 | La fente se referme, logo, Foire de Dakar, téléphone | — |
+| 0:30 | « Vidéo réalisée par Nasir Consulting », nasirconsulting.com | `logo.png` |
 
 ## Reconstruire
 
 Les rushs, la musique et les fichiers intermédiaires ne sont pas dans le dépôt. Convertir les rushs avec `convert.sh`
 puis placer la musique dans `$AFIA_WORK/audio/score.wav`, puis dans `src/` :
 `track.py`, `solve.py`, `assets.py`, `logo_hd.py`, `geo.py`, `look.py`, `layers.py`, `cache.sh`, `render.sh`, `sound.py`.
-Textes, minutage et couleurs : `film.py`.
+Textes, minutage et couleurs : `film.py`. Carton Nasir Consulting : `signature.py` (`SIGNATURE=0` pour rendre le film sans ce carton).
 
 ## Crédits
 
 - Musique : création originale générée avec ElevenLabs Music pour ce film. Bruitages : synthèse (`sound.py`).
-- Police : Jost (SIL Open Font License). Logo et slogan : relevés sur le comptoir du stand.
+- Polices : Jost et Montserrat (SIL Open Font License). Logo et slogan : relevés sur le comptoir du stand.

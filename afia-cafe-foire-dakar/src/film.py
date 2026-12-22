@@ -1,9 +1,9 @@
-"""Afia Café · Foire de Dakar — moteur du film (1080x1920, 30 i/s, 31 s, 120 BPM : 1 temps = 15 images)."""
-import sys, subprocess, cv2, numpy as np
+"""Afia Café · Foire de Dakar — moteur du film (1080x1920, 30 i/s, 34 s, 120 BPM : 1 temps = 15 images)."""
+import os, sys, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from common import WORK, TRACK, CACHE, W, H, FPS
 cv2.setNumThreads(1)
-N = 930; A = f"{WORK}/assets"
+N = 1020; A = f"{WORK}/assets"
 CREAM = np.array([246, 230, 204.]); COFFEE = np.array([30, 15, 9.]); BURG = np.array([58, 24, 26.])
 
 # ---------- outils ----------
@@ -406,7 +406,6 @@ def finish(img, f):
     q = cv2.resize(img, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hi = np.clip(q - 212, 0, 60); g = cv2.GaussianBlur(hi, (0, 0), 6) * .30 + cv2.GaussianBlur(hi, (0, 0), 26) * .34
     img = img + cv2.resize(g, (W, H)) * np.array([1.12, .80, .52], np.float32); img = img * (VIG if f < 744 else VIG ** .6)[..., None]
     if f < 4: img = img * out3((f + 2) / 6)
-    if f > 918: img = img * (1 - sm(seg(f, 918, 929)))
     lum = img.mean(-1) / 255; n = GR[f % 6] * (1 if f % 2 else -1); img = img + (n * (3.4 - 2.0 * np.clip(lum, 0, 1)))[..., None]
     return np.clip(img + .5, 0, 255).astype(np.uint8)
 def frame(f):
@@ -414,7 +413,10 @@ def frame(f):
     for k in range(n): acc = acc + scene(f + (0 if n == 1 else (k / (n - 1) - .5) * .55))
     img = (acc / n).astype(np.float32)
     img = beans(img, f, 119, 11, 18, (540, 930), 1.0, 40); img = beans(img, f, 660, 23, 20, (520, 1000), 1.05, 56)
-    img = counter(img, f); img = tagline(img, f); return finish(img, f)
+    img = counter(img, f); img = tagline(img, f); return sign(finish(img, f), f)
+def sign(img, f):          # carton « réalisée par » (SIGNATURE=0 : version sans signature)
+    if f < 886 or os.environ.get("SIGNATURE") == "0": return img
+    sys.modules.setdefault("film", sys.modules[__name__]); import signature; return signature.card(img, f)
 if __name__ == "__main__":
     if sys.argv[1] == "stills":
         fs = [int(x) for x in sys.argv[3].split(",")]; s = float(sys.argv[4]) if len(sys.argv) > 4 else .3
