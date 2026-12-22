@@ -1,0 +1,23 @@
+/* Cartes de table imprimées. */
+@page { size: A4; margin: 0; }
+body { background: var(--mist); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; max-width: 210mm; margin: 0 auto; padding: 1.5rem 1rem; }
+.tools h1 { font-size: 1.5rem; margin-bottom: .3rem; }
+.tools p { max-width: 60ch; }
+main { overflow-x: auto; }
+.a4 { width: 210mm; height: 297mm; margin: 0 auto 8mm; display: grid; grid-template: 1fr 1fr / 1fr 1fr; background: #fff; }
+.a6 { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; overflow: hidden; outline: .2mm dashed #b9bed2; text-align: center; }
+.a6 header { width: 100%; min-height: 21mm; display: flex; align-items: center; justify-content: center; gap: 3mm; padding: 3mm 6mm; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: 15pt; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.a6 header img { height: 14mm; max-width: 24mm; object-fit: contain; background: #fff; border-radius: 1.5mm; }
+.a6 h2 { padding: 5mm 5mm 0; font-size: 31pt; font-weight: 850; font-stretch: 118%; line-height: 1; overflow-wrap: anywhere; }
+.qr { width: 90mm; align-self: center; }
+.qr svg { display: block; width: 100%; height: auto; }
+.a6 p { padding: 0 8mm 7mm; font-size: 10.5pt; line-height: 1.35; }
+.a6 strong { display: block; font-size: 14pt; font-weight: 750; }
+@media print {
+	body { background: #fff; }
+	.tools { display: none; }
+	main { overflow: visible; }
+	.a4 { margin: 0; break-after: page; }
+	.a4:last-child { break-after: auto; }
+}
