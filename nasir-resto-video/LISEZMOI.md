@@ -1,0 +1,40 @@
+# Film de présentation Nasir Resto
+
+Film de 46 secondes, 1920 × 1080, 30 images par seconde, sans voix. Il se comprend aussi sans le son.
+
+## Ce que montre le film
+
+1. La nuit tombe sur une terrasse. « Ce soir, la table 5 a faim. »
+2. Un téléphone lit le QR code. « Elle scanne. » Le nom Nasir Resto apparaît.
+3. « Elle choisit. », « Elle commande. » : les vrais écrans du client.
+4. « Vous recevez. » : le vrai tableau du gérant.
+5. « Elle suit tout, en direct. » : en cuisine, prête, servie.
+6. « Elle paie comme elle veut. » : Wave, Orange Money, Mixx by Yas ou espèces.
+7. « Et toute la salle avec elle. » : vue du dessus, une couleur par étape.
+8. « Un QR code par table. », « Vos plats. », « Vos prix. », « Vous gérez tout. »
+9. Carte de fin : QR code, logo, téléphone, e-mail et site.
+
+## Ce qui est réel et ce qui est reconstitué
+
+- Les écrans viennent de l'application installée en local : même code, mêmes textes, mêmes couleurs. Leurs animations sont accélérées pour le film.
+- Le restaurant, les tables, le téléphone et le plat sont des images de synthèse.
+- « Chez Awa », les prénoms, les plats, les prix et les heures sont des exemples.
+- Le QR code de la carte de fin et celui de la table 5 ouvrent https://nasirconsulting.com. Les autres QR codes sont décoratifs.
+
+## Son
+
+- Musique : créée avec ElevenLabs Music depuis le compte de Nasir Consulting. Vérifiez les droits d'usage commercial de votre abonnement avant une diffusion payante.
+- Bruitages : synthétisés pour ce film. L'alerte du gérant et le carillon du client sont ceux de l'application.
+
+## Refaire le film
+
+Les sources sont dans `source/`. Ordre des étapes :
+
+1. `textures.js`, `ecrans.py`, `viseur.js` : images posées sur les objets 3D.
+2. `rendu.sh` (`scene.py`, `plans.py`) : plans 3D avec Blender (module Python `bpy`).
+3. `plaques.py`, `fond.py` : développement, images intermédiaires, vapeur et mise au point.
+4. `construire.js`, `tourner.sh` : page du film et rendu des images avec Playwright.
+5. `sons.py`, `mixage.py` : bruitages et mixage.
+6. `monter.sh` : assemblage final avec ffmpeg.
+
+Pour changer un texte ou un contact, modifiez `film.src.js`, puis reprenez à l'étape 4.

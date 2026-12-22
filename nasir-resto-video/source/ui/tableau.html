@@ -1,0 +1,28 @@
+<body class="espace">
+<header class="bar">
+	<strong class="who" id="who">Chez Awa</strong>
+	<nav id="nav" aria-label="Espace restaurant">
+		<a href="#commandes" aria-current="page">Commandes <b id="nav-new">3</b></a>
+		<a href="#cuisine">Cuisine <b id="nav-kitchen">1</b></a>
+		<a href="#menu">Menu</a>
+		<a href="#tables">Tables et QR</a>
+		<a href="#caisse">Caisse</a>
+		<a href="#reglages">Réglages</a>
+	</nav>
+	<div class="bar-end">
+		<button type="button" class="switch" id="open" role="switch" aria-checked="true"><i></i><span>Commandes ouvertes</span></button>
+		<a href="http://localhost:8080/wp-login.php?action=logout&amp;redirect_to=http%3A%2F%2Flocalhost%3A8080%2Fespace-restaurant%2F&amp;_wpnonce=x">Se déconnecter</a>
+	</div>
+</header>
+<p class="strip strip-off" id="offline" role="status" hidden="">Connexion perdue. Les nouvelles commandes n’arrivent plus sur cet écran. Vérifiez le Wi-Fi.</p>
+<button type="button" class="strip strip-sound" id="sound" hidden="">Appuyez ici pour entendre les nouvelles commandes</button>
+<main id="view" tabindex="-1"><h1 class="sr">Commandes</h1><div class="board"><section class="col" style="--state: var(--new); --on-state: var(--on-new);"><h2>Nouvelles<span class="num">3</span></h2><ul class="tickets"><li class="ticket"><header><div><h3>Table 2</h3><small>Commande 5, Khady</small></div><span class="age num">1 min</span></header><ul class="food"><li><b class="num">2 ×</b><span>Thiakry</span></li></ul><p class="money"><span class="num">2&nbsp;000&nbsp;FCFA</span><span class="no">À payer</span></p><button type="button" class="btn btn-wide go" style="--to: var(--kitchen); --on-to: var(--on-kitchen);">Envoyer en cuisine</button><footer><button type="button" class="text danger">Refuser</button><button type="button" class="text">Encaisser</button></footer></li><li class="ticket"><header><div><h3>Table 3</h3><small>Commande 6, Fatou</small></div><span class="age num">3 min</span></header><ul class="food"><li><b class="num">2 ×</b><span>Thiéboudienne</span></li><li><b class="num">2 ×</b><span>Bissap</span></li></ul><p><mark>Chaise bébé</mark></p><p class="money"><span class="num">8&nbsp;400&nbsp;FCFA</span><span class="no">À payer</span></p><button type="button" class="btn btn-wide go" style="--to: var(--kitchen); --on-to: var(--on-kitchen);">Envoyer en cuisine</button><footer><button type="button" class="text danger">Refuser</button><button type="button" class="text">Encaisser</button></footer></li><li class="ticket"><header><div><h3>Table 5</h3><small>Commande 7, Aïssatou</small></div><span class="age num">0 min</span></header><ul class="food"><li><b class="num">2 ×</b><span>Yassa poulet<br><mark>Sans piment</mark></span></li><li><b class="num">1 ×</b><span>Dibi agneau</span></li></ul><p class="money"><span class="num">10&nbsp;500&nbsp;FCFA</span><span class="no">À payer</span></p><button type="button" class="btn btn-wide go" style="--to: var(--kitchen); --on-to: var(--on-kitchen);">Envoyer en cuisine</button><footer><button type="button" class="text danger">Refuser</button><button type="button" class="text">Encaisser</button></footer></li></ul></section><section class="col" style="--state: var(--kitchen); --on-state: var(--on-kitchen);"><h2>En cuisine<span class="num">1</span></h2><ul class="tickets"><li class="ticket"><header><div><h3>Table 7</h3><small>Commande 4, Omar</small></div><span class="age num">14 min</span></header><ul class="food"><li><b class="num">1 ×</b><span>Thiéboudienne</span></li><li><b class="num">1 ×</b><span>Bouye</span></li></ul><p class="money"><span class="num">4&nbsp;200&nbsp;FCFA</span><span class="no">À payer</span></p><button type="button" class="btn btn-wide go" style="--to: var(--ready); --on-to: var(--on-ready);">Commande prête</button><footer><button type="button" class="text danger">Annuler</button><button type="button" class="text">Encaisser</button></footer></li></ul></section><section class="col" style="--state: var(--ready); --on-state: var(--on-ready);"><h2>Prêtes à servir<span class="num">1</span></h2><ul class="tickets"><li class="ticket"><header><div><h3>Table 6</h3><small>Commande 3</small></div><span class="age num late">7 min</span></header><ul class="food"><li><b class="num">3 ×</b><span>Mafé bœuf</span></li><li><b class="num">3 ×</b><span>Eau minérale</span></li></ul><p class="money"><span class="num">10&nbsp;500&nbsp;FCFA</span><span class="no">À payer</span></p><button type="button" class="btn btn-wide go" style="--to: var(--served); --on-to: var(--on-served);">Servie à table</button><footer><button type="button" class="text danger">Annuler</button><button type="button" class="text">Encaisser</button></footer></li></ul></section><section class="col" style="--state: var(--served); --on-state: var(--on-served);"><h2>Servies, à encaisser<span class="num">1</span></h2><ul class="tickets"><li class="ticket"><header><div><h3>Table 1</h3><small>Commande 2, Moussa</small></div><span class="age num">7 min</span></header><ul class="food"><li><b class="num">2 ×</b><span>Dibi agneau<br><mark>Bien cuit</mark></span></li><li><b class="num">2 ×</b><span>Gingembre</span></li></ul><p class="money"><span class="num">10&nbsp;400&nbsp;FCFA</span><span class="no">À payer</span></p><button type="button" class="btn btn-wide">Encaisser</button></li></ul></section></div></main>
+<div class="toast" id="toast" role="status"></div>
+<dialog class="box" id="box"></dialog>
+
+
+
+
+
+
+</body>
