@@ -4,7 +4,7 @@
 
 | Temps | Plan | Rush |
 |---|---|---|
-| 0:00 | La main range les sachets, l'étagère | IMG_9022, IMG_9021 |
+| 0:00 | La main range les sachets, l’étagère ; mention « Réalisation Nasir Consulting » | IMG_9022, IMG_9021 |
 | 0:02 | Plongée dans le logo, la fente du grain s'ouvre | IMG_9015 |
 | 0:04 | Le stand, « FOIRE DE DAKAR » en café liquide au sol | IMG_9020 |
 | 0:08 | 1 goût, 2 goûts, 3 goûts : le logo reste fixe, le bac change | IMG_9016, 9017, 9018 |
@@ -21,7 +21,7 @@
 Les rushs, la musique et les fichiers intermédiaires ne sont pas dans le dépôt. Convertir les rushs avec `convert.sh`
 puis placer la musique dans `$AFIA_WORK/audio/score.wav`, puis dans `src/` :
 `track.py`, `solve.py`, `assets.py`, `logo_hd.py`, `geo.py`, `look.py`, `layers.py`, `cache.sh`, `render.sh`, `sound.py`.
-Textes, minutage et couleurs : `film.py`. Carton Nasir Consulting : `signature.py` (`SIGNATURE=0` pour rendre le film sans ce carton).
+Textes, minutage et couleurs : `film.py`. Mention d’ouverture et carton Nasir Consulting : `signature.py` (`SIGNATURE=0` pour rendre le film sans signature).
 
 ## Crédits
 

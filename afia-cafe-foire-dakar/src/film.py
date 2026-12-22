@@ -414,9 +414,9 @@ def frame(f):
     img = (acc / n).astype(np.float32)
     img = beans(img, f, 119, 11, 18, (540, 930), 1.0, 40); img = beans(img, f, 660, 23, 20, (520, 1000), 1.05, 56)
     img = counter(img, f); img = tagline(img, f); return sign(finish(img, f), f)
-def sign(img, f):          # carton « réalisée par » (SIGNATURE=0 : version sans signature)
-    if f < 886 or os.environ.get("SIGNATURE") == "0": return img
-    sys.modules.setdefault("film", sys.modules[__name__]); import signature; return signature.card(img, f)
+def sign(img, f):          # mention d'ouverture et carton « réalisée par » (SIGNATURE=0 : version sans signature)
+    if 60 <= f < 886 or os.environ.get("SIGNATURE") == "0": return img
+    sys.modules.setdefault("film", sys.modules[__name__]); import signature; return signature.badge(img, f) if f < 60 else signature.card(img, f)
 if __name__ == "__main__":
     if sys.argv[1] == "stills":
         fs = [int(x) for x in sys.argv[3].split(",")]; s = float(sys.argv[4]) if len(sys.argv) > 4 else .3
