@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 2,
+	"settings": {
+		"appearanceTools": true,
+		"layout": { "contentSize": "44rem", "wideSize": "75rem" },
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"palette": [
+				{ "slug": "encre", "color": "#161a33", "name": "Encre" },
+				{ "slug": "bleu", "color": "#2d3a8c", "name": "Bleu Nasir" },
+				{ "slug": "corail", "color": "#e8453c", "name": "Corail Nasir" },
+				{ "slug": "jaune", "color": "#ffc21a", "name": "Jaune" },
+				{ "slug": "vert", "color": "#13774c", "name": "Vert" },
+				{ "slug": "brume", "color": "#f2f4f9", "name": "Brume" },
+				{ "slug": "blanc", "color": "#ffffff", "name": "Blanc" }
+			]
+		},
+		"typography": {
+			"fontFamilies": [ { "slug": "archivo", "name": "Archivo", "fontFamily": "Archivo, system-ui, sans-serif" } ],
+			"fontSizes": [
+				{ "slug": "petit", "size": "0.9375rem", "name": "Petit" },
+				{ "slug": "normal", "size": "1.0625rem", "name": "Normal" },
+				{ "slug": "grand", "size": "1.3125rem", "name": "Grand" },
+				{ "slug": "titre", "size": "clamp(1.9rem, 3.4vw, 3rem)", "name": "Titre" }
+			]
+		}
+	},
+	"styles": {
+		"elements": {
+			"button": {
+				"color": { "background": "#2d3a8c", "text": "#ffffff" },
+				"border": { "radius": "10px" },
+				"typography": { "fontWeight": "650", "fontSize": "1.0625rem" }
+			}
+		}
+	}
+}
