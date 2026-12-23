@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Agrohouse × Nasir Consulting — motion</title>
+<style>
+@font-face{font-family:Figtree;src:url(a/figtree.woff2);font-weight:300 900}
+@font-face{font-family:Bodoni;src:url(a/bodoni.woff2);font-weight:400 900;font-style:italic}
+@font-face{font-family:PlexMono;src:url(a/mono.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(a/inter.woff2);font-weight:100 900}
+@font-face{font-family:Fredoka;src:url(a/fredoka.woff2);font-weight:300 700}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#0B2B1B;--cream:#FBF7EC;--green:#166A37;--deep:#10482F;--yellow:#FFDA01;--navy:#121A45;--coral:#EA4343;--acc:#C65A00}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#film{position:absolute;inset:0;overflow:hidden;font-family:Figtree,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+.blob{position:absolute;border-radius:50%;left:0;top:0;will-change:transform}
+#grain{position:absolute;inset:0;background:url(a/grain.png);opacity:.045;mix-blend-mode:overlay;z-index:90;pointer-events:none}
+.head{position:absolute;left:0;width:1080px;text-align:center;font-weight:600;letter-spacing:-.022em;line-height:1.08;z-index:30}
+.head .ln{display:block;white-space:nowrap}
+.w{display:inline-block;white-space:pre;will-change:transform,filter,opacity}
+.it{font-family:Bodoni;font-style:italic;font-weight:560;letter-spacing:-.012em;color:var(--acc);font-size:1.07em}
+.mono{font-family:PlexMono;font-weight:500;letter-spacing:.32em;text-transform:uppercase;text-indent:.32em}
+.layer{position:absolute;inset:0}
+/* selection box */
+#sel{border:2.5px solid var(--acc);z-index:31}
+#sel i{position:absolute;width:15px;height:15px;background:var(--cream);border:2.5px solid var(--acc)}
+/* phone */
+#phone{position:absolute;left:278px;top:430px;width:524px;height:1064px;border-radius:78px;background:#0c0f0d;transform-origin:50% 0;z-index:10;
+ box-shadow:0 0 0 2px #2d3430 inset,0 40px 70px -18px rgba(11,43,27,.34),0 110px 150px -40px rgba(11,43,27,.30)}
+#screen{position:absolute;left:12px;top:12px;width:500px;height:1040px;border-radius:66px;overflow:hidden;background:#fcf9f1}
+.pg{position:absolute;left:0;top:60px;width:500px;height:980px;overflow:hidden;background:#fcf9f1}
+.pg img{position:absolute;left:0;top:0;width:500px;display:block}
+#status{position:absolute;left:0;top:0;width:500px;height:60px;background:#fff;z-index:5;font:600 21px Inter;color:#0c0f0d}
+#status span{position:absolute;left:52px;top:20px}
+#status svg{position:absolute;right:40px;top:22px}
+#island{position:absolute;left:180px;top:15px;width:140px;height:35px;border-radius:20px;background:#000;z-index:6}
+.touch{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(11,43,27,.26);border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:8}
+.ring{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid var(--green);z-index:7}
+.pill{position:absolute;left:0;width:1080px;text-align:center;z-index:20}
+.pill b{display:inline-block;background:rgba(255,255,255,.92);border-radius:40px;padding:17px 32px;font-weight:700;font-size:29px;box-shadow:0 16px 34px -10px rgba(11,43,27,.25)}
+.pill b em{font-style:normal;font-weight:500;color:#6d7b71}
+/* quartier popover */
+#pop{position:absolute;left:46px;width:408px;top:0;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 26px 60px -8px rgba(11,43,27,.45),0 0 0 1px rgba(11,43,27,.08);z-index:7;font:500 21px Inter;overflow:hidden;transform-origin:50% 0}
+#pop div{height:56px;line-height:56px;padding:0 24px;border-top:1px solid #edf0ea;position:relative}
+#pop div:first-child{border:0}
+#pop .hl{position:absolute;left:0;right:0;top:0;height:56px;background:#E7F1E4;border:0}
+#pop .ck{position:absolute;right:22px;top:0;color:var(--green);font-weight:700}
+.fruit{position:absolute;width:230px;height:230px;margin:-115px 0 0 -115px;filter:drop-shadow(0 22px 20px rgba(11,43,27,.28))}
+.fruit svg{width:100%;height:100%;overflow:visible}
+/* chat */
+#chat{position:absolute;left:110px;top:500px;width:860px;height:984px;border-radius:44px;background:#EFE8DB;overflow:hidden;z-index:12;box-shadow:0 50px 90px -24px rgba(11,43,27,.36),0 110px 150px -50px rgba(11,43,27,.25)}
+#chat .hd{position:absolute;left:0;right:0;top:0;height:148px;background:var(--deep);color:#fff}
+#chat .av{position:absolute;left:36px;top:26px;width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center}
+#chat .av img{width:80px}
+#chat .hd h4{position:absolute;left:156px;top:34px;font-size:38px;font-weight:700;letter-spacing:-.01em}
+#chat .hd p{position:absolute;left:156px;top:84px;font-size:25px;opacity:.75}
+.bub{position:absolute;border-radius:28px;font-size:32px;line-height:1.36;padding:26px 32px 46px;box-shadow:0 3px 5px rgba(11,43,27,.10)}
+.bub.me{right:32px;background:#D8F5C8;border-top-right-radius:8px;transform-origin:100% 0}
+.bub.they{left:32px;background:#fff;border-top-left-radius:8px;transform-origin:0 0}
+.bub small{position:absolute;right:26px;bottom:13px;font-size:21px;color:#6d8a6b}
+.bub small s{text-decoration:none;color:#3b9fd8;letter-spacing:-.25em;padding-right:.25em}
+.bub hr{border:0;border-top:2px solid rgba(11,43,27,.10);margin:16px 0}
+.typing{padding:26px 30px;height:78px}
+.typing i{position:absolute;top:31px;width:16px;height:16px;border-radius:50%;background:#8b9a8e}
+/* pack card */
+#pack{position:absolute;left:170px;top:476px;width:740px;height:960px;border-radius:46px;background:var(--green);color:#fff;z-index:12;font-family:Inter;box-shadow:0 50px 90px -24px rgba(11,43,27,.5),0 110px 150px -50px rgba(11,43,27,.3)}
+#pack h3{position:absolute;left:48px;top:44px;font:700 58px Fredoka;color:var(--yellow);letter-spacing:-.02em}
+#pack .cnt{position:absolute;left:48px;top:128px;font-weight:700;font-size:35px}
+#pack .bar{position:absolute;left:48px;top:192px;width:644px;height:20px;border-radius:20px;background:rgba(255,255,255,.2);overflow:hidden}
+#pack .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--yellow);border-radius:20px;transform-origin:0 50%}
+#pack .li{position:absolute;left:48px;width:644px;font-size:35px;font-weight:600}
+#pack .li small{font-size:27px;font-weight:400;opacity:.88;padding-left:4px}
+#pack .ok{position:absolute;left:48px;width:644px;top:536px;height:86px;line-height:86px;padding:0 28px;border-radius:22px;background:#E6F3E9;color:var(--green);font-weight:700;font-size:31px}
+#pack .tot{position:absolute;left:48px;width:644px;top:664px;border-top:2px solid rgba(255,255,255,.28);padding-top:30px;font-size:35px;font-weight:700}
+#pack .tot b{position:absolute;right:0;top:14px;font-size:58px;font-weight:800;color:var(--yellow);letter-spacing:-.02em}
+#pack .btn{position:absolute;left:48px;width:644px;top:808px;height:104px;border-radius:60px;background:var(--yellow);color:var(--deep);font-weight:700;font-size:36px;display:grid;place-items:center}
+.cup{position:absolute;width:290px;height:290px;margin:-145px 0 0 -145px;border-radius:46px;border:11px solid #fff;box-shadow:0 28px 46px -12px rgba(11,43,27,.42);object-fit:cover;background:#fff}
+#toast{position:absolute;left:0;width:1080px;top:1486px;text-align:center;z-index:22}
+#toast b{display:inline-block;background:var(--deep);color:#fff;font-weight:600;font-size:34px;border-radius:50px;padding:22px 42px;box-shadow:0 22px 40px -14px rgba(11,43,27,.5)}
+#cursor{position:absolute;left:0;top:0;width:78px;z-index:40;filter:drop-shadow(0 8px 8px rgba(0,0,0,.32));transform-origin:10% 6%}
+/* recap */
+.step{position:absolute;left:190px;width:800px;height:130px;z-index:12}
+.step .n{position:absolute;left:0;top:0;width:118px;height:118px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font:500 34px PlexMono;box-shadow:0 18px 30px -10px rgba(22,106,55,.55)}
+.step h4{position:absolute;left:158px;top:12px;font-size:50px;font-weight:650;letter-spacing:-.018em;white-space:nowrap}
+.step p{position:absolute;left:158px;top:72px;font-size:33px;color:#4c6355;white-space:nowrap}
+#line{position:absolute;left:246px;top:640px;width:6px;background:var(--green);transform-origin:50% 0;z-index:11}
+/* end */
+#dark{position:absolute;inset:0;background:var(--navy);z-index:60}
+#dark .c{position:absolute;left:0;width:1080px;text-align:center}
+#wm{position:absolute;left:0;width:1080px;top:128px;text-align:center;font-weight:600;font-size:25px;letter-spacing:.02em;color:var(--deep);z-index:29}
+#wm svg,#wm img{vertical-align:-5px;height:26px;margin-right:12px}
+</style></head><body><div id="film">
+<div id="bg" class="layer"></div>
+<div id="wm"><span style="display:inline-block;position:relative;width:40px;height:27px;vertical-align:-5px;margin-right:12px"><img src="a/nc_n.png" style="position:absolute;left:0;top:0;height:27px"><img src="a/nc_c.png" style="position:absolute;left:0;top:0;height:27px"></span>@nasirconsulting</div>
+<div id="heads"></div>
+<div id="sel" class="abs"><i style="left:-9px;top:-9px"></i><i style="right:-9px;top:-9px"></i><i style="left:-9px;bottom:-9px"></i><i style="right:-9px;bottom:-9px"></i></div>
+<div id="fruitsBack" class="layer" style="z-index:9"></div>
+
+<!-- S2 logos -->
+<div id="logos" class="layer" style="z-index:12">
+ <svg class="abs" id="nc1" style="left:365px;top:330px;overflow:visible" width="350" height="235" viewBox="0 0 1250 840">
+  <defs><mask id="m1" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1500" height="1100"><path class="dn" pathLength="1" d="M111,930 V310 A223,223 0 0 1 557,310 V436 C557,600 690,735 856,735 C1000,735 1110,660 1140,535 L1320,480" fill="none" stroke="#fff" stroke-width="236"/></mask>
+  <mask id="m2" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1500" height="1100"><path class="dc" pathLength="1" d="M600,200 C730,100 800,87 860,87 C1020,90 1150,180 1260,360" fill="none" stroke="#fff" stroke-width="290"/></mask></defs>
+  <image href="a/nc_n.png" width="1250" height="840" mask="url(#m1)"/><image href="a/nc_c.png" width="1250" height="840" mask="url(#m2)"/>
+ </svg>
+ <img id="ncw1" class="abs" src="a/nc_word.png" style="left:300px;top:598px;width:480px">
+ <svg id="ex" class="abs" style="left:512px;top:704px" width="56" height="56" viewBox="0 0 56 56"><path d="M8 8L48 48M48 8L8 48" stroke="#C65A00" stroke-width="4" stroke-linecap="round"/></svg>
+ <img id="agro" class="abs" src="a/agro.png" style="left:300px;top:790px;width:480px">
+ <div id="tags" class="abs mono" style="left:0;width:1080px;top:1218px;text-align:center;font-size:25px;color:#40594a">Menu · Commande · WhatsApp</div>
+</div>
+
+<!-- phone -->
+<div id="phone"><div id="screen">
+ <div id="status"><span>9:41</span><svg width="86" height="20" viewBox="0 0 86 20" fill="#0c0f0d"><rect x="0" y="11" width="4.5" height="8" rx="1.4"/><rect x="7" y="8" width="4.5" height="11" rx="1.4"/><rect x="14" y="4" width="4.5" height="15" rx="1.4"/><rect x="21" y="0" width="4.5" height="19" rx="1.4"/><rect x="44" y="2.5" width="35" height="16" rx="5" fill="none" stroke="#0c0f0d" stroke-width="2"/><rect x="47" y="5.5" width="26" height="10" rx="2.6"/><rect x="81" y="7.5" width="2.6" height="6" rx="1.3"/></svg></div>
+ <div id="island"></div>
+ <div class="pg" id="pgHome"><img src="a/m_home.webp"></div>
+ <div class="pg" id="pgMenu"><img src="a/m_menu.webp"></div>
+ <div class="pg" id="pgComp"><img src="a/c0.webp"><img src="a/c1.webp"><img src="a/c2.webp"><img src="a/c3.webp"><img src="a/c4.webp"></div>
+ <div class="pg" id="pgChk"><img src="a/k0.webp"><img src="a/k1.webp">
+   <div id="pop"><div class="hl"></div><div>Liberté</div><div>Médina</div><div>Mermoz<span class="ck">✓</span></div><div>Ngor</div><div>Ouakam</div></div></div>
+ <div class="ring" id="ring"></div><div class="touch" id="touch"></div>
+</div></div>
+<div id="fruitsFront" class="layer" style="z-index:14"></div>
+<div class="pill" style="top:1642px" id="pill1"><b>Accueil <em>· agrohouse.sn</em></b></div>
+<div class="pill" style="top:1642px" id="pill2"><b>Nos smoothies <em>· agrohouse.sn</em></b></div>
+
+<!-- chat -->
+<div id="chat"><div class="hd"><div class="av"><img src="a/agro.png"></div><h4>Agrohouse</h4><p>+221 77 288 99 57</p></div>
+ <div class="bub me" id="b1" style="top:182px;width:600px">Bonjour, voici ma commande :<hr><b>Smoothie sur mesure</b><br>Ananas, Fraise, Mangue<br>1 litre · Sans lait<br>Livraison – Mermoz : 500 FCFA<hr><b>Total : 4 000 FCFA</b><small>12:04 <s>✓✓</s></small></div>
+ <div class="bub they typing" id="ty" style="top:660px;width:132px"><i style="left:34px"></i><i style="left:58px"></i><i style="left:82px"></i></div>
+ <div class="bub they" id="b2" style="top:660px;width:590px">Merci ! On prépare votre smoothie.<small>12:05</small></div>
+ <div class="bub they" id="b3" style="top:806px;width:570px;white-space:nowrap">Livraison à Mermoz : c’est noté.<small>12:05</small></div>
+</div>
+
+<!-- pack -->
+<div id="cups" class="layer" style="z-index:11"><img class="cup" src="a/cup1.webp"><img class="cup" src="a/cup2.webp"><img class="cup" src="a/cup3.webp"><img class="cup" src="a/cup4.webp"></div>
+<div id="pack"><h3>Votre pack</h3><div class="cnt"><span id="cnt">0</span> bouteilles sur 12</div><div class="bar"><i id="barI"></i></div>
+ <div class="li" style="top:248px">Berry Kiss × 3 <small>pastèque, fruits rouges, fraise</small></div>
+ <div class="li" style="top:318px">Choco Délice × 3 <small>lait, banane, Oreo, Nutella</small></div>
+ <div class="li" style="top:388px">Africa Vital × 3 <small>ditakh, ananas, kiwi</small></div>
+ <div class="li" style="top:458px">Energy × 3 <small>papaye, carotte, gingembre</small></div>
+ <div class="ok" id="okm">✓ Votre pack est prêt.</div>
+ <div class="tot">Total<b>15 000 F</b></div>
+ <div class="btn" id="pbtn"><span>Commander sur WhatsApp ↗</span></div></div>
+<div id="toast"><b>✓ Livraison offerte dans Dakar</b></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l15.5 11.2-7 1.1 4 7.6-3 1.5-3.9-7.7L4 20.6z" fill="#0b0f0c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+
+<!-- recap -->
+<div id="line" style="height:690px"></div>
+<div class="step" style="top:580px"><div class="n">01</div><h4>Le client</h4><p>choisit sur agrohouse.sn</p></div>
+<div class="step" style="top:810px"><div class="n">02</div><h4>Le smoothie</h4><p>recette maison ou mélange sur mesure</p></div>
+<div class="step" style="top:1040px"><div class="n">03</div><h4>WhatsApp</h4><p>reçoit la commande, prête à envoyer</p></div>
+<div class="step" style="top:1270px"><div class="n">04</div><h4>Agrohouse</h4><p>prépare et livre à Dakar</p></div>
+<div id="one" class="abs mono" style="left:0;width:1080px;top:1474px;text-align:center;font-size:27px;color:var(--green);z-index:12">Un seul site</div>
+
+<!-- end -->
+<div id="dark">
+ <div id="glow1" class="blob"></div><div id="glow2" class="blob"></div>
+ <div class="c mono" id="ektop" style="top:392px;font-size:24px;color:#AEB6DC">Nasir Consulting × Agrohouse</div>
+ <svg class="abs" id="nc2" style="left:285px;top:496px;overflow:visible" width="510" height="343" viewBox="0 0 1250 840">
+  <image href="a/nc_nw.png" width="1250" height="840" mask="url(#m3)"/><image href="a/nc_c.png" width="1250" height="840" mask="url(#m4)"/>
+  <defs><mask id="m3" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1500" height="1100"><path class="dn" pathLength="1" d="M111,930 V310 A223,223 0 0 1 557,310 V436 C557,600 690,735 856,735 C1000,735 1110,660 1140,535 L1320,480" fill="none" stroke="#fff" stroke-width="236"/></mask>
+  <mask id="m4" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1500" height="1100"><path class="dc" pathLength="1" d="M600,200 C730,100 800,87 860,87 C1020,90 1150,180 1260,360" fill="none" stroke="#fff" stroke-width="290"/></mask></defs>
+ </svg>
+ <img id="ncw2" class="abs" src="a/nc_wordw.png" style="left:310px;top:882px;width:460px">
+ <div id="endhead"></div>
+ <div class="c" id="url" style="top:1318px"><b style="display:inline-block;background:var(--coral);color:#fff;font-weight:700;font-size:42px;border-radius:60px;padding:24px 52px;letter-spacing:-.01em">nasirconsulting.com</b></div>
+ <div class="c" id="ctc" style="top:1454px;font-size:33px;font-weight:500;color:#D5DAF2">+221 77 592 43 33 &nbsp;·&nbsp; @nasirconsulting</div>
+</div>
+<div id="grain"></div>
+</div>
+<script src="icons.js"></script><script src="film.js"></script></body></html>
