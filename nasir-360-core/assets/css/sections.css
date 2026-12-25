@@ -211,7 +211,7 @@
 }
 @media (min-width: 900px) {
 	/* L'enseigne garde du blanc à droite et se réduit si l'écran est bas : les boutons restent visibles. */
-	.n360-hero__bloc { width: min(83%, 1240px, max(520px, calc((100vh - 262px) / var(--r)))); width: min(83%, 1240px, max(520px, calc((100svh - 262px) / var(--r)))); }
+	.n360-hero__bloc { width: min(83%, 1126px, max(520px, calc((100vh - 262px) / var(--r)))); width: min(83%, 1126px, max(520px, calc((100svh - 262px) / var(--r)))); }
 	.n360-hero__legende { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: 26px 34px; }
 	/* Le film grandit depuis le ruban : la scène reste en place pendant le défilement. */
 	.n360-hero--zoom.est-prete { height: 240vh; height: 240svh; }
