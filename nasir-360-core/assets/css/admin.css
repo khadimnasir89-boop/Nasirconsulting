@@ -1,0 +1,38 @@
+/* Écrans d'administration Nasir 360. */
+.n360-admin { max-width: 980px; }
+.n360-bloc { margin: 20px 0; padding: 8px 24px 22px; background: #fff; border: 1px solid #dcdfe8; }
+.n360-bloc h2 { font-size: 17px; }
+.n360-champ { margin: 16px 0 0; }
+.n360-champ > label { display: block; margin-bottom: 5px; font-weight: 600; }
+.n360-champ input:not([type="checkbox"]):not([type="color"]):not([type="hidden"]), .n360-champ textarea, .n360-champ select { width: 100%; max-width: 640px; }
+.n360-champ input[type="color"] { width: 76px; height: 36px; padding: 2px; }
+.n360-champ .description { max-width: 640px; }
+.n360-boite { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 28px; padding-bottom: 10px; }
+.n360-boite .n360-champ--zone, .n360-boite .n360-champ--riche, .n360-google { grid-column: 1 / -1; }
+.n360-media { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.n360-media__apercu:empty { display: none; }
+.n360-media__apercu img, .n360-media__apercu video { display: block; max-width: 180px; max-height: 120px; background: #eef0f7; }
+.n360-ligne { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding-top: 20px; }
+.n360-ligne label { display: grid; gap: 5px; font-weight: 600; }
+.n360-ligne input { width: 280px; max-width: 80vw; }
+.n360-ligne .description { flex-basis: 100%; }
+.n360-google { max-width: 620px; margin-top: 14px; padding: 16px 18px; border: 1px solid #dcdfe8; font-family: Arial, sans-serif; }
+.n360-google span, .n360-google strong { display: block; }
+.n360-google__url { font-size: 13px; color: #3c4043; }
+.n360-google strong { margin: 4px 0; font-size: 19px; font-weight: 400; line-height: 1.3; color: #1a0dab; }
+.n360-google [data-apercu-description] { font-size: 14px; line-height: 1.5; color: #4d5156; }
+.n360-compte { margin-left: 8px; font-weight: 400; color: #50575e; }
+.n360-compte.est-long { color: #b32d2e; }
+.n360-etapes { counter-reset: e; margin: 18px 0; }
+.n360-etapes li { padding: 7px 0; }
+.n360-barre { height: 14px; margin: 18px 0 10px; background: #dfe3f3; overflow: hidden; }
+.n360-barre span { display: block; width: 0; height: 100%; background: #2d3a8c; transition: width .3s; }
+.n360-controle { display: grid; gap: 10px; margin: 20px 0; }
+.n360-point { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; background: #fff; border-left: 6px solid #c3c8dc; }
+.n360-point.est-ok { border-color: #12754a; }
+.n360-point.est-souci { border-color: #cf3129; }
+.n360-point.est-moyen { border-color: #d99a00; }
+.n360-point b { font-size: 15px; }
+.n360-point__etat { grid-row: span 2; font-size: 20px; line-height: 1.2; }
+.n360-point ul { margin: 6px 0 0 18px; list-style: disc; }
+.n360-point p { margin: 0; }

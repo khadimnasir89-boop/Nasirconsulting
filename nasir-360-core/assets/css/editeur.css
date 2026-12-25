@@ -1,0 +1,5 @@
+/* Aperçu dans l'éditeur Elementor : pas de défilement prolongé, tout reste visible et cliquable. */
+.elementor-editor-active .n360-hero--zoom.est-prete { height: auto; }
+.elementor-editor-active .n360-hero--zoom.est-prete .n360-hero__scene { position: relative; height: auto; min-height: 90vh; }
+.elementor-editor-active .n360-tour__anneau, .elementor-editor-active .n360-valeurs__tete, .elementor-editor-active .n360-journal__tete { position: static; }
+.elementor-editor-active .n360-methode__route { --p: 1 !important; }
