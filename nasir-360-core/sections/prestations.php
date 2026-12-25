@@ -30,7 +30,7 @@ $n360_wa = n360_whatsapp( 'Bonjour, je souhaite un devis pour : ' . $n360_s->pos
 		<?php endif; ?>
 	<?php endforeach; ?>
 	<div class="n360-actions">
-		<a class="n360-bouton" href="<?php echo esc_url( add_query_arg( 'poles', $n360_s->post_name, home_url( '/contact/' ) ) ); ?>" rel="nofollow"><?php echo esc_html( $a['bouton'] ); ?></a>
+		<a class="n360-bouton" href="<?php echo esc_url( N360_Medias::lien_devis( $n360_s->post_name, 'devis', $n360_s->post_title ) ); ?>" rel="nofollow"><?php echo esc_html( $a['bouton'] ); ?></a>
 		<?php if ( $n360_wa ) : ?>
 			<a class="n360-lien"<?php echo n360_attributs_lien( $n360_wa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>Écrire sur WhatsApp</a>
 		<?php endif; ?>

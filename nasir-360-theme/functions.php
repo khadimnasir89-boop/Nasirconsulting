@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'N360T_VERSION', '1.0.0' );
+define( 'N360T_VERSION', '1.1.0' );
 
 require_once get_template_directory() . '/inc/fonctions.php';
 require_once get_template_directory() . '/inc/menu.php';
@@ -28,7 +28,7 @@ function n360t_installer() {
 	add_theme_support( 'editor-styles' );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script', 'navigation-widgets' ) );
 	add_theme_support( 'custom-logo', array( 'width' => 840, 'height' => 150, 'flex-width' => true, 'flex-height' => true ) );
-	add_editor_style( 'assets/css/editeur.css' );
+	add_editor_style( array( 'assets/css/police.css', 'assets/css/editeur.css' ) );
 	register_nav_menus(
 		array(
 			'n360_principal' => 'Menu principal',
@@ -70,11 +70,13 @@ function n360t_assets() {
 add_action( 'wp_enqueue_scripts', 'n360t_assets' );
 
 /**
- * La police des titres est demandée tout de suite : les enseignes s'affichent sans changer de forme.
+ * Les deux polices sont demandées tout de suite : les enseignes et les textes s'affichent sans changer de forme.
  */
 function n360t_police_prioritaire() {
 	$base = defined( 'N360_URL' ) ? N360_URL : trailingslashit( get_template_directory_uri() );
-	echo '<link rel="preload" href="' . esc_url( $base . 'assets/fonts/archivo.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	foreach ( array( 'archivo', 'manrope' ) as $police ) {
+		echo '<link rel="preload" href="' . esc_url( $base . 'assets/fonts/' . $police . '.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	}
 	echo '<meta name="theme-color" content="#ffffff">' . "\n";
 }
 add_action( 'wp_head', 'n360t_police_prioritaire', 1 );

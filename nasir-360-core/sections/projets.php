@@ -56,7 +56,7 @@ if ( $n360_filtre ) {
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
-		<ul class="n360-mur">
+		<ul class="n360-mur<?php echo 4 === count( $n360_montres ) && ! $n360_filtre ? ' n360-mur--quatre' : ''; ?>">
 			<?php
 			foreach ( $n360_montres as $n360_p ) {
 				echo N360_Medias::tuile_projet( $n360_p, $a['titre'] ? 'h3' : 'h2' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé dans la fonction.

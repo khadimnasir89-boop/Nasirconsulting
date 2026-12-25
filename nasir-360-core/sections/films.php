@@ -17,7 +17,7 @@ if ( ! $n360_films ) {
 }
 $n360_rail = 'grille' !== $a['mise'];
 ?>
-<section class="n360-films n360-films--<?php echo $n360_rail ? 'rail' : 'grille'; ?><?php echo ! $n360_rail && count( $n360_films ) < 5 ? ' n360-films--peu' : ''; ?>">
+<section class="n360-films n360-films--<?php echo $n360_rail ? 'rail' : 'grille'; ?><?php echo ! $n360_rail && count( $n360_films ) < 5 ? ' n360-films--peu' : ''; ?><?php echo $a['titre'] || $a['intro'] ? '' : ' est-sans-titre'; ?>">
 	<div class="n360-cadre">
 		<?php if ( $a['titre'] || $a['intro'] ) : ?>
 			<div class="n360-tete">

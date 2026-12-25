@@ -48,6 +48,171 @@
 		demander();
 	}
 
+	/* ---------- Mesure d'audience : un seul envoi, sans donnée personnelle ---------- */
+	function mesurer( nom, infos ) {
+		infos = infos || {};
+		if ( typeof window.gtag === 'function' ) {
+			window.gtag( 'event', nom, infos );
+		} else {
+			// Sans la balise GA4, Google Tag Manager reçoit l'événement.
+			( window.dataLayer = window.dataLayer || [] ).push( Object.assign( { event: nom }, infos ) );
+		}
+	}
+	function endroit( el ) {
+		if ( el.closest( '[data-raccourcis]' ) ) {
+			return 'barre_mobile';
+		}
+		if ( el.closest( '[data-entete]' ) ) {
+			return 'menu';
+		}
+		if ( el.closest( 'footer' ) ) {
+			return 'pied_de_page';
+		}
+		return el.closest( '.n360-contact' ) ? 'page_contact' : 'page';
+	}
+	doc.addEventListener( 'click', function ( e ) {
+		var a = e.target.closest ? e.target.closest( 'a[href]' ) : null;
+		if ( ! a ) {
+			return;
+		}
+		var href = a.getAttribute( 'href' );
+		if ( href.indexOf( 'tel:' ) === 0 ) {
+			mesurer( 'clic_telephone', { emplacement: endroit( a ) } );
+		} else if ( /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test( href ) ) {
+			mesurer( 'clic_whatsapp', { emplacement: endroit( a ) } );
+		} else if ( href.indexOf( 'mailto:' ) === 0 ) {
+			mesurer( 'clic_email', { emplacement: endroit( a ) } );
+		}
+	} );
+	// Une demande ne compte qu'une fois, même si la page de confirmation est rechargée.
+	function compterDemande( ref, infos ) {
+		var cle = 'n360.demande';
+		try {
+			if ( ref && sessionStorage.getItem( cle ) === ref ) {
+				return;
+			}
+			sessionStorage.setItem( cle, ref || '' );
+		} catch ( e ) {} // Stockage refusé : l'événement part quand même.
+		mesurer( 'demande_devis', infos );
+	}
+
+	/* ---------- La sélection de services, gardée d'une page à l'autre ---------- */
+	var panier = ( function () {
+		var CLE = 'n360.devis';
+		var DUREE = 7 * 24 * 3600 * 1000;
+		var suiveurs = [];
+		var garde = true;
+		var choix = lire();
+
+		function lire() {
+			try {
+				var d = JSON.parse( localStorage.getItem( CLE ) || 'null' );
+				if ( d && d.c && Date.now() - d.t < DUREE ) {
+					return d.c;
+				}
+				localStorage.removeItem( CLE );
+			} catch ( e ) {
+				garde = false; // Navigation privée stricte : la sélection passera par l'adresse.
+			}
+			return {};
+		}
+		function noter() {
+			try {
+				if ( Object.keys( choix ).length ) {
+					localStorage.setItem( CLE, JSON.stringify( { t: Date.now(), c: choix } ) );
+				} else {
+					localStorage.removeItem( CLE );
+				}
+			} catch ( e ) {
+				garde = false;
+			}
+		}
+		function diffuser() {
+			suiveurs.forEach( function ( f ) {
+				f();
+			} );
+		}
+		function relire() {
+			choix = lire();
+			diffuser();
+		}
+		addEventListener( 'storage', function ( e ) {
+			if ( e.key === CLE ) {
+				relire();
+			}
+		} );
+		addEventListener( 'pageshow', function ( e ) {
+			if ( e.persisted ) {
+				relire(); // Retour arrière du navigateur.
+			}
+		} );
+		return {
+			noms: function () {
+				return choix;
+			},
+			liste: function () {
+				return Object.keys( choix );
+			},
+			a: function ( cle ) {
+				return !! choix[ cle ];
+			},
+			mettre: function ( cle, nom ) {
+				if ( cle && ! choix[ cle ] ) {
+					choix[ cle ] = nom || cle;
+					noter();
+					diffuser();
+				}
+			},
+			retirer: function ( cle ) {
+				if ( choix[ cle ] ) {
+					delete choix[ cle ];
+					noter();
+					diffuser();
+				}
+			},
+			vider: function () {
+				choix = {};
+				noter();
+				diffuser();
+			},
+			suivre: function ( f ) {
+				suiveurs.push( f );
+				f();
+			},
+			garde: function () {
+				return garde;
+			},
+			phrase: function () {
+				var n = Object.keys( choix ).length;
+				return ! n ? 'Aucun service sélectionné' : n + ( n > 1 ? ' services sélectionnés' : ' service sélectionné' );
+			}
+		};
+	} )();
+
+	// Menu, barre du téléphone, pied de page : le lien « Devis » annonce la sélection et la transmet.
+	function liensDevis() {
+		tous( '[data-devis-suivi]' ).forEach( function ( a ) {
+			if ( ! neuf( a, 'devis' ) ) {
+				return;
+			}
+			var texte = a.textContent.trim();
+			var base = a.getAttribute( 'href' );
+			panier.suivre( function () {
+				var l = panier.liste();
+				a.textContent = texte;
+				a.removeAttribute( 'aria-label' );
+				if ( l.length ) {
+					var b = doc.createElement( 'span' );
+					b.className = 'n360-pastille';
+					b.textContent = l.length;
+					a.appendChild( b );
+					a.setAttribute( 'aria-label', texte + ', ' + panier.phrase() );
+				}
+				a.setAttribute( 'href', l.length && ! panier.garde() ? base + ( base.indexOf( '?' ) < 0 ? '?' : '&' ) + 'poles=' + l.join( ',' ) : base );
+			} );
+		} );
+	}
+
 	/* ---------- Boucles muettes : chargées et lues seulement à l'écran ---------- */
 	function lire( video ) {
 		if ( video.dataset.src && ! video.src ) {
@@ -128,37 +293,108 @@
 		}
 		var video = film.querySelector( 'video' );
 		var pause = film.querySelector( '[data-pause]' );
+		var son = film.querySelector( '[data-son]' );
+		var texte = film.querySelector( '[data-soustitre]' );
 		var glyphe = section.querySelector( '[data-nc]' );
 		var scene = section.querySelector( '.n360-hero__scene' );
 		var arrete = calme.matches || economie;
+		var aLEcran = false;
+		// Sur téléphone, le film attend le premier mouvement : une visite éclair ne le télécharge pas.
+		var attend = window.matchMedia( '(max-width: 899px)' ).matches;
 
 		function etat() {
-			if ( ! pause ) {
-				return;
+			if ( pause ) {
+				pause.setAttribute( 'aria-pressed', arrete ? 'true' : 'false' );
+				pause.querySelector( '[data-pause-texte]' ).textContent = arrete ? 'Lancer le film' : 'Mettre en pause';
 			}
-			pause.setAttribute( 'aria-pressed', arrete ? 'true' : 'false' );
-			pause.querySelector( '[data-pause-texte]' ).textContent = arrete ? 'Lancer l’extrait' : 'Mettre en pause';
+			if ( son ) {
+				son.setAttribute( 'aria-pressed', video.muted ? 'false' : 'true' );
+				son.querySelector( '[data-son-texte]' ).textContent = video.muted ? 'Activer le son' : 'Couper le son';
+			}
 		}
+		function jouer() {
+			var muet = video.muted;
+			if ( video.dataset.src && ! video.src ) {
+				video.src = video.dataset.src;
+			}
+			video.muted = muet;
+			var p = video.play();
+			if ( p && p.catch ) {
+				p.catch( function () {
+					// Le navigateur refuse la lecture sonore : on continue sans le son.
+					if ( ! video.muted ) {
+						video.muted = true;
+						video.play().catch( function () {} );
+						etat();
+					}
+				} );
+			}
+		}
+		video.muted = true;
 		if ( pause ) {
+			pause.hidden = false;
 			pause.addEventListener( 'click', function () {
-				arrete = ! arrete;
+				arrete = attend && video.paused ? false : ! arrete;
+				attend = false;
 				if ( arrete ) {
 					video.pause();
 				} else {
-					lire( video );
+					jouer();
 				}
 				etat();
+			} );
+		}
+		if ( son ) {
+			son.hidden = false;
+			son.addEventListener( 'click', function () {
+				video.muted = ! video.muted;
+				if ( ! video.muted ) {
+					// Avec le son, l'histoire reprend au début et s'arrête à la fin.
+					try {
+						video.currentTime = 0;
+					} catch ( e ) {} // Film pas encore chargé : il part déjà du début.
+					arrete = false;
+					jouer();
+				}
+				video.loop = video.muted;
+				etat();
+			} );
+			video.addEventListener( 'ended', function () {
+				video.muted = true;
+				video.loop = true;
+				if ( aLEcran && ! arrete ) {
+					jouer();
+				}
+				etat();
+			} );
+		}
+		// Sans le son, les paroles s'écrivent sur l'image.
+		var piste = video.textTracks && video.textTracks[ 0 ];
+		if ( texte && piste ) {
+			piste.mode = 'hidden';
+			piste.addEventListener( 'cuechange', function () {
+				var c = piste.activeCues && piste.activeCues[ 0 ];
+				texte.textContent = c ? c.text : '';
 			} );
 		}
 		etat();
 		if ( guetteur ) {
 			new IntersectionObserver( function ( e ) {
-				if ( e[ 0 ].isIntersecting && ! arrete ) {
-					lire( video );
+				aLEcran = e[ 0 ].isIntersecting;
+				if ( aLEcran && ! arrete && ! attend ) {
+					jouer();
 				} else {
 					video.pause();
 				}
-			} ).observe( film );
+			}, { threshold: 0.05 } ).observe( film );
+		}
+		if ( attend ) {
+			addEventListener( 'scroll', function () {
+				attend = false;
+				if ( aLEcran && ! arrete ) {
+					jouer();
+				}
+			}, { passive: true, once: true } );
 		}
 
 		// En portrait, l'enseigne est basse : le film se place simplement dessous.
@@ -237,11 +473,14 @@
 		var degres = section.querySelector( '[data-degres]' );
 		var consigne = section.querySelector( '[data-consigne]' );
 		var devis = section.querySelector( '[data-devis]' );
+		var compte = section.querySelector( '[data-compte]' );
+		var liste = section.querySelector( '[data-choisis]' );
+		var vider = section.querySelector( '[data-vider]' );
 		var poles = tous( '.n360-pole', section );
+		var parts = tous( '.n360-part', section );
 		var consigneInitiale = consigne ? consigne.textContent : '';
 		var texteDevis = devis ? devis.textContent : '';
 		var base = devis ? devis.getAttribute( 'href' ) : '';
-		var choisis = {};
 		var affiche = 360;
 		var vise = 360;
 
@@ -254,45 +493,62 @@
 			degres.textContent = Math.round( affiche ) + '°';
 			requestAnimationFrame( compter );
 		}
+		function nomDe( cle ) {
+			var p = section.querySelector( '.n360-pole[data-pole="' + cle + '"]' );
+			return p ? p.dataset.nom : panier.noms()[ cle ];
+		}
+		function etiquettes( cles ) {
+			liste.textContent = '';
+			cles.forEach( function ( cle ) {
+				var li = doc.createElement( 'li' );
+				var b = doc.createElement( 'button' );
+				b.type = 'button';
+				b.dataset.retirer = cle;
+				b.textContent = nomDe( cle );
+				b.setAttribute( 'aria-label', 'Retirer ' + nomDe( cle ) );
+				li.appendChild( b );
+				liste.appendChild( li );
+			} );
+		}
 		function montrer() {
-			var liste = Object.keys( choisis );
-			var n = liste.length;
-			tous( '.n360-part', section ).forEach( function ( g ) {
-				g.classList.toggle( 'est-choisie', !! choisis[ g.dataset.partDe ] );
+			var cles = panier.liste();
+			var ici = poles.filter( function ( p ) {
+				return panier.a( p.dataset.pole );
+			} ).length;
+			parts.forEach( function ( g ) {
+				var oui = panier.a( g.dataset.partDe );
+				g.classList.toggle( 'est-choisie', oui );
+				g.setAttribute( 'aria-checked', oui ? 'true' : 'false' );
 			} );
 			poles.forEach( function ( p ) {
 				var b = p.querySelector( '[data-choix]' );
-				var oui = !! choisis[ p.dataset.pole ];
+				var oui = panier.a( p.dataset.pole );
+				p.classList.toggle( 'est-choisi', oui );
 				b.setAttribute( 'aria-pressed', oui ? 'true' : 'false' );
-				b.textContent = oui ? 'Retirer de mon devis' : 'Ajouter à mon devis';
+				b.querySelector( '[data-choix-texte]' ).textContent = oui ? 'Sélectionné' : 'Ajouter à mon devis';
 			} );
-			vise = n ? Math.round( n * part ) : 360;
+			vise = ici ? Math.round( ici * part ) : 360;
 			if ( calme.matches ) {
 				affiche = vise;
 				degres.textContent = vise + '°';
 			} else {
 				compter();
 			}
-			consigne.textContent = ! n ? consigneInitiale : ( n === poles.length ? 'Tour complet' : n + ( n > 1 ? ' pôles choisis' : ' pôle choisi' ) );
+			consigne.textContent = ! ici ? consigneInitiale : ( ici === poles.length ? 'Tour complet' : ici + ( ici > 1 ? ' pôles choisis' : ' pôle choisi' ) );
+			compte.textContent = panier.phrase();
+			etiquettes( cles );
+			vider.hidden = ! cles.length;
 			if ( devis && base ) {
-				devis.textContent = n ? texteDevis + ( n === 1 ? ' pour ce pôle' : ' pour ces ' + n + ' pôles' ) : texteDevis;
-				devis.setAttribute( 'href', n ? base + ( base.indexOf( '?' ) < 0 ? '?' : '&' ) + 'poles=' + liste.join( ',' ) : base );
+				devis.textContent = ! cles.length ? texteDevis : texteDevis + ( cles.length === 1 ? ' pour ce service' : ' pour ces ' + cles.length + ' services' );
+				devis.setAttribute( 'href', cles.length && ! panier.garde() ? base + ( base.indexOf( '?' ) < 0 ? '?' : '&' ) + 'poles=' + cles.join( ',' ) : base );
 			}
-			// Le raccourci en bas du téléphone suit la composition en cours.
-			tous( '[data-devis-suivi]' ).forEach( function ( a ) {
-				a.dataset.texte = a.dataset.texte || a.textContent;
-				a.dataset.base = a.dataset.base || a.getAttribute( 'href' );
-				a.textContent = n ? a.dataset.texte + ' ' + vise + '°' : a.dataset.texte;
-				a.setAttribute( 'href', n && devis ? devis.getAttribute( 'href' ) : a.dataset.base );
-			} );
 		}
-		function basculer( nom ) {
-			if ( choisis[ nom ] ) {
-				delete choisis[ nom ];
+		function basculer( cle ) {
+			if ( panier.a( cle ) ) {
+				panier.retirer( cle );
 			} else {
-				choisis[ nom ] = true;
+				panier.mettre( cle, nomDe( cle ) );
 			}
-			montrer();
 		}
 		poles.forEach( function ( p ) {
 			var b = p.querySelector( '[data-choix]' );
@@ -301,11 +557,29 @@
 				basculer( p.dataset.pole );
 			} );
 		} );
-		tous( '.n360-part', section ).forEach( function ( g ) {
+		parts.forEach( function ( g ) {
 			g.addEventListener( 'click', function () {
 				basculer( g.dataset.partDe );
 			} );
+			g.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === ' ' || e.key === 'Enter' ) {
+					e.preventDefault();
+					basculer( g.dataset.partDe );
+				}
+			} );
 		} );
+		liste.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '[data-retirer]' );
+			if ( b ) {
+				panier.retirer( b.dataset.retirer );
+				( liste.querySelector( 'button' ) || devis ).focus( { preventScroll: true } );
+			}
+		} );
+		vider.addEventListener( 'click', function () {
+			panier.vider();
+			devis.focus( { preventScroll: true } );
+		} );
+		panier.suivre( montrer );
 		if ( 'IntersectionObserver' in window ) {
 			var o = new IntersectionObserver( function ( entrees ) {
 				entrees.forEach( function ( e ) {
@@ -398,6 +672,14 @@
 			film.src = d.large && innerWidth > innerHeight ? d.large : d.video;
 			film.controls = true;
 			film.playsInline = true;
+			if ( d.textes ) {
+				var piste = doc.createElement( 'track' );
+				piste.kind = 'subtitles';
+				piste.srclang = 'fr';
+				piste.label = 'Français';
+				piste.src = d.textes;
+				film.appendChild( piste );
+			}
 			if ( d.affiche ) {
 				film.poster = d.affiche;
 			}
@@ -408,6 +690,10 @@
 		boite.querySelector( '.n360-visionneuse__tete p' ).textContent = d.titre;
 		doc.documentElement.style.overflow = 'hidden';
 		boite.showModal();
+		// Le film de l'accueil se tait pendant la lecture dans la visionneuse.
+		tous( '[data-hero-film] video' ).forEach( function ( v ) {
+			v.pause();
+		} );
 		if ( film.play ) {
 			var p = film.play();
 			if ( p && p.catch ) {
@@ -434,6 +720,49 @@
 		}
 		var message = form.querySelector( '[data-message]' );
 		var bouton = form.querySelector( 'button[type="submit"]' );
+		var cases = tous( '[name="poles[]"]', form );
+		var compte = form.querySelector( '[data-compte]' );
+		var vider = form.querySelector( '[data-vider]' );
+		var adresse = new URLSearchParams( location.search );
+		var nomCase = function ( c ) {
+			return c.parentNode.textContent.trim();
+		};
+
+		// Services venus d'un lien, puis ceux choisis plus tôt sur le site.
+		( adresse.get( 'poles' ) || '' ).split( ',' ).forEach( function ( cle ) {
+			cases.forEach( function ( c ) {
+				if ( cle && c.value === cle ) {
+					panier.mettre( cle, nomCase( c ) );
+				}
+			} );
+		} );
+		[ 'motif', 'origine' ].forEach( function ( nom ) {
+			var v = adresse.get( nom === 'origine' ? 'de' : nom );
+			var champ = form.elements[ nom ];
+			if ( v && champ && ( champ.tagName !== 'SELECT' || champ.querySelector( 'option[value="' + v.replace( /[^a-z]/g, '' ) + '"]' ) ) ) {
+				champ.value = v;
+			}
+		} );
+		panier.suivre( function () {
+			cases.forEach( function ( c ) {
+				c.checked = panier.a( c.value );
+			} );
+			compte.textContent = panier.phrase();
+			vider.hidden = ! panier.liste().length;
+		} );
+		cases.forEach( function ( c ) {
+			c.addEventListener( 'change', function () {
+				if ( c.checked ) {
+					panier.mettre( c.value, nomCase( c ) );
+				} else {
+					panier.retirer( c.value );
+				}
+			} );
+		} );
+		vider.addEventListener( 'click', function () {
+			panier.vider();
+			cases[ 0 ].focus();
+		} );
 
 		function erreurs( liste ) {
 			var premier = null;
@@ -444,9 +773,6 @@
 				if ( champ ) {
 					if ( liste[ nom ] ) {
 						champ.setAttribute( 'aria-invalid', 'true' );
-						if ( e.id ) {
-							champ.setAttribute( 'aria-describedby', e.id );
-						}
 						premier = premier || champ;
 					} else {
 						champ.removeAttribute( 'aria-invalid' );
@@ -463,7 +789,7 @@
 				return form.elements[ n ].value.trim();
 			};
 			if ( ! v( 'nom' ) ) {
-				l.nom = 'Indiquez votre nom.';
+				l.nom = 'Indiquez votre nom et votre prénom.';
 			}
 			if ( ! /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test( v( 'email' ) ) ) {
 				l.email = 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.sn.';
@@ -480,6 +806,13 @@
 			message.className = 'n360-form__message ' + ( ok ? 'est-ok' : 'est-souci' );
 			message.textContent = texte;
 		}
+		// Une erreur corrigée disparaît sans attendre le prochain envoi.
+		form.addEventListener( 'input', function ( e ) {
+			if ( e.target.getAttribute( 'aria-invalid' ) ) {
+				e.target.removeAttribute( 'aria-invalid' );
+				form.querySelector( '[data-erreur="' + e.target.name + '"]' ).textContent = '';
+			}
+		} );
 		form.addEventListener( 'submit', function ( e ) {
 			e.preventDefault();
 			var l = verifier();
@@ -488,6 +821,7 @@
 				dire( false, 'Il manque une information. Vérifiez les champs signalés.' );
 				return;
 			}
+			var infos = { services: panier.liste().join( ',' ) || 'non_precise', motif: form.elements.motif.value };
 			bouton.disabled = true;
 			bouton.setAttribute( 'aria-busy', 'true' );
 			fetch( form.getAttribute( 'action' ), { method: 'POST', body: new FormData( form ), headers: { Accept: 'application/json' }, credentials: 'same-origin' } )
@@ -499,8 +833,10 @@
 					dire( r.ok, r.message );
 					if ( r.ok ) {
 						form.reset();
+						panier.vider();
+						message.focus( { preventScroll: true } );
 						message.scrollIntoView( { block: 'center', behavior: calme.matches ? 'auto' : 'smooth' } );
-						( window.dataLayer = window.dataLayer || [] ).push( { event: 'demande_devis' } );
+						compterDemande( r.ref, infos );
 					}
 				} )
 				.catch( function () {
@@ -512,6 +848,16 @@
 				} );
 		} );
 	}
+
+	// Retour d'un envoi fait sans JavaScript, ou depuis une page mise en cache.
+	( function () {
+		var ref = new URLSearchParams( location.search ).get( 'envoye' );
+		if ( ref ) {
+			compterDemande( ref, { services: 'non_precise' } );
+			panier.vider();
+			history.replaceState( null, '', location.pathname + '#devis' );
+		}
+	} )();
 
 	/* ---------- Départ ---------- */
 	function lancer( racine ) {
@@ -527,6 +873,7 @@
 		avec( '[data-methode]', methode );
 		avec( '[data-filtre]', filtre );
 		avec( '[data-devis-form]', formulaire );
+		liensDevis();
 		boucles( racine );
 	}
 	if ( doc.readyState === 'loading' ) {

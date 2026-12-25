@@ -50,6 +50,63 @@ final class N360_Contact {
 	}
 
 	/**
+	 * Raisons d'écrire, proposées en tête du formulaire.
+	 *
+	 * @return string[]
+	 */
+	public static function motifs() {
+		return array(
+			'devis'         => 'Demande de devis',
+			'demonstration' => 'Démonstration d’une solution',
+			'film'          => 'Projet de film',
+			'question'      => 'Autre question',
+		);
+	}
+
+	/**
+	 * Tout ce que l'on peut demander : services, films et solutions, identifiant => nom court.
+	 *
+	 * @return string[]
+	 */
+	public static function choix() {
+		static $c = null;
+		if ( null === $c ) {
+			$c   = array();
+			$nom = function ( $p ) {
+				$court = n360_champ( $p->ID, 'court' );
+				return $court ? $court : $p->post_title;
+			};
+			foreach ( N360_Types::liste( 'nc_service', array( 'numberposts' => 12 ) ) as $p ) {
+				$c[ $p->post_name ] = $nom( $p );
+			}
+			$c['films-motion-design'] = 'Films et motion design';
+			foreach ( N360_Types::liste( 'n360_solution', array( 'numberposts' => 6 ) ) as $p ) {
+				$c[ $p->post_name ] = $nom( $p );
+			}
+		}
+		return $c;
+	}
+
+	/**
+	 * Tranches de budget proposées, réglables dans l'administration.
+	 *
+	 * @return string[]
+	 */
+	public static function budgets() {
+		return array_values( array_unique( array_merge( array( 'À définir' ), n360_lignes( n360_reglage( 'budgets' ) ) ) ) );
+	}
+
+	/**
+	 * Adresses qui reçoivent les demandes.
+	 *
+	 * @return string[]
+	 */
+	public static function destinataires() {
+		$vers = array_values( array_filter( array_map( 'sanitize_email', explode( ',', n360_reglage( 'destinataire', get_option( 'admin_email' ) ) ) ) ) );
+		return $vers ? $vers : array( get_option( 'admin_email' ) );
+	}
+
+	/**
 	 * Traite une demande.
 	 */
 	public static function recevoir() {
@@ -65,23 +122,26 @@ final class N360_Contact {
 			'telephone'    => mb_substr( preg_replace( '/[^\d+ ().-]/', '', $lire( 'telephone' ) ), 0, 40 ),
 			'message'      => mb_substr( sanitize_textarea_field( $lire( 'message' ) ), 0, 5000 ),
 			'page'         => esc_url_raw( $lire( 'page' ) ),
+			'origine'      => mb_substr( sanitize_text_field( $lire( 'origine' ) ), 0, 160 ),
 		);
-		$poles  = array();
-		$choisi = isset( $_POST['poles'] ) && is_array( $_POST['poles'] ) ? array_map( 'sanitize_title', wp_unslash( $_POST['poles'] ) ) : array();
-		foreach ( N360_Types::liste( 'nc_service' ) as $s ) {
-			if ( in_array( $s->post_name, $choisi, true ) ) {
-				$poles[] = $s->post_title;
-			}
-		}
-		foreach ( N360_Types::liste( 'n360_solution' ) as $s ) {
-			if ( in_array( $s->post_name, $choisi, true ) ) {
-				$poles[] = $s->post_title;
+		$motifs          = self::motifs();
+		$motif           = sanitize_key( $lire( 'motif' ) );
+		$d['motif']      = isset( $motifs[ $motif ] ) ? $motifs[ $motif ] : $motifs['devis'];
+		$budget          = sanitize_text_field( $lire( 'budget' ) );
+		$d['budget']     = in_array( $budget, self::budgets(), true ) ? $budget : '';
+		$debut           = $lire( 'debut' );
+		$d['debut']      = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $debut ) && strtotime( $debut ) ? $debut : '';
+		$poles           = array();
+		$choisi          = isset( $_POST['poles'] ) && is_array( $_POST['poles'] ) ? array_map( 'sanitize_title', wp_unslash( $_POST['poles'] ) ) : array();
+		foreach ( self::choix() as $slug => $nom ) {
+			if ( in_array( $slug, $choisi, true ) ) {
+				$poles[] = $nom;
 			}
 		}
 
 		$erreurs = array();
 		if ( '' === $d['nom'] ) {
-			$erreurs['nom'] = 'Indiquez votre nom.';
+			$erreurs['nom'] = 'Indiquez votre nom et votre prénom.';
 		}
 		if ( ! is_email( $d['email'] ) ) {
 			$erreurs['email'] = 'Indiquez une adresse e-mail valide, par exemple nom@entreprise.sn.';
@@ -96,9 +156,10 @@ final class N360_Contact {
 			self::repondre( $json, false, 'Il manque une information. Vérifiez les champs signalés.', $erreurs );
 		}
 
+		$ref = strtolower( wp_generate_password( 10, false ) );
 		// Un robot remplit le champ caché : on lui répond comme si tout allait bien, sans rien garder.
 		if ( '' !== $lire( 'site_web' ) ) {
-			self::repondre( $json, true, n360_reglage( 'confirmation' ) );
+			self::repondre( $json, true, n360_reglage( 'confirmation' ), array(), $ref );
 		}
 		if ( ! self::jeton_valide( $lire( 'jeton' ) ) ) {
 			self::repondre( $json, false, 'La page est restée ouverte trop longtemps. Rechargez-la, puis renvoyez votre demande.' );
@@ -127,18 +188,19 @@ final class N360_Contact {
 			update_post_meta( $id, '_n360_poles', wp_slash( implode( "\n", $poles ) ) );
 		}
 
-		$corps = "Nouvelle demande reçue sur le site.\n\n"
-			. 'Nom : ' . $d['nom'] . "\n"
-			. ( $d['organisation'] ? 'Organisation : ' . $d['organisation'] . "\n" : '' )
-			. 'E-mail : ' . $d['email'] . "\n"
-			. ( $d['telephone'] ? 'Téléphone : ' . $d['telephone'] . "\n" : '' )
-			. ( $poles ? 'Besoins : ' . implode( ', ', $poles ) . "\n" : '' )
+		$corps = "Nouvelle demande reçue sur le site.\n\n";
+		foreach ( array( 'motif' => 'Motif', 'nom' => 'Nom', 'organisation' => 'Organisation', 'email' => 'E-mail', 'telephone' => 'Téléphone ou WhatsApp' ) as $c => $l ) {
+			$corps .= $d[ $c ] ? $l . ' : ' . $d[ $c ] . "\n" : '';
+		}
+		$corps .= ( $poles ? 'Services : ' . implode( ', ', $poles ) . "\n" : '' )
+			. ( $d['budget'] ? 'Budget : ' . $d['budget'] . "\n" : '' )
+			. ( $d['debut'] ? 'Début souhaité : ' . preg_replace( '/^1 /', '1er ', wp_date( 'j F Y', strtotime( $d['debut'] . ' 12:00 UTC' ) ) ) . "\n" : '' )
+			. ( $d['origine'] ? 'Venu de : ' . $d['origine'] . "\n" : '' )
 			. "\n" . $d['message'] . "\n\n"
 			. ( is_wp_error( $id ) ? '' : 'Dans l’administration : ' . admin_url( 'post.php?action=edit&post=' . $id ) . "\n" );
-		$vers  = array_filter( array_map( 'sanitize_email', explode( ',', n360_reglage( 'destinataire', get_option( 'admin_email' ) ) ) ) );
 		$envoi = wp_mail(
-			$vers ? $vers : get_option( 'admin_email' ),
-			'Demande de devis : ' . $d['nom'] . ( $poles ? ' (' . implode( ', ', $poles ) . ')' : '' ),
+			self::destinataires(),
+			$d['motif'] . ' : ' . $d['nom'] . ( $poles ? ' (' . implode( ', ', $poles ) . ')' : '' ),
 			$corps,
 			array( 'Reply-To: ' . str_replace( array( "\r", "\n", '<', '>', ',' ), ' ', $d['nom'] ) . ' <' . $d['email'] . '>' )
 		);
@@ -149,7 +211,7 @@ final class N360_Contact {
 			self::repondre( $json, false, 'Votre demande n’est pas partie. Écrivez-nous à ' . n360_reglage( 'email' ) . ' ou appelez le ' . n360_reglage( 'telephone' ) . '.' );
 		}
 		do_action( 'n360_demande_recue', $id, $d, $poles );
-		self::repondre( $json, true, n360_reglage( 'confirmation' ) );
+		self::repondre( $json, true, n360_reglage( 'confirmation' ), array(), $ref );
 	}
 
 	/**
@@ -159,10 +221,11 @@ final class N360_Contact {
 	 * @param bool   $ok      Résultat.
 	 * @param string $message Message.
 	 * @param array  $erreurs Erreurs par champ.
+	 * @param string $ref     Repère de la demande : la mesure d'audience ne la compte qu'une fois.
 	 */
-	private static function repondre( $json, $ok, $message, $erreurs = array() ) {
+	private static function repondre( $json, $ok, $message, $erreurs = array(), $ref = '' ) {
 		if ( $json ) {
-			wp_send_json( array( 'ok' => $ok, 'message' => $message, 'erreurs' => $erreurs ), $ok ? 200 : 422 );
+			wp_send_json( array( 'ok' => $ok, 'message' => $message, 'erreurs' => $erreurs, 'ref' => $ref ), $ok ? 200 : 422 );
 		}
 		$retour = wp_get_referer();
 		$retour = $retour ? remove_query_arg( array( 'envoye', 'souci' ), $retour ) : home_url( '/contact/' );
@@ -171,7 +234,7 @@ final class N360_Contact {
 			set_transient( $cle, array( 'message' => $message, 'erreurs' => $erreurs ), 10 * MINUTE_IN_SECONDS );
 			$retour = add_query_arg( 'souci', substr( $cle, 11 ), $retour );
 		} else {
-			$retour = add_query_arg( 'envoye', '1', $retour );
+			$retour = add_query_arg( 'envoye', $ref ? $ref : '1', $retour );
 		}
 		wp_safe_redirect( $retour . '#devis', 303 );
 		exit;
@@ -203,7 +266,7 @@ final class N360_Contact {
 	 * @return array
 	 */
 	public static function colonnes() {
-		return array( 'cb' => '<input type="checkbox">', 'title' => 'De', 'n360_poles' => 'Besoins', 'n360_contact' => 'Contact', 'date' => 'Reçue le' );
+		return array( 'cb' => '<input type="checkbox">', 'title' => 'De', 'n360_poles' => 'Services', 'n360_contact' => 'Contact', 'date' => 'Reçue le' );
 	}
 
 	/**
@@ -240,7 +303,7 @@ final class N360_Contact {
 		$email = n360_champ( $p->ID, 'email' );
 		$tel   = n360_champ( $p->ID, 'telephone' );
 		echo '<table class="form-table"><tbody>';
-		foreach ( array( 'nom' => 'Nom', 'organisation' => 'Organisation', 'email' => 'E-mail', 'telephone' => 'Téléphone', 'poles' => 'Besoins', 'message' => 'Message', 'page' => 'Envoyée depuis' ) as $c => $l ) {
+		foreach ( array( 'motif' => 'Motif', 'nom' => 'Nom', 'organisation' => 'Organisation', 'email' => 'E-mail', 'telephone' => 'Téléphone ou WhatsApp', 'poles' => 'Services', 'budget' => 'Budget', 'debut' => 'Début souhaité', 'message' => 'Description', 'origine' => 'Venu de', 'page' => 'Envoyée depuis' ) as $c => $l ) {
 			$v = n360_champ( $p->ID, $c );
 			if ( $v ) {
 				echo '<tr><th>' . esc_html( $l ) . '</th><td>' . nl2br( esc_html( $v ) ) . '</td></tr>';
@@ -312,7 +375,7 @@ final class N360_Contact {
 				$donnees = array();
 				foreach ( self::demandes_de( $email ) as $id ) {
 					$champs = array();
-					foreach ( array( 'nom', 'organisation', 'email', 'telephone', 'poles', 'message' ) as $c ) {
+					foreach ( array( 'motif', 'nom', 'organisation', 'email', 'telephone', 'poles', 'budget', 'debut', 'message' ) as $c ) {
 						$champs[] = array( 'name' => $c, 'value' => n360_champ( $id, $c ) );
 					}
 					$donnees[] = array( 'group_id' => 'n360', 'group_label' => 'Demandes de devis', 'item_id' => 'n360-' . $id, 'data' => $champs );

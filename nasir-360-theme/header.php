@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 		<button type="button" class="n360t-ouvrir" aria-expanded="false" aria-controls="n360t-menu" data-ouvrir><span data-ouvrir-texte>Menu</span></button>
 		<nav class="n360t-menu" id="n360t-menu" aria-label="Menu principal">
 			<?php n360t_menu_principal(); ?>
-			<a class="n360t-bouton n360t-menu__devis" href="<?php echo esc_url( n360t_contact() ); ?>">Demander un devis</a>
+			<a class="n360t-bouton n360t-menu__devis" href="<?php echo esc_url( n360t_contact() ); ?>" data-devis-suivi>Demander un devis</a>
 		</nav>
 	</div>
 </header>

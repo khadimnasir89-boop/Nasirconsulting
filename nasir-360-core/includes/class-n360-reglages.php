@@ -30,7 +30,8 @@ final class N360_Reglages {
 			'L’agence'          => array(
 				'nom'         => array( 'Nom officiel', 'texte', 'Nasir Consulting SASU', '' ),
 				'marque'      => array( 'Nom d’usage', 'texte', 'Nasir Consulting', 'Ajouté à la fin des titres dans Google.' ),
-				'description' => array( 'Présentation courte', 'zone', 'Agence de communication 360° basée à Dakar. Nous accompagnons entreprises et institutions dans leur stratégie, leur image de marque et leur présence digitale.', 'Affichée en bas de page et transmise à Google.' ),
+				'signature'   => array( 'Signature', 'texte', 'La stratégie donne le cap. La créativité fait la différence.', 'Affichée sur le film de l’accueil et en bas de page.' ),
+				'description' => array( 'Présentation courte', 'zone', 'Agence de communication 360° basée à Dakar. Nous accompagnons entreprises et institutions dans leur stratégie, leur image de marque et leur présence digitale.', 'Transmise à Google.' ),
 			),
 			'Coordonnées'       => array(
 				'telephone'  => array( 'Téléphone', 'texte', '+221 77 592 43 33', '' ),
@@ -58,12 +59,18 @@ final class N360_Reglages {
 			'Formulaire de devis' => array(
 				'destinataire' => array( 'Demandes envoyées à', 'texte', 'partners@nasirconsulting.com', 'Plusieurs adresses possibles, séparées par une virgule.' ),
 				'confirmation' => array( 'Message après envoi', 'zone', 'Merci, votre demande est bien arrivée. Nous revenons vers vous rapidement avec une première lecture de votre projet.', '' ),
+				'budgets'      => array( 'Tranches de budget', 'zone', "Moins de 250 000 FCFA\n250 000 à 750 000 FCFA\n750 000 à 2 000 000 FCFA\nPlus de 2 000 000 FCFA", 'Une par ligne, en FCFA. « À définir » est toujours proposé en premier. Videz le champ pour ne garder que ce choix.' ),
 				'conservation' => array( 'Durée de conservation (mois)', 'nombre', '12', 'Les demandes enregistrées dans l’administration sont effacées après ce délai. 0 pour ne jamais effacer.' ),
 			),
 			'Référencement'     => array(
 				'image_partage' => array( 'Image de partage par défaut', 'image', '', '1200 × 630 px. C’est l’image affichée quand un lien du site est envoyé sur WhatsApp.' ),
 				'google_verif'  => array( 'Code Search Console', 'texte', '', 'Seulement la valeur « content » de la balise fournie par Google.' ),
 				'bing_verif'    => array( 'Code Bing Webmaster', 'texte', '', '' ),
+			),
+			'Mise en ligne'     => array(
+				'domaine'   => array( 'Domaine définitif', 'texte', 'nasirconsulting.com', 'Tant que le site répond sur une autre adresse, il reste caché à Google. La consigne disparaît le jour du transfert.' ),
+				'ga4'       => array( 'Identifiant Google Analytics 4', 'texte', '', 'Par exemple G-XXXXXXXXXX. Laissez vide si Site Kit pose déjà la balise.' ),
+				'legerete'  => array( 'Alléger les pages : ne pas charger les scripts d’Elementor et d’Essential Addons là où ils ne servent pas', 'oui', '1', 'Décochez si un composant ajouté avec Elementor ne réagit plus.' ),
 			),
 		);
 	}
@@ -135,8 +142,8 @@ final class N360_Reglages {
 			return;
 		}
 		wp_enqueue_media();
-		wp_enqueue_style( 'n360-admin', N360_URL . 'assets/css/admin.css', array(), N360_VERSION );
-		wp_enqueue_script( 'n360-admin', N360_URL . 'assets/js/admin.js', array(), N360_VERSION, true );
+		wp_enqueue_style( 'n360-admin', N360_URL . 'assets/css/admin.css', array(), N360_Sections::version( 'assets/css/admin.css' ) );
+		wp_enqueue_script( 'n360-admin', N360_URL . 'assets/js/admin.js', array(), N360_Sections::version( 'assets/js/admin.js' ), true );
 	}
 
 	/**
@@ -181,7 +188,18 @@ final class N360_Reglages {
 			case 'nombre':
 			case 'image':
 			case 'video':
+			case 'soustitres':
 				return '' === trim( $valeur ) ? '' : (string) absint( $valeur );
+			case 'galerie':
+				// Une image par ligne : « identifiant | légende ».
+				$l = array();
+				foreach ( n360_lignes( sanitize_textarea_field( $valeur ) ) as $ligne ) {
+					$m = array_map( 'trim', explode( '|', $ligne, 2 ) );
+					if ( absint( $m[0] ) ) {
+						$l[] = absint( $m[0] ) . ( isset( $m[1] ) && '' !== $m[1] ? ' | ' . $m[1] : '' );
+					}
+				}
+				return implode( "\n", $l );
 			case 'couleur':
 				return (string) sanitize_hex_color( $valeur );
 			case 'oui':
@@ -219,6 +237,18 @@ final class N360_Reglages {
 					echo 'image' === $type ? '<img src="' . esc_url( $url ) . '" alt="">' : '<video src="' . esc_url( $url ) . '#t=1" muted preload="metadata"></video>';
 				}
 				echo '</span><button type="button" class="button n360-media__choisir">Choisir</button> <button type="button" class="button-link n360-media__retirer"' . ( $valeur ? '' : ' hidden' ) . '>Retirer</button></span>';
+				break;
+			case 'soustitres':
+				printf( '<span class="n360-media" data-type="text"><input type="hidden" id="%s" name="%s" value="%s"><span class="n360-media__apercu">%s</span>', esc_attr( $id ), esc_attr( $nom ), esc_attr( $valeur ), $valeur ? esc_html( basename( (string) get_attached_file( $valeur ) ) ) : '' );
+				echo '<button type="button" class="button n360-media__choisir">Choisir</button> <button type="button" class="button-link n360-media__retirer"' . ( $valeur ? '' : ' hidden' ) . '>Retirer</button></span>';
+				break;
+			case 'galerie':
+				$vues = array();
+				foreach ( n360_lignes( $valeur ) as $ligne ) {
+					$m      = array_map( 'trim', explode( '|', $ligne, 2 ) );
+					$vues[] = array( 'id' => absint( $m[0] ), 'url' => (string) wp_get_attachment_image_url( absint( $m[0] ), 'medium' ), 'legende' => isset( $m[1] ) ? $m[1] : '' );
+				}
+				printf( '<div class="n360-galerie" data-vues="%s"><textarea id="%s" name="%s" hidden>%s</textarea><ul></ul><button type="button" class="button n360-galerie__ajouter">Ajouter des images</button></div>', esc_attr( wp_json_encode( $vues ) ), esc_attr( $id ), esc_attr( $nom ), esc_textarea( $valeur ) );
 				break;
 			case 'oui':
 				printf( '<label class="n360-case"><input type="checkbox" id="%s" name="%s" value="1" %s> %s</label>', esc_attr( $id ), esc_attr( $nom ), checked( (bool) $valeur, true, false ), esc_html( $c[0] ) );

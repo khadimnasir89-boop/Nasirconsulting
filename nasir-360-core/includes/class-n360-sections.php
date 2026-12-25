@@ -85,10 +85,10 @@ final class N360_Sections {
 					'lien1'     => self::c( 'lien', 'Lien du bouton principal', '/contact/' ),
 					'bouton2'   => self::c( 'texte', 'Second bouton', 'Voir nos réalisations' ),
 					'lien2'     => self::c( 'lien', 'Lien du second bouton', '/nos-realisations/' ),
-					'film'      => self::c( 'video', 'Film en boucle (MP4, 16:9, sans son)' ),
-					'affiche'   => self::c( 'image', 'Image avant le film' ),
-					'film_lie'  => self::c( 'contenu', 'Film complet à ouvrir', '', array( 'contenu' => 'n360_film' ) ),
-					'legende'   => self::c( 'texte', 'Légende du film', '' ),
+					'film_lie'  => self::c( 'contenu', 'Film de l’agence', '', array( 'contenu' => 'n360_film', 'aide' => 'Lu sans le son, avec ses sous-titres. Le visiteur peut activer le son.' ) ),
+					'film'      => self::c( 'video', 'Autre version pour l’accueil (MP4, 16:9)', '', array( 'aide' => 'Facultatif : une version plus courte ou plus légère que le film choisi ci-dessus.' ) ),
+					'affiche'   => self::c( 'image', 'Image avant le film', '', array( 'aide' => 'Laissez vide pour reprendre l’image du film.' ) ),
+					'legende'   => self::c( 'texte', 'Phrase sur le film', '', array( 'aide' => 'Laissez vide pour reprendre la signature de Nasir 360 > Réglages.' ) ),
 					'zoom'      => self::c( 'oui', 'Agrandir le film au défilement', 'yes' ),
 				),
 			),
@@ -96,8 +96,9 @@ final class N360_Sections {
 				'nom'    => 'En-tête de page',
 				'icone'  => 'eicon-header',
 				'champs' => self::titre( 'Titre de | la page', '0.75' ) + array(
-					'intro' => self::c( 'zone', 'Introduction', '' ),
-					'fil'   => self::c( 'oui', 'Afficher le fil d’Ariane', 'yes' ),
+					'intro'   => self::c( 'zone', 'Introduction', '' ),
+					'largeur' => self::c( 'choix', 'Largeur du titre sur ordinateur', '100', array( 'choix' => array( '100' => 'Toute la largeur', '75' => 'Trois quarts', '60' => 'Deux tiers' ) ) ),
+					'fil'     => self::c( 'oui', 'Afficher le fil d’Ariane', 'yes' ),
 				),
 			),
 			'enseigne'    => array(
@@ -113,6 +114,7 @@ final class N360_Sections {
 				'nom'    => 'Références (logos)',
 				'icone'  => 'eicon-logo',
 				'champs' => self::titre( "Ils nous font\nconfiance" ) + array(
+					'choix'  => self::c( 'contenus', 'Références à montrer', array(), array( 'contenu' => 'nc_partner', 'aide' => 'Laissez vide pour suivre l’ordre de Nasir 360 > Références. La taille de chaque logo se règle dans sa fiche.' ) ),
 					'nombre' => self::c( 'nombre', 'Nombre de logos', 13 ),
 					'fin'    => self::c( 'texte', 'Dernière case', 'Et vous ?' ),
 					'lien'   => self::c( 'lien', 'Lien de la dernière case', '/contact/' ),
@@ -122,10 +124,84 @@ final class N360_Sections {
 				'nom'    => 'Services : le tour complet',
 				'icone'  => 'eicon-circle-o',
 				'champs' => self::titre( "Six métiers,\nun tour complet" ) + array(
-					'intro'    => self::c( 'zone', 'Introduction', 'Six pôles d’expertise complémentaires, activés ensemble ou séparément selon vos besoins. Touchez ceux qui vous concernent : votre demande de devis se prépare toute seule.' ),
+					'intro'    => self::c( 'zone', 'Introduction', 'Choisissez les pôles qui vous concernent, sur la roue ou dans la liste. Votre sélection vous suit jusqu’au formulaire de devis.' ),
 					'bouton'   => self::c( 'texte', 'Bouton', 'Demander un devis' ),
 					'lien'     => self::c( 'lien', 'Page du formulaire', '/contact/' ),
 					'details'  => self::c( 'oui', 'Lister les prestations de chaque pôle', '' ),
+				),
+			),
+			'duo-solutions' => array(
+				'nom'    => 'Solutions côte à côte',
+				'icone'  => 'eicon-columns',
+				'champs' => self::titre( "Nos solutions\ndigitales" ) + array(
+					'intro'     => self::c( 'zone', 'Introduction', 'Deux logiciels conçus à Dakar, pour deux moments précis : la commande à table et la facture.' ),
+					'solutions' => self::c(
+						'liste',
+						'Solutions',
+						array(
+							array(
+								'solution' => '#n360_solution/nasir-resto',
+								'accroche' => 'La commande à table par QR code',
+								'texte'    => 'Le client scanne le code de sa table, choisit, commande et paie depuis son téléphone. La cuisine reçoit la commande en direct.',
+								'film'     => '@nasir-resto-salle-en-direct.mp4',
+								'image'    => '@nasir-resto-salle-affiche.webp',
+								'fond'     => '#10183F',
+								'demo'     => '/contact/?poles=nasir-resto&motif=demonstration&de=Nasir%20Resto#devis',
+							),
+							array(
+								'solution' => '#n360_solution/madia',
+								'accroche' => 'Factures, stock et créances en FCFA',
+								'texte'    => 'Le commerçant établit sa facture, suit son stock et relance ses impayés par WhatsApp ou SMS, depuis un téléphone ou un ordinateur.',
+								'film'     => '',
+								'image'    => '@madia-tableau-de-bord.webp',
+								'fond'     => '#0F2E45',
+								'demo'     => '/contact/?poles=madia&motif=demonstration&de=Madia#devis',
+							),
+						),
+						array(
+							'champs' => array(
+								'accroche' => self::c( 'texte', 'Accroche', '' ),
+								'solution' => self::c( 'contenu', 'Solution', '', array( 'contenu' => 'n360_solution' ) ),
+								'texte'    => self::c( 'zone', 'Texte', '' ),
+								'image'    => self::c( 'image', 'Image' ),
+								'film'     => self::c( 'video', 'Film en boucle, à la place de l’image' ),
+								'fond'     => self::c( 'couleur', 'Couleur de fond', '#10183F' ),
+								'demo'     => self::c( 'lien', 'Lien « Demander une démonstration »', '/contact/' ),
+							),
+						)
+					),
+				),
+			),
+			'chiffres'    => array(
+				'nom'    => 'L’agence en chiffres',
+				'icone'  => 'eicon-counter',
+				'champs' => self::titre( "L’agence\nen chiffres" ) + array(
+					'intro'    => self::c( 'zone', 'Introduction', 'Chaque chiffre a sa période et sa source.' ),
+					'chiffres' => self::c(
+						'liste',
+						'Chiffres',
+						array(
+							array( 'valeur' => '11 ans', 'libelle' => 'de référencement suivi pour un même média, Galsenfoot.sn', 'periode' => 'Janvier 2013 à janvier 2024', 'source' => 'Suivi Nasir Consulting' ),
+							array( 'valeur' => '{realisations}', 'libelle' => 'réalisations présentées, avec leur client et nos missions', 'periode' => 'À ce jour', 'source' => 'Page Réalisations' ),
+							array( 'valeur' => '{films}', 'libelle' => 'films à regarder en entier, de l’agence et de ses clients', 'periode' => 'À ce jour', 'source' => 'Page Films' ),
+							array( 'valeur' => '{solutions}', 'libelle' => 'logiciels conçus à Dakar, pour les restaurants et les commerces', 'periode' => 'À ce jour', 'source' => 'Page Solutions' ),
+						),
+						array(
+							'champs' => array(
+								'valeur'  => self::c( 'texte', 'Chiffre', '', array( 'aide' => 'Un nombre et son unité. {realisations}, {films}, {solutions}, {services} et {references} se comptent tout seuls.' ) ),
+								'libelle' => self::c( 'texte', 'Ce qu’il mesure', '' ),
+								'periode' => self::c( 'texte', 'Période', '' ),
+								'source'  => self::c( 'texte', 'Source', '', array( 'aide' => 'Un chiffre sans période ou sans source n’est pas affiché.' ) ),
+							),
+						)
+					),
+				),
+			),
+			'missions'    => array(
+				'nom'    => 'Missions détaillées',
+				'icone'  => 'eicon-table-of-contents',
+				'champs' => self::titre( "Des missions | de terrain,\ndes rôles précis" ) + array(
+					'intro' => self::c( 'zone', 'Introduction', 'Ce que nous avons fait, avec quels supports et pendant combien de temps. Missions menées par El Hadji Cheikh Nasir Touré, fondateur de l’agence.' ),
 				),
 			),
 			'solution'    => array(
@@ -171,7 +247,7 @@ final class N360_Sections {
 				'nom'    => 'Films et motion design',
 				'icone'  => 'eicon-video-playlist',
 				'champs' => self::titre( "Films\net motion\ndesign" ) + array(
-					'intro'  => self::c( 'zone', 'Introduction', 'Des films courts, compréhensibles sans le son, pensés pour WhatsApp, Instagram, TikTok ou l’écran de votre stand.' ),
+					'intro'  => self::c( 'zone', 'Introduction', 'Publicités, motion design, films institutionnels. Touchez une image pour lancer le film.' ),
 					'choix'  => self::c( 'contenus', 'Films à montrer', array(), array( 'contenu' => 'n360_film', 'aide' => 'Laissez vide pour les montrer tous, dans l’ordre.' ) ),
 					'nombre' => self::c( 'nombre', 'Nombre', 8 ),
 					'mise'   => self::c( 'choix', 'Présentation', 'rail', array( 'choix' => array( 'rail' => 'Bande qui défile', 'grille' => 'Grille détaillée' ) ) ),
@@ -233,6 +309,7 @@ final class N360_Sections {
 				'nom'    => 'Derniers articles',
 				'icone'  => 'eicon-post-list',
 				'champs' => self::titre( "À lire\nsur le blog" ) + array(
+					'mise'   => self::c( 'choix', 'Présentation', 'liste', array( 'choix' => array( 'liste' => 'Liste', 'une' => 'Un seul article à la une' ) ) ),
 					'nombre' => self::c( 'nombre', 'Nombre', 3 ),
 					'bouton' => self::c( 'texte', 'Bouton', 'Tous les articles' ),
 					'lien'   => self::c( 'lien', 'Lien du bouton', '/blog/' ),
@@ -254,6 +331,7 @@ final class N360_Sections {
 				'icone'  => 'eicon-form-horizontal',
 				'champs' => array(
 					'sous_titre' => self::c( 'texte', 'Titre du formulaire', 'Votre demande' ),
+					'donnees'    => self::c( 'lien', 'Page sur les données personnelles', '/mentions-legales/#donnees-personnelles' ),
 					'bouton'     => self::c( 'texte', 'Bouton d’envoi', 'Envoyer ma demande' ),
 					'coordonnees' => self::c( 'oui', 'Afficher les coordonnées', 'yes' ),
 				),
@@ -403,13 +481,47 @@ final class N360_Sections {
 	}
 
 	/**
+	 * Contenu désigné par un champ : son numéro, ou « #type/adresse » dans les valeurs d'origine.
+	 *
+	 * @param mixed $valeur Valeur.
+	 * @return WP_Post|null
+	 */
+	public static function contenu( $valeur ) {
+		if ( is_string( $valeur ) && '' !== $valeur && '#' === $valeur[0] && strpos( $valeur, '/' ) ) {
+			list( $type, $slug ) = explode( '/', substr( $valeur, 1 ), 2 );
+			$p                   = get_page_by_path( $slug, OBJECT, $type );
+		} else {
+			$p = absint( $valeur ) ? get_post( absint( $valeur ) ) : null;
+		}
+		return $p instanceof WP_Post && 'publish' === $p->post_status ? $p : null;
+	}
+
+	/**
 	 * Identifiant d'un média, à partir d'un champ Elementor ou d'un nombre.
 	 *
 	 * @param mixed $valeur Valeur.
 	 * @return int
 	 */
 	public static function media_id( $valeur ) {
+		if ( is_string( $valeur ) && '' !== $valeur && '@' === $valeur[0] ) {
+			return self::media_fourni( substr( $valeur, 1 ) ); // Valeur d'origine d'une section.
+		}
 		return is_array( $valeur ) ? (int) ( isset( $valeur['id'] ) ? $valeur['id'] : 0 ) : (int) $valeur;
+	}
+
+	/**
+	 * Média livré avec l'extension, retrouvé dans la médiathèque par son nom de fichier.
+	 *
+	 * @param string $nom Fichier.
+	 * @return int
+	 */
+	private static function media_fourni( $nom ) {
+		static $memo = array();
+		if ( ! isset( $memo[ $nom ] ) ) {
+			$t            = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_n360_source', 'meta_value' => $nom ) ); // phpcs:ignore WordPress.DB.SlowDBQuery -- Rare : seulement pour une section ajoutée sans réglage.
+			$memo[ $nom ] = $t ? (int) $t[0] : 0;
+		}
+		return $memo[ $nom ];
 	}
 
 	/**
@@ -430,7 +542,7 @@ final class N360_Sections {
 		if ( is_array( $valeur ) ) {
 			return ! empty( $valeur['url'] ) ? $valeur['url'] : '';
 		}
-		return is_string( $valeur ) && ! is_numeric( $valeur ) ? n360_url( $valeur ) : '';
+		return is_string( $valeur ) && '' !== $valeur && ! is_numeric( $valeur ) && '@' !== $valeur[0] ? n360_url( $valeur ) : '';
 	}
 
 	/**
@@ -471,7 +583,7 @@ final class N360_Sections {
 		if ( ! $url ) {
 			return $aff ? '<img class="' . esc_attr( $classe ) . '" src="' . esc_url( $aff ) . '" alt="" loading="lazy" decoding="async">' : '';
 		}
-		return '<video class="' . esc_attr( $classe ) . '" data-boucle data-src="' . esc_url( $url ) . '"' . ( $aff ? ' poster="' . esc_url( $aff ) . '"' : '' ) . ' muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>';
+		return '<video' . ( $classe ? ' class="' . esc_attr( $classe ) . '"' : '' ) . ' data-boucle data-src="' . esc_url( $url ) . '"' . ( $aff ? ' poster="' . esc_url( $aff ) . '"' : '' ) . ' muted loop playsinline preload="none" aria-hidden="true"></video>';
 	}
 
 	/**

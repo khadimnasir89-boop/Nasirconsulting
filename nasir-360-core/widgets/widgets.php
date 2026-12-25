@@ -127,6 +127,24 @@ final class N360_Widget_Qr extends N360_Widget {
 	}
 }
 
+final class N360_Widget_Duo_Solutions extends N360_Widget {
+	public function section() {
+		return 'duo-solutions';
+	}
+}
+
+final class N360_Widget_Chiffres extends N360_Widget {
+	public function section() {
+		return 'chiffres';
+	}
+}
+
+final class N360_Widget_Missions extends N360_Widget {
+	public function section() {
+		return 'missions';
+	}
+}
+
 /**
  * Classes à déclarer auprès d'Elementor.
  *
@@ -140,6 +158,9 @@ function n360_classes_widgets() {
 		'N360_Widget_Logos',
 		'N360_Widget_Tour',
 		'N360_Widget_Solution',
+		'N360_Widget_Duo_Solutions',
+		'N360_Widget_Chiffres',
+		'N360_Widget_Missions',
 		'N360_Widget_Projets',
 		'N360_Widget_Films',
 		'N360_Widget_Methode',

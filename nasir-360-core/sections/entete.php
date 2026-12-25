@@ -8,7 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<header class="n360-entete">
+<header class="n360-entete<?php echo in_array( $a['largeur'], array( '75', '60' ), true ) ? ' n360-entete--' . esc_attr( $a['largeur'] ) : ''; ?>">
 	<div class="n360-cadre">
 		<?php
 		if ( N360_Sections::oui( $a['fil'] ) ) {

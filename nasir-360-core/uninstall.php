@@ -13,7 +13,11 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 wp_clear_scheduled_hook( 'n360_menage' );
 delete_option( 'n360_regles' );
-delete_transient( 'n360_redirections' );
+foreach ( array( 'n360_redirections', 'n360_bienvenue', 'n360_mail_echec', 'n360_paquets_souci' ) as $n360_temporaire ) {
+	delete_transient( $n360_temporaire );
+}
+delete_option( 'n360_avant' );
+delete_metadata( 'post', 0, '_n360_avant', '', true ); // Copies du retour arrière, inutiles sans l'extension.
 
 if ( defined( 'N360_TOUT_EFFACER' ) && N360_TOUT_EFFACER ) {
 	global $wpdb;
@@ -23,8 +27,8 @@ if ( defined( 'N360_TOUT_EFFACER' ) && N360_TOUT_EFFACER ) {
 		}
 	}
 	delete_metadata( 'post', 0, '_n360_source', '', true );
-	delete_option( 'n360_reglages' );
-	delete_option( 'n360_installe' );
-	delete_option( 'n360_menus' );
+	foreach ( array( 'n360_reglages', 'n360_installe', 'n360_menus', 'n360_contenu', 'n360_films_faits', 'n360_hotes', 'n360_essai' ) as $n360_option ) {
+		delete_option( $n360_option );
+	}
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}n360_redirections" ); // phpcs:ignore WordPress.DB
 }

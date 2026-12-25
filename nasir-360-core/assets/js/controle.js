@@ -182,8 +182,9 @@
 				return { plan: r[ 0 ], ancien: r[ 1 ], robots: r[ 2 ], images: images };
 			} );
 		} ).then( function ( s ) {
+			// Sur le domaine de test, toutes les pages sont cachées : on les contrôle quand même.
 			var visibles = liste.filter( function ( r ) {
-				return r.robots.indexOf( 'noindex' ) < 0;
+				return c.test || r.robots.indexOf( 'noindex' ) < 0;
 			} );
 			point( '1. Partage sur WhatsApp et les réseaux (Open Graph)',
 				filtrer( liste, function ( r ) {
@@ -252,6 +253,16 @@
 			if ( ! c.visible ) {
 				autres.push( { texte: 'Le site demande à Google de ne pas l’indexer : décochez la case dans Réglages > Lecture.' } );
 			}
+			if ( c.test && visibles.some( function ( r ) {
+				return r.robots.indexOf( 'noindex' ) < 0;
+			} ) ) {
+				autres.push( { texte: 'Site de test : certaines pages ne portent pas la consigne « noindex ». Videz le cache.' } );
+			}
+			if ( ! c.test ) {
+				autres = autres.concat( filtrer( liste, function ( r ) {
+					return r.robots.indexOf( 'noindex' ) >= 0;
+				}, 'encore cachée à Google (noindex)' ) );
+			}
 			if ( ! c.https ) {
 				autres.push( { texte: 'L’adresse du site ne commence pas par https.' } );
 			}
@@ -261,7 +272,7 @@
 			( c.genants || [] ).forEach( function ( f ) {
 				autres.push( { texte: 'Un fichier ' + f + ' posé à la racine de l’hébergement passe avant celui du site : supprimez-le.' } );
 			} );
-			point( 'Et aussi', autres, 'Le site est ouvert à Google et servi en https.', 'À corriger avant la mise en ligne.' );
+			point( 'Et aussi', autres, c.test ? 'Site de test : caché à Google, comme prévu. Il s’ouvrira sur son domaine définitif.' : 'Le site est ouvert à Google et servi en https.', 'À corriger avant la mise en ligne.' );
 			etat.textContent = liste.length + ' pages contrôlées.';
 			bouton.disabled = false;
 			bouton.textContent = 'Relancer le contrôle';

@@ -29,7 +29,8 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 		<div class="n360t-pied__colonnes">
 			<div class="n360t-pied__agence">
 				<?php n360t_logo(); ?>
-				<p><?php echo esc_html( n360t_reglage( 'description', get_bloginfo( 'description' ) ) ); ?></p>
+				<p><?php echo esc_html( n360t_reglage( 'signature', get_bloginfo( 'description' ) ) ); ?></p>
+				<a class="n360t-bouton" href="<?php echo esc_url( n360t_contact() ); ?>" data-devis-suivi>Demander un devis</a>
 			</div>
 			<?php if ( class_exists( 'N360_Types' ) ) : ?>
 				<?php $n360t_services = N360_Types::liste( 'nc_service', array( 'numberposts' => 8 ) ); ?>

@@ -65,6 +65,12 @@ final class N360_Installateur {
 	 * Rappel tant que l'ancienne extension est encore active.
 	 */
 	public static function avis() {
+		if ( current_user_can( 'manage_options' ) && self::a_jour() === false ) {
+			$ecran = get_current_screen();
+			if ( ! $ecran || false === strpos( $ecran->id, 'nasir-360-installer' ) ) {
+				echo '<div class="notice notice-info"><p><strong>Nasir 360 ' . esc_html( N360_VERSION ) . ' :</strong> nouveaux films, accueil réorganisé, études de cas et formulaire complété. Mettez le contenu à jour pour en profiter. <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=nasir-360-installer' ) ) . '">Mettre le contenu à jour</a></p></div>';
+			}
+		}
 		if ( ! current_user_can( 'activate_plugins' ) || ! self::ancienne() ) {
 			return;
 		}
@@ -87,10 +93,42 @@ final class N360_Installateur {
 	}
 
 	/**
+	 * Le contenu installé suit-il la version de l'extension ?
+	 *
+	 * @return bool|null Null si rien n'est encore installé.
+	 */
+	public static function a_jour() {
+		if ( ! get_option( 'n360_installe' ) ) {
+			return null;
+		}
+		return version_compare( (string) get_option( 'n360_contenu', '1.0.0' ), N360_VERSION, '>=' );
+	}
+
+	/**
+	 * Contenus d'exemple créés par WordPress, reconnus à leur adresse et à leur texte.
+	 *
+	 * @return int[]
+	 */
+	public static function exemples() {
+		$ids = array();
+		foreach ( array( 'post' => array( 'bonjour-tout-le-monde', 'hello-world' ), 'page' => array( 'page-d-exemple', 'sample-page' ) ) as $type => $slugs ) {
+			foreach ( $slugs as $slug ) {
+				$p = get_page_by_path( $slug, OBJECT, $type );
+				if ( $p && 'trash' !== $p->post_status && preg_match( '/Bienvenue sur WordPress|Welcome to WordPress|Ceci est une page d.exemple|This is an example page/iu', $p->post_content ) ) {
+					$ids[] = (int) $p->ID;
+				}
+			}
+		}
+		return $ids;
+	}
+
+	/**
 	 * Écran d'installation.
 	 */
 	public static function page() {
 		$fait      = get_option( 'n360_installe' );
+		$retard    = false === self::a_jour();
+		$films     = count( N360_Paquets::films() );
 		$elementor = N360_Elementor::actif();
 		?>
 		<div class="wrap n360-admin">
@@ -99,14 +137,18 @@ final class N360_Installateur {
 				<p>Cet écran prépare tout le site en une fois : pages, services, solutions, réalisations, films, références, équipe, menus, redirections et réglages de référencement.</p>
 				<ul class="ul-disc">
 					<li>Les contenus déjà présents sont reconnus à leur adresse : aucun doublon, aucune adresse perdue.</li>
-					<li>L’ancienne version de chaque page reste disponible dans ses révisions.</li>
+					<li>Une copie des textes, des pages et des réglages est gardée avant tout changement. Le retour arrière se trouve dans Nasir 360 > Mise en ligne.</li>
+					<li>L’article et la page d’exemple de WordPress sont mis à la corbeille, et le nom « Mon site » devient « Nasir Consulting ».</li>
+					<li><?php echo $films ? 'Paquets de films actifs : ' . esc_html( $films ) . ' films complets seront ajoutés.' : 'Activez aussi les trois paquets « Nasir 360 Films » pour ajouter les films complets. Ils peuvent aussi être installés après.'; ?></li>
 					<li><?php echo $elementor ? 'Elementor est actif : chaque page sera modifiable avec lui.' : '<strong>Elementor n’est pas actif.</strong> Les pages s’afficheront, mais activez-le d’abord pour pouvoir les modifier.'; ?></li>
 				</ul>
-				<p><label><input type="checkbox" name="n360_remplacer" value="1" <?php checked( ! $fait ); ?>> Remplacer le contenu des pages et des fiches déjà présentes par la nouvelle version</label></p>
-				<?php if ( $fait ) : ?>
+				<p><label><input type="checkbox" name="n360_remplacer" value="1" <?php checked( ! $fait || $retard ); ?>> Remplacer le contenu des pages et des fiches déjà présentes par la nouvelle version</label></p>
+				<?php if ( $retard ) : ?>
+					<p class="description">Le contenu installé date de la version <?php echo esc_html( get_option( 'n360_contenu', '1.0.0' ) ); ?>. Laissez la case cochée pour recevoir la nouvelle version. Si vous avez déjà modifié des pages, décochez-la : seuls les éléments manquants seront ajoutés.</p>
+				<?php elseif ( $fait ) : ?>
 					<p class="description">Le contenu a déjà été installé le <?php echo esc_html( wp_date( 'j F Y à H:i', (int) $fait ) ); ?>. Ne cochez cette case que pour repartir des textes d’origine.</p>
 				<?php endif; ?>
-				<p><button type="button" class="button button-primary button-hero" data-installer="<?php echo esc_attr( wp_create_nonce( 'n360_installer' ) ); ?>"><?php echo $fait ? 'Relancer l’installation' : 'Installer le site'; ?></button></p>
+				<p><button type="button" class="button button-primary button-hero" data-installer="<?php echo esc_attr( wp_create_nonce( 'n360_installer' ) ); ?>"><?php echo $retard ? 'Mettre le contenu à jour' : ( $fait ? 'Relancer l’installation' : 'Installer le site' ); ?></button></p>
 				<div data-progres hidden>
 					<div class="n360-barre"><span></span></div>
 					<p role="status" data-etat>Préparation…</p>
@@ -115,7 +157,7 @@ final class N360_Installateur {
 					<p><strong>Le site est prêt.</strong></p>
 					<p><a class="button button-primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">Voir le site</a>
 					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=nasir-360' ) ); ?>">Vérifier les coordonnées</a>
-					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=nasir-360-controle' ) ); ?>">Contrôler le référencement</a></p>
+					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=nasir-360-lancement' ) ); ?>">Préparer la mise en ligne</a></p>
 				</div>
 			</div>
 		</div>
@@ -174,7 +216,7 @@ final class N360_Installateur {
 	 * @return array[]
 	 */
 	public static function etapes() {
-		$e    = array( array( 'Préparation', 'preparer', null ) );
+		$e    = array( array( 'Préparation', 'preparer', null ), array( 'Nettoyage', 'nettoyer', null ) );
 		$lots = array_chunk( array_keys( self::fichiers() ), self::LOT );
 		foreach ( $lots as $i => $lot ) {
 			$e[] = array( 'Images et films, ' . ( $i + 1 ) . ' sur ' . count( $lots ), 'medias', $lot );
@@ -191,6 +233,9 @@ final class N360_Installateur {
 		);
 		foreach ( $noms as $type => $nom ) {
 			$e[] = array( $nom, 'contenus', $type );
+		}
+		foreach ( N360_Paquets::films() as $fichier => $f ) {
+			$e[] = array( $f[3], 'film_complet', $fichier );
 		}
 		foreach ( array_keys( self::pages()['page'] ) as $slug ) {
 			$e[] = array( 'Page « ' . self::pages()['page'][ $slug ]['titre'] . ' »', 'page_du_site', $slug );
@@ -253,6 +298,36 @@ final class N360_Installateur {
 	private static function medias( $noms ) {
 		foreach ( $noms as $nom ) {
 			self::media( $nom );
+		}
+	}
+
+	/**
+	 * Ajoute un film complet fourni par un paquet.
+	 *
+	 * @param string $nom Fichier.
+	 */
+	private static function film_complet( $nom ) {
+		N360_Paquets::ajouter( $nom );
+	}
+
+	/**
+	 * Contenu d'exemple de WordPress à la corbeille ; nom du site et heure de Dakar, s'ils sont restés par défaut.
+	 */
+	private static function nettoyer() {
+		foreach ( self::exemples() as $id ) {
+			wp_trash_post( $id );
+		}
+		if ( in_array( trim( (string) get_option( 'blogname' ) ), N360_Lancement::NOMS_DEFAUT, true ) ) {
+			update_option( 'blogname', n360_reglage( 'marque', 'Nasir Consulting' ) );
+		}
+		$d = trim( (string) get_option( 'blogdescription' ) );
+		if ( in_array( $d, array_merge( N360_Lancement::NOMS_DEFAUT, array( 'Just another WordPress site', 'Un site utilisant WordPress' ) ), true ) ) {
+			update_option( 'blogdescription', 'Agence de communication 360° à Dakar' );
+		}
+		// WordPress en français démarre à l'heure de Paris. Un autre choix, fait à la main, est respecté.
+		if ( 'Europe/Paris' === get_option( 'timezone_string' ) ) {
+			update_option( 'timezone_string', 'Africa/Dakar' );
+			update_option( 'gmt_offset', '' );
 		}
 	}
 
@@ -388,6 +463,8 @@ final class N360_Installateur {
 				}
 			}
 			$neuf  = ! $id;
+			N360_Secours::reprendre( $id );
+			N360_Secours::noter( $id );
 			$p     = array(
 				'post_type'    => $type,
 				'post_status'  => 'publish',
@@ -406,6 +483,9 @@ final class N360_Installateur {
 			}
 			if ( $neuf ) {
 				$id = wp_insert_post( wp_slash( $p ), true );
+				if ( ! is_wp_error( $id ) ) {
+					N360_Secours::noter( $id, true );
+				}
 			} elseif ( 'post' === $type ) {
 				$id = (int) $id; // Les articles déjà publiés ne sont jamais réécrits.
 			} elseif ( self::$remplacer ) {
@@ -428,6 +508,9 @@ final class N360_Installateur {
 				}
 			}
 			self::champs( $id, isset( $c['champs'] ) ? $c['champs'] : array(), $neuf );
+			if ( ! $neuf && self::$remplacer && isset( $c['champs']['defi'] ) ) {
+				delete_post_meta( $id, '_n360_objectifs' ); // Repris dans « Le défi » depuis la version 1.1.
+			}
 			if ( ! empty( $c['secteur'] ) && ( $neuf || self::$remplacer || ! get_the_terms( $id, 'nc_sector' ) ) ) {
 				self::secteur( $id, $c['secteur'][0], $c['secteur'][1] );
 			}
@@ -446,6 +529,9 @@ final class N360_Installateur {
 	 */
 	private static function champs( $id, $champs, $neuf ) {
 		foreach ( $champs as $cle => $v ) {
+			if ( 'livrables' === $cle ) {
+				$v = self::livrables( $v );
+			}
 			$v = is_string( $v ) && '' !== $v && '@' === $v[0] ? self::media( substr( $v, 1 ) ) : $v;
 			if ( ! $v ) {
 				continue;
@@ -460,6 +546,24 @@ final class N360_Installateur {
 				update_post_meta( $id, $yoast, wp_slash( $champs[ $cle ] ) );
 			}
 		}
+	}
+
+	/**
+	 * Traduit « @fichier | légende » en « identifiant | légende », une image par ligne.
+	 *
+	 * @param string $texte Liste fournie.
+	 * @return string
+	 */
+	private static function livrables( $texte ) {
+		$l = array();
+		foreach ( n360_lignes( $texte ) as $ligne ) {
+			$m  = array_map( 'trim', explode( '|', $ligne, 2 ) );
+			$id = self::media( ltrim( $m[0], '@' ) );
+			if ( $id ) {
+				$l[] = $id . ( isset( $m[1] ) ? ' | ' . $m[1] : '' );
+			}
+		}
+		return implode( "\n", $l );
 	}
 
 	/**
@@ -496,11 +600,13 @@ final class N360_Installateur {
 	 * Première étape : dossiers, adresses et réglages d'Elementor.
 	 */
 	private static function preparer() {
+		N360_Secours::commencer();
 		N360_Redirections::creer_table();
 		if ( ! get_option( 'permalink_structure' ) ) {
 			global $wp_rewrite;
 			$wp_rewrite->set_permalink_structure( '/%postname%/' );
 		}
+		N360_Secours::noter( (int) get_option( 'elementor_active_kit' ) );
 		N360_Elementor::preparer_kit();
 	}
 
@@ -523,11 +629,14 @@ final class N360_Installateur {
 			$id = $id && get_post( $id ) ? $id : self::trouver( 'page', $s );
 		}
 		$neuf = ! $id;
+		N360_Secours::reprendre( $id );
+		N360_Secours::noter( $id );
 		if ( $neuf ) {
 			$id = wp_insert_post( wp_slash( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $c['titre'], 'post_name' => $slug, 'comment_status' => 'closed' ) ), true );
 			if ( is_wp_error( $id ) ) {
 				throw new RuntimeException( esc_html( $id->get_error_message() ) );
 			}
+			N360_Secours::noter( $id, true );
 		}
 		if ( $neuf || self::$remplacer ) {
 			// L'ancien modèle de page appartenait à l'ancien thème.
@@ -922,24 +1031,25 @@ final class N360_Installateur {
 		if ( $icone && ! get_option( 'site_icon' ) ) {
 			update_option( 'site_icon', $icone );
 		}
-		if ( ! get_option( 'n360_installe' ) && in_array( get_option( 'blogdescription' ), array( '', 'Just another WordPress site', 'Un site utilisant WordPress' ), true ) ) {
-			update_option( 'blogdescription', 'Agence de communication 360° à Dakar' );
-		}
 
 		$redirections = array(
 			'/services/'      => '/nos-services/',
 			'/realisations/'  => '/nos-realisations/',
 			'/secteur/*'      => '/nos-realisations/',
 			'/category/blog/' => '/blog/',
+			'/sitemap_index.xml' => '/sitemap.xml', // Sans effet tant que Yoast publie le sien.
 		);
 		foreach ( $redirections as $source => $cible ) {
-			if ( ! self::trouver( 'page', trim( $source, '/*' ) ) ) {
+			if ( ! self::trouver( 'page', sanitize_title( trim( $source, '/*' ) ) ) ) {
 				N360_Redirections::ajouter( $source, $cible );
 			}
 		}
 
 		// Un fichier robots.txt ou sitemap laissé sur le serveur masquerait les nôtres : signalé dans le contrôle.
 		update_option( 'n360_installe', time() );
+		if ( self::$remplacer || ! get_option( 'n360_contenu' ) ) {
+			update_option( 'n360_contenu', N360_VERSION );
+		}
 		update_option( 'n360_regles', '' );
 		flush_rewrite_rules( false );
 		if ( N360_Elementor::actif() ) {

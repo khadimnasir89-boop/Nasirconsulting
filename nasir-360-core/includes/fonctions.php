@@ -251,6 +251,47 @@ function n360_duree( $secondes ) {
 }
 
 /**
+ * Livrables illustrés d'une réalisation, avec leur légende et leur forme.
+ *
+ * @param int $id Réalisation.
+ * @return array[] id, legende, forme (large ou haut).
+ */
+function n360_livrables( $id ) {
+	$l = array();
+	foreach ( n360_lignes( n360_champ( $id, 'livrables' ) ) as $ligne ) {
+		$m     = array_map( 'trim', explode( '|', $ligne, 2 ) );
+		$image = absint( $m[0] );
+		$infos = $image ? wp_get_attachment_metadata( $image ) : null;
+		if ( ! $image || ! wp_attachment_is_image( $image ) ) {
+			continue;
+		}
+		$l[] = array(
+			'id'      => $image,
+			'legende' => isset( $m[1] ) ? $m[1] : '',
+			'forme'   => ! empty( $infos['width'] ) && ! empty( $infos['height'] ) && $infos['width'] >= 1.1 * $infos['height'] ? 'large' : 'haut',
+		);
+	}
+	return $l;
+}
+
+/**
+ * Résultats d'une réalisation. Sans période ni source, un résultat reste dans l'administration.
+ *
+ * @param int $id Réalisation.
+ * @return array[] chiffre, mesure, période, source.
+ */
+function n360_resultats( $id ) {
+	$l = array();
+	foreach ( n360_lignes( n360_champ( $id, 'resultats' ) ) as $ligne ) {
+		$m = array_map( 'trim', explode( '|', $ligne ) );
+		if ( count( $m ) >= 4 && '' !== $m[0] && '' !== $m[1] && '' !== $m[2] && '' !== $m[3] ) {
+			$l[] = array_slice( $m, 0, 4 );
+		}
+	}
+	return $l;
+}
+
+/**
  * Vrai quand la page est affichée dans l'éditeur Elementor.
  *
  * @return bool

@@ -12,6 +12,12 @@
 .n360-media { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .n360-media__apercu:empty { display: none; }
 .n360-media__apercu img, .n360-media__apercu video { display: block; max-width: 180px; max-height: 120px; background: #eef0f7; }
+.n360-boite .n360-champ--galerie { grid-column: 1 / -1; }
+.n360-galerie ul { display: grid; gap: 8px; margin: 0 0 10px; }
+.n360-galerie li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 8px; background: #f6f7fb; }
+.n360-galerie img { width: 84px; height: 56px; object-fit: cover; background: #e3e6f2; }
+.n360-galerie li input { flex: 1 1 240px; }
+.n360-absente td { background: #fdecea; }
 .n360-ligne { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding-top: 20px; }
 .n360-ligne label { display: grid; gap: 5px; font-weight: 600; }
 .n360-ligne input { width: 280px; max-width: 80vw; }

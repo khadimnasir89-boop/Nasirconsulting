@@ -16,6 +16,8 @@ final class N360_Elementor {
 		add_action( 'elementor/preview/enqueue_styles', array( __CLASS__, 'apercu' ) );
 		add_action( 'elementor/editor/after_enqueue_styles', array( __CLASS__, 'editeur' ) );
 		add_filter( 'elementor/document/wrapper_attributes', array( __CLASS__, 'enveloppe' ) );
+		add_filter( 'elementor/fonts/groups', array( __CLASS__, 'groupe_polices' ) );
+		add_filter( 'elementor/fonts/additional_fonts', array( __CLASS__, 'polices' ) );
 	}
 
 	/**
@@ -101,7 +103,27 @@ final class N360_Elementor {
 	}
 
 	/**
-	 * Donne à Elementor les couleurs, la police et la largeur du site.
+	 * Groupe de polices dans les réglages d'Elementor.
+	 *
+	 * @param array $g Groupes.
+	 * @return array
+	 */
+	public static function groupe_polices( $g ) {
+		return array( 'n360' => 'Polices du site' ) + (array) $g;
+	}
+
+	/**
+	 * Archivo et Manrope sont servies par l'extension : Elementor ne les demande plus à Google.
+	 *
+	 * @param array $p Polices ajoutées.
+	 * @return array
+	 */
+	public static function polices( $p ) {
+		return array_merge( (array) $p, array( 'Archivo' => 'n360', 'Manrope' => 'n360' ) );
+	}
+
+	/**
+	 * Donne à Elementor les couleurs, les polices et la largeur du site.
 	 */
 	public static function preparer_kit() {
 		if ( ! self::actif() ) {
@@ -115,8 +137,8 @@ final class N360_Elementor {
 		if ( ! $kit || ! $kit->get_id() ) {
 			return;
 		}
-		$police  = function ( $id, $nom, $graisse ) {
-			return array( '_id' => $id, 'title' => $nom, 'typography_typography' => 'custom', 'typography_font_family' => 'Archivo', 'typography_font_weight' => $graisse );
+		$police  = function ( $id, $nom, $graisse, $famille = 'Manrope' ) {
+			return array( '_id' => $id, 'title' => $nom, 'typography_typography' => 'custom', 'typography_font_family' => $famille, 'typography_font_weight' => $graisse );
 		};
 		$valeurs = array(
 			'system_colors'     => array(
@@ -129,7 +151,7 @@ final class N360_Elementor {
 				array( '_id' => 'n360brume', 'title' => 'Brume', 'color' => '#EDF0FA' ),
 				array( '_id' => 'n360blanc', 'title' => 'Blanc', 'color' => '#FFFFFF' ),
 			),
-			'system_typography' => array( $police( 'primary', 'Titres', '700' ), $police( 'secondary', 'Sous-titres', '600' ), $police( 'text', 'Texte', '400' ), $police( 'accent', 'Boutons', '600' ) ),
+			'system_typography' => array( $police( 'primary', 'Grands titres', '800', 'Archivo' ), $police( 'secondary', 'Sous-titres', '700' ), $police( 'text', 'Texte', '400' ), $police( 'accent', 'Boutons', '700' ) ),
 			'container_width'   => array( 'unit' => 'px', 'size' => 1520, 'sizes' => array() ),
 			'container_padding' => array( 'unit' => 'px', 'top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0', 'isLinked' => true ),
 			'space_between_widgets' => array( 'column' => '0', 'row' => '0', 'isLinked' => true, 'unit' => 'px', 'size' => 0 ),

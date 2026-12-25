@@ -1,38 +1,57 @@
-# Nasir 360 Core
+# Nasir 360 Core 1.1
 
 Extension WordPress du site Nasir Consulting. Elle contient tout le contenu et les outils ; l'apparence est dans le thème **Nasir 360**.
 
 Il faut WordPress 6.6 ou plus récent et PHP 7.4 ou plus récent. Un hébergement mutualisé cPanel suffit.
 
-## Installer
+## Installer sur un site neuf
 
 1. Sauvegardez le site.
 2. Installez et activez **Elementor** (version gratuite).
-3. **Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis activez.
+3. **Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis activez. Faites de même avec `nasir-360-films-1.zip`, `nasir-360-films-2.zip` et `nasir-360-films-3.zip`.
 4. **Apparence > Thèmes > Ajouter > Téléverser** : `nasir-360-theme.zip`, puis activez.
-5. **Nasir 360 > Installer le contenu** : cliquez sur « Installer le site ».
-6. Si l'extension « Nasir Consulting Core » est encore active, désactivez-la avec le bouton proposé.
-7. **Nasir 360 > Contrôle SEO** : lancez le contrôle des dix points.
+5. **Nasir 360 > Installer le contenu** : cliquez sur « Installer le site ». Les films vont dans la médiathèque et les contenus d'exemple de WordPress à la corbeille. Le nom du site et l'heure de Dakar sont réglés s'ils étaient restés par défaut.
+6. **Nasir 360 > Mise en ligne** : suivez la liste.
 
-Les services, réalisations et articles déjà en ligne sont repris à la même adresse, sans doublon. L'ancienne version de chaque page reste dans ses révisions.
+## Mettre à jour depuis la version 1.0
+
+Même ordre : l'extension, les trois paquets de films, puis le thème. À chaque téléversement, choisissez « Remplacer la version actuelle ». Ouvrez ensuite **Nasir 360 > Installer le contenu** et cliquez sur « Mettre le contenu à jour ».
+
+La case « Remplacer le contenu… » décide du sort de vos corrections : cochée, les pages prennent les nouveaux textes ; décochée, vos textes restent et seuls les manques sont ajoutés. Dans les deux cas, une copie est gardée : **Nasir 360 > Mise en ligne > Remettre le site comme avant**.
+
+Quand l'administration l'annonce, les paquets de films peuvent être supprimés : les vidéos sont dans la médiathèque.
+
+## Site de test et mise en ligne
+
+Le domaine définitif est écrit dans **Nasir 360 > Réglages** (`nasirconsulting.com`). Sur toute autre adresse, le site se déclare « Site de test » et demande à Google de ne pas l'indexer. Sur le domaine définitif, cette consigne disparaît seule. Il n'y a rien à cocher.
+
+La page **Mise en ligne** réunit :
+
+- l'état du site (domaine, certificat, nom, contenus d'exemple, films, témoignages, mesure d'audience) ;
+- un e-mail d'essai pour vérifier que les demandes de devis arrivent ;
+- l'inventaire des adresses de l'ancien site, avec la redirection de celles qui changent ;
+- le remplacement de l'adresse du site de test restée dans les contenus après un transfert ;
+- le retour à l'état d'avant l'installation, tant que cette copie n'a pas été effacée.
 
 ## Modifier le site
 
 | Je veux changer | J'ouvre |
 | --- | --- |
 | Un texte ou l'ordre des blocs d'une page | La page, puis « Modifier avec Elementor » |
-| Un service, une réalisation, un film, un logo, un membre | Nasir 360 > la liste correspondante |
-| Le téléphone, l'e-mail, les réseaux, l'appel de fin de page | Nasir 360 > Réglages |
+| Un service, une réalisation, un film, un logo, un témoignage, un membre | Nasir 360 > la liste correspondante |
+| Le téléphone, l'e-mail, les réseaux, la signature, les budgets du formulaire | Nasir 360 > Réglages |
 | Le menu | Apparence > Menus |
 | Le titre et la phrase dans Google, l'image de partage | La boîte « Référencement » de la page |
 
-Dans Elementor, les 20 blocs du site sont dans la catégorie **Nasir 360**.
+Dans Elementor, les 23 blocs du site sont dans la catégorie **Nasir 360**.
 
 **Titres « enseigne ».** Écrivez une ligne par rangée : chacune s'étire pour remplir la largeur. Ajoutez `|` pour couper une ligne sur téléphone et `{nc}` pour placer le monogramme.
 
-**Ajouter un film.** Nasir 360 > Films > Ajouter : la vidéo MP4, son format, sa durée, une image à la une et le texte du film. Il apparaît seul sur la page Films, dans le plan du site et dans les données lues par Google.
+**Ajouter un film.** Nasir 360 > Films > Ajouter : la vidéo MP4, son format, sa durée, une image à la une, le texte du film et, si possible, un fichier de sous-titres `.vtt`. Il apparaît seul sur la page Films, dans le plan du site et dans les données lues par Google.
 
-**Ajouter une réalisation.** Choisissez la couleur du client et la présentation du visuel (logo, capture de site, image, film). L'ordre se règle avec le champ « Ordre ».
+**Ajouter une étude de cas.** Nasir 360 > Réalisations : client, défi, réflexion, réponse, images des livrables, résultats. Un résultat s'écrit sur une ligne : `11 ans | de suivi du site | 2013 à 2024 | Suivi Nasir Consulting`. Une rubrique vide ne s'affiche pas.
+
+**Témoignages.** Notez dans la fiche la date de l'accord de publication. La page Mise en ligne rappelle ceux qui n'en ont pas.
 
 ## Référencement
 
@@ -42,19 +61,25 @@ Si Yoast, Rank Math, All in One SEO, SEOPress ou The SEO Framework est actif, il
 
 Après la mise en ligne, donnez à la Search Console l'adresse affichée dans le contrôle SEO.
 
+## Mesure d'audience
+
+Avec **Site Kit**, il n'y a rien à faire. Sans lui, saisissez l'identifiant GA4 dans les réglages. Trois événements sont envoyés : `demande_devis`, une seule fois après une demande reçue, `clic_telephone` et `clic_whatsapp`. Aucun nom, e-mail ou message n'est transmis. Rien n'est mesuré sur le site de test.
+
 ## Demandes de devis
 
-Chaque demande est envoyée par e-mail et gardée dans **Nasir 360 > Demandes reçues** pendant douze mois. L'adresse de réception et la durée se changent dans les réglages. Si les e-mails n'arrivent pas, configurez l'envoi SMTP de l'hébergement ; les demandes restent visibles dans l'administration.
+Les services choisis sur la roue, dans une page de service ou une solution suivent le visiteur jusqu'au formulaire. Chaque demande est envoyée par e-mail et gardée dans **Nasir 360 > Demandes reçues** pendant douze mois. L'adresse de réception et la durée se changent dans les réglages. Si les e-mails n'arrivent pas, configurez l'envoi SMTP de l'hébergement ; les demandes restent visibles dans l'administration.
 
 ## Sans Elementor
 
 Les pages gardent leur mise en page si Elementor est désactivé : l'extension les affiche elle-même. Il faut le réactiver pour les modifier.
+
+Pour alléger les pages, l'extension ne charge les scripts d'Elementor et d'Essential Addons que sur les pages qui s'en servent. Ce réglage se coupe dans **Nasir 360 > Réglages**.
 
 ## Pour les développeurs
 
 - `includes/class-n360-sections.php` décrit chaque bloc une seule fois. Cette description sert au widget Elementor, au code court `[n360 section="tour"]` et aux modèles du thème.
 - `sections/` : le HTML des blocs. Un thème peut remplacer un bloc avec un fichier du même nom dans son dossier `nasir-360/`.
 - `contenu/` : textes et médias de départ.
-- Filtre `n360_sections` pour ajouter un bloc, action `n360_demande_recue` après une demande de devis, action `n360_installe` après l'installation du contenu.
+- Filtre `n360_sections` pour ajouter un bloc, filtre `n360_paquets_films` pour livrer des vidéos à part, action `n360_demande_recue` après une demande de devis, action `n360_installe` après l'installation du contenu.
 - Supprimer l'extension garde les contenus. Pour tout effacer, ajoutez `define( 'N360_TOUT_EFFACER', true );` dans `wp-config.php` avant de la supprimer.
-- Police Archivo, licence OFL (`assets/fonts/archivo-LICENCE.txt`).
+- Polices Archivo et Manrope, licences OFL dans `assets/fonts/`.

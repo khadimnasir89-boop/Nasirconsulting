@@ -1,6 +1,9 @@
 <?php
 /**
- * Une réalisation : la page prend la couleur du client.
+ * Une réalisation, racontée comme une étude de cas. La page prend la couleur du client.
+ *
+ * L'ordre ne change pas d'un projet à l'autre : le défi, la réflexion, la réponse, les livrables,
+ * les résultats, puis le témoignage. Une partie sans contenu n'est pas affichée.
  *
  * @package Nasir360Theme
  */
@@ -22,8 +25,25 @@ while ( have_posts() ) :
 		$n360t_site   = n360_champ( $n360t_id, 'site' );
 		$n360t_film   = n360_champ( $n360t_id, 'film' );
 		$n360t_film   = $n360t_film ? get_page_by_path( $n360t_film, OBJECT, 'n360_film' ) : null;
-		$n360t_missions  = n360_lignes( n360_champ( $n360t_id, 'missions' ) );
-		$n360t_objectifs = n360_lignes( n360_champ( $n360t_id, 'objectifs' ) );
+		$n360t_mot    = n360_champ( $n360t_id, 'temoignage' );
+		$n360t_mot    = $n360t_mot ? get_page_by_path( $n360t_mot, OBJECT, 'nc_testimonial' ) : null;
+		$n360t_missions   = n360_lignes( n360_champ( $n360t_id, 'missions' ) );
+		$n360t_objectifs  = n360_lignes( n360_champ( $n360t_id, 'objectifs' ) );
+		$n360t_livrables  = array_filter(
+			function_exists( 'n360_livrables' ) ? n360_livrables( $n360t_id ) : array(),
+			function ( $l ) use ( $n360t_grande ) {
+				return $l['id'] !== $n360t_grande; // Déjà en grand, en haut de la page.
+			}
+		);
+		$n360t_resultats  = function_exists( 'n360_resultats' ) ? n360_resultats( $n360t_id ) : array();
+		$n360t_parties    = array_filter(
+			array(
+				'Le défi'                   => (string) n360_champ( $n360t_id, 'defi' ),
+				'La réflexion stratégique'  => (string) n360_champ( $n360t_id, 'reflexion' ),
+				'La réponse créative'       => (string) n360_champ( $n360t_id, 'reponse' ),
+			),
+			'trim'
+		);
 		$n360t_services  = array();
 		foreach ( n360_lignes( n360_champ( $n360t_id, 'services' ) ) as $n360t_slug ) {
 			$n360t_s = get_page_by_path( $n360t_slug, OBJECT, 'nc_service' );
@@ -36,7 +56,7 @@ while ( have_posts() ) :
 			<header class="n360t-projet__tete">
 				<div class="n360t-cadre">
 					<?php n360t_fil(); ?>
-					<?php n360t_enseigne( n360t_couper( get_the_title(), mb_strlen( get_the_title() ) > 11 ? 2 : 1 ), array( 'hauteur' => 1 ) ); ?>
+					<?php n360t_enseigne( n360t_couper( get_the_title(), mb_strlen( get_the_title() ) > 11 ? 2 : 1 ), array( 'hauteur' => 1, 'classe' => 'n360t-projet__titre' ) ); ?>
 					<div class="n360t-projet__intro">
 						<p class="n360t-chapo"><?php echo esc_html( get_the_excerpt() ); ?></p>
 						<?php if ( $n360t_site ) : ?>
@@ -54,10 +74,18 @@ while ( have_posts() ) :
 			</header>
 			<div class="n360t-cadre n360t-projet__corps">
 				<div class="n360t-projet__texte">
-					<div class="n360-corps"><?php the_content(); ?></div>
+					<div class="n360-corps n360t-projet__resume"><?php the_content(); ?></div>
+					<?php foreach ( $n360t_parties as $n360t_nom => $n360t_texte ) : ?>
+						<section>
+							<h2><?php echo esc_html( $n360t_nom ); ?></h2>
+							<div class="n360-corps"><?php echo wp_kses_post( wpautop( $n360t_texte ) ); ?></div>
+						</section>
+					<?php endforeach; ?>
 					<?php if ( $n360t_objectifs ) : ?>
-						<h2>Objectifs</h2>
-						<ul class="n360t-arcs"><li><?php echo implode( '</li><li>', array_map( 'esc_html', $n360t_objectifs ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li></ul>
+						<section>
+							<h2>Objectifs</h2>
+							<ul class="n360t-arcs"><li><?php echo implode( '</li><li>', array_map( 'esc_html', $n360t_objectifs ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li></ul>
+						</section>
 					<?php endif; ?>
 				</div>
 				<dl class="n360t-projet__fiche">
@@ -75,6 +103,47 @@ while ( have_posts() ) :
 					<?php endif; ?>
 				</dl>
 			</div>
+			<?php if ( $n360t_livrables ) : ?>
+				<section class="n360t-livrables">
+					<div class="n360t-cadre">
+						<h2>Les livrables</h2>
+						<ul>
+							<?php foreach ( $n360t_livrables as $n360t_l ) : ?>
+								<li class="n360t-livrable--<?php echo esc_attr( $n360t_l['forme'] ); ?>">
+									<figure>
+										<?php echo wp_get_attachment_image( $n360t_l['id'], 'large', false, array( 'sizes' => 'large' === $n360t_l['forme'] ? '(max-width: 760px) 92vw, 60vw' : '(max-width: 760px) 60vw, 26vw' ) ); ?>
+										<?php if ( $n360t_l['legende'] ) : ?>
+											<figcaption><?php echo esc_html( $n360t_l['legende'] ); ?></figcaption>
+										<?php endif; ?>
+									</figure>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				</section>
+			<?php endif; ?>
+			<?php if ( $n360t_resultats ) : ?>
+				<section class="n360t-resultats">
+					<div class="n360t-cadre">
+						<h2>Les résultats vérifiables</h2>
+						<ul>
+							<?php foreach ( $n360t_resultats as $n360t_r ) : ?>
+								<li><strong><?php echo esc_html( $n360t_r[0] ); ?></strong> <span><?php echo esc_html( $n360t_r[1] ); ?></span> <small><?php echo esc_html( $n360t_r[2] ); ?>. Source : <?php echo esc_html( $n360t_r[3] ); ?>.</small></li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				</section>
+			<?php endif; ?>
+			<?php if ( $n360t_mot && 'publish' === $n360t_mot->post_status ) : ?>
+				<section class="n360t-parole">
+					<div class="n360t-cadre">
+						<figure>
+							<blockquote><?php echo wp_kses_post( wpautop( $n360t_mot->post_content ) ); ?></blockquote>
+							<figcaption><strong><?php echo esc_html( $n360t_mot->post_title ); ?></strong><?php echo n360_champ( $n360t_mot->ID, 'role' ) ? ', ' . esc_html( n360_champ( $n360t_mot->ID, 'role' ) ) : ''; ?></figcaption>
+						</figure>
+					</div>
+				</section>
+			<?php endif; ?>
 			<?php if ( $n360t_film && 'publish' === $n360t_film->post_status ) : ?>
 				<section class="n360-bloc-s n360t-projet__film">
 					<div class="n360t-cadre">
@@ -99,7 +168,7 @@ while ( have_posts() ) :
 				<ul class="n360-mur est-filtre">
 					<?php
 					foreach ( $n360t_apres as $n360t_p ) {
-						echo N360_Medias::tuile_projet( $n360t_p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé dans la fonction.
+						echo N360_Medias::tuile_projet( $n360t_p, 'h2' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé dans la fonction.
 					}
 					?>
 				</ul>

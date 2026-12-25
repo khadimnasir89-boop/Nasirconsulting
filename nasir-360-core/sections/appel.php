@@ -20,12 +20,13 @@ $n360_tel    = n360_tel();
 		<?php echo n360_enseigne( $n360_titre ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<div class="n360-appel__bas">
 			<p class="n360-appel__texte"><?php echo n360_texte( $n360_texte ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-			<div class="n360-actions">
+			<div class="n360-actions n360-appel__actions">
 				<a class="n360-bouton"<?php echo n360_attributs_lien( $a['lien'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $n360_bouton ); ?></a>
+				<?php if ( $n360_tel ) : ?>
+					<a class="n360-bouton n360-bouton--trait" href="<?php echo esc_url( $n360_tel, array( 'tel' ) ); ?>">Appeler<span class="screen-reader-text"> le <?php echo esc_html( n360_reglage( 'telephone' ) ); ?></span></a>
+				<?php endif; ?>
 				<?php if ( $n360_wa ) : ?>
-					<a class="n360-bouton n360-bouton--trait"<?php echo n360_attributs_lien( $n360_wa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>Écrire sur WhatsApp</a>
-				<?php elseif ( $n360_tel ) : ?>
-					<a class="n360-bouton n360-bouton--trait" href="<?php echo esc_url( $n360_tel, array( 'tel' ) ); ?>"><?php echo esc_html( n360_reglage( 'telephone' ) ); ?></a>
+					<a class="n360-bouton n360-bouton--trait"<?php echo n360_attributs_lien( $n360_wa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>WhatsApp</a>
 				<?php endif; ?>
 			</div>
 		</div>

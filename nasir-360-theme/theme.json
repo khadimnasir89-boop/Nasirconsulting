@@ -23,7 +23,7 @@
 			"defaultFontSizes": false,
 			"fontSizes": [
 				{ "slug": "petit", "name": "Petit", "size": "16px" },
-				{ "slug": "texte", "name": "Texte", "size": "19px" },
+				{ "slug": "texte", "name": "Texte", "size": "18px" },
 				{ "slug": "grand", "name": "Grand", "size": "24px" }
 			]
 		},

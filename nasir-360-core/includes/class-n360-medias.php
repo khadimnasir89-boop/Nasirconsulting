@@ -105,20 +105,23 @@ final class N360_Medias {
 	 *
 	 * @param WP_Post[] $poles Services.
 	 * @param int       $ici   Service de la page en cours, mis en avant.
+	 * @param bool      $actif Chaque part se choisit, à la souris, au doigt ou au clavier.
 	 * @return string
 	 */
-	public static function anneau( $poles, $ici = 0 ) {
+	public static function anneau( $poles, $ici = 0, $actif = false ) {
 		$n    = max( 1, count( $poles ) );
 		$part = 360 / $n;
 		$c    = 320;  // Centre.
 		$g    = 312;  // Rayon extérieur.
-		$p    = 176;  // Rayon intérieur.
+		$p    = 162;  // Rayon intérieur.
 		$jeu  = 11;   // Espace entre deux parts, en unités du dessin.
 		$pt   = function ( $rayon, $angle ) use ( $c ) {
 			$a = deg2rad( $angle - 90 );
 			return sprintf( '%.1F %.1F', $c + $rayon * cos( $a ), $c + $rayon * sin( $a ) );
 		};
-		$html = '<svg viewBox="0 0 640 640" aria-hidden="true" focusable="false">';
+		$html = $actif
+			? '<svg viewBox="0 0 640 640" role="group" aria-label="Services à ajouter à votre devis">'
+			: '<svg viewBox="0 0 640 640" aria-hidden="true" focusable="false">';
 		foreach ( array_values( $poles ) as $i => $pole ) {
 			// L'écart garde la même épaisseur du dehors au dedans, comme dans le logo.
 			$eg    = rad2deg( $jeu / $g / 2 );
@@ -131,10 +134,12 @@ final class N360_Medias {
 			$nom   = $nom ? $nom : wp_trim_words( $pole->post_title, 1, '' );
 			$m     = explode( ' ', $pt( ( $g + $p ) / 2, $a1 + $part / 2 ) );
 			$html .= sprintf(
-				'<g class="n360-part%s" data-part-de="%s"><path d="%s"/><text x="%s" y="%s" dy=".35em" text-anchor="middle">%s</text></g>',
+				'<g class="n360-part%s" data-part-de="%s"%s><path d="%s"/>%s<text x="%s" y="%s" dy=".35em" text-anchor="middle">%s</text></g>',
 				(int) $pole->ID === (int) $ici ? ' est-ici' : '',
 				esc_attr( $pole->post_name ),
+				$actif ? ' role="checkbox" aria-checked="false" tabindex="0" aria-label="' . esc_attr( $pole->post_title ) . '"' : '',
 				esc_attr( $d ),
+				$actif ? '<path class="n360-part__coche" d="M' . round( $m[0] - 13, 1 ) . ' ' . round( $m[1] - 33, 1 ) . 'l9 9 17-18"/>' : '',
 				esc_attr( $m[0] ),
 				esc_attr( $m[1] ),
 				esc_html( $nom )
@@ -225,6 +230,9 @@ final class N360_Medias {
 			'duree'    => (int) n360_champ( $id, 'duree' ),
 			'boucle'   => (int) n360_champ( $id, 'boucle' ),
 			'affiche'  => (int) get_post_thumbnail_id( $id ),
+			'textes'   => (string) ( n360_champ( $id, 'soustitres' ) ? wp_get_attachment_url( (int) n360_champ( $id, 'soustitres' ) ) : '' ),
+			'apercu'   => (int) n360_champ( $id, 'apercu' ),
+			'client'   => (string) n360_champ( $id, 'client' ),
 		);
 	}
 
@@ -250,14 +258,28 @@ final class N360_Medias {
 			return '';
 		}
 		return sprintf(
-			'data-film data-video="%s" data-large="%s" data-youtube="%s" data-format="%s" data-titre="%s" data-affiche="%s"',
+			'data-film data-video="%s" data-large="%s" data-youtube="%s" data-format="%s" data-titre="%s" data-affiche="%s" data-textes="%s"',
 			esc_url( $f['youtube'] ? '' : $f['url'] ),
 			esc_url( $f['large'] ),
 			esc_attr( $f['youtube'] ),
 			esc_attr( $f['format'] ),
 			esc_attr( get_the_title( $id ) ),
-			esc_url( $f['affiche'] ? (string) wp_get_attachment_image_url( $f['affiche'], 'large' ) : '' )
+			esc_url( $f['affiche'] ? (string) wp_get_attachment_image_url( $f['affiche'], 'large' ) : '' ),
+			esc_url( $f['textes'] )
 		);
+	}
+
+	/**
+	 * Attributs qui préparent une demande de devis : service déjà coché, motif et page d'origine.
+	 *
+	 * @param string $choix   Identifiants séparés par des virgules.
+	 * @param string $motif   Motif.
+	 * @param string $origine Nom de la page ou du film.
+	 * @return string Adresse de la page de contact.
+	 */
+	public static function lien_devis( $choix, $motif = 'devis', $origine = '' ) {
+		$args = array_filter( array( 'poles' => $choix, 'motif' => 'devis' === $motif ? '' : $motif, 'de' => rawurlencode( $origine ) ) );
+		return add_query_arg( $args, n360_url( '/contact/' ) ) . '#devis';
 	}
 
 	/**
@@ -271,10 +293,16 @@ final class N360_Medias {
 	public static function carte_film( $p, $detail = false, $balise = 'h3' ) {
 		$f      = self::film( $p->ID );
 		$classe = array( '9:16' => 'haut', '16:9' => 'large', '1:1' => 'carre' );
-		$image  = $f['affiche'] ? wp_get_attachment_image( $f['affiche'], 'large', false, array( 'sizes' => '16:9' === $f['format'] ? '(max-width: 760px) 86vw, 640px' : '(max-width: 760px) 62vw, 320px', 'alt' => 'Image du film ' . $p->post_title ) ) : '';
+		$centre = (int) n360_champ( $p->ID, 'centre' );
+		$image  = $f['affiche'] ? wp_get_attachment_image( $f['affiche'], 'large', false, ( $centre ? array( 'style' => 'object-position:' . min( 100, $centre ) . '% 50%' ) : array() ) + array( 'sizes' => '16:9' === $f['format'] ? '(max-width: 760px) 86vw, 640px' : '(max-width: 760px) 62vw, 320px', 'alt' => 'Image du film ' . $p->post_title ) ) : '';
 		$boucle = $f['boucle'] ? N360_Sections::boucle( $f['boucle'], '', 'n360-film__boucle' ) : '';
+		if ( ! $boucle && $f['url'] && $f['apercu'] ) {
+			$boucle = N360_Sections::boucle( $f['url'] . '#t=' . $f['apercu'], '', 'n360-film__boucle' );
+		}
+		$duree = $f['duree'] ? n360_duree( $f['duree'] ) : '';
+		$infos = $detail && $f['client'] ? 'Pour ' . $f['client'] : '';
 		return sprintf(
-			'<li class="n360-film n360-film--%1$s"><a class="n360-film__vue" href="%2$s" %3$s>%4$s%5$s<span class="n360-film__lire" aria-hidden="true"></span><span class="screen-reader-text">Regarder le film %6$s</span></a><div class="n360-film__texte"><%9$s><a href="%2$s">%6$s</a></%9$s>%7$s%8$s</div></li>',
+			'<li class="n360-film n360-film--%1$s"><a class="n360-film__vue" href="%2$s" %3$s>%4$s%5$s<span class="n360-film__lire"><span class="n360-film__fleche" aria-hidden="true"></span><span class="screen-reader-text">Regarder le film %6$s, </span><span class="n360-film__duree">%8$s</span></span></a><div class="n360-film__texte"><%9$s><a href="%2$s">%6$s</a></%9$s>%10$s%7$s</div></li>',
 			esc_attr( $classe[ $f['format'] ] ),
 			esc_url( get_permalink( $p ) ),
 			self::donnees_film( $p->ID ),
@@ -282,8 +310,9 @@ final class N360_Medias {
 			$boucle,
 			esc_html( $p->post_title ),
 			$detail && $p->post_excerpt ? '<p>' . esc_html( $p->post_excerpt ) . '</p>' : '',
-			$f['duree'] ? '<p class="n360-film__duree">' . esc_html( n360_duree( $f['duree'] ) ) . '</p>' : '',
-			'h2' === $balise ? 'h2' : 'h3'
+			esc_html( $duree ? $duree : 'Voir' ),
+			'h2' === $balise ? 'h2' : 'h3',
+			$infos ? '<p class="n360-film__client">' . esc_html( $infos ) . '</p>' : ''
 		);
 	}
 }

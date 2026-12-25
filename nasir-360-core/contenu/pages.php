@@ -10,8 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$n360_demo_resto = 'whatsapp:Bonjour, je souhaite une démonstration de Nasir Resto.';
-$n360_demo_madia = 'whatsapp:Bonjour, je souhaite une démonstration de Madia.';
+// Une démonstration se demande par le formulaire : la solution est déjà cochée.
+$n360_demo_resto = '/contact/?poles=nasir-resto&motif=demonstration&de=Nasir%20Resto#devis';
+$n360_demo_madia = '/contact/?poles=madia&motif=demonstration&de=Madia#devis';
+$n360_wa_resto   = 'whatsapp:Bonjour, je souhaite une démonstration de Nasir Resto.';
 
 return array(
 
@@ -26,61 +28,45 @@ return array(
 				'seo_image'       => '@partage-nasir-consulting.jpg',
 			),
 			'sections' => array(
+				// 01 Présentation et 02 film de l'agence : le ruban du logo s'ouvre sur le film.
+				array( 'hero', array( 'film_lie' => '#n360_film/nasir-consulting' ) ),
+				// 03 Références.
 				array(
-					'hero',
+					'logos',
 					array(
-						'film'     => '@film-accueil-nasir-consulting.mp4',
-						'affiche'  => '@film-accueil-affiche.webp',
-						'film_lie' => '#n360_film/nasir-resto',
-						'legende'  => 'Une salle de restaurant où chaque table a la couleur de sa commande : c’est notre film pour Nasir Resto.',
+						'choix'  => array( '#nc_partner/institut-pasteur-de-dakar', '#nc_partner/groupe-teranga', '#nc_partner/agrohouse', '#nc_partner/dakar-mobilite', '#nc_partner/galsenfoot', '#nc_partner/afkaar', '#nc_partner/agropoles-du-senegal', '#nc_partner/maison-bise' ),
+						'nombre' => 8,
+						'fin'    => '',
 					),
 				),
-				array( 'logos' ),
+				// 04 Réalisations.
+				array(
+					'projets',
+					array(
+						'choix'  => array( '#nc_project/agrohouse', '#nc_project/decom-sas', '#nc_project/afkaar', '#nc_project/galsenfoot-sn' ),
+						'nombre' => 4,
+						'reste'  => '',
+						'intro'  => 'Une boutique de smoothies, une entreprise de BTP, une association culturelle, un média sportif : quatre projets, quatre réponses.',
+					),
+				),
+				// 05 Expertises à 360°.
 				array( 'tour' ),
+				// 06 Films et animation.
 				array(
-					'solution',
+					'films',
 					array(
-						'titre'    => "Nasir\nResto",
-						'accroche' => 'Le client scanne, la cuisine reçoit, la salle suit.',
-						'texte'    => 'Un QR code par table. Le client ouvre la carte sur son téléphone, commande, suit son plat et paie. Il n’a aucune application à installer.',
-						'points'   => array( 'Commande suivie en direct : reçue, en cuisine, prête, servie', 'Paiement par Wave, Orange Money, Mixx by Yas ou en espèces', 'Plats, prix et tables modifiés par le restaurant' ),
-						'mise'     => 'film',
-						'film'     => '@nasir-resto-salle-en-direct.mp4',
-						'affiche'  => '@nasir-resto-salle-affiche.webp',
-						'fond'     => '#10183F',
-						'bouton1'  => 'Découvrir Nasir Resto',
-						'lien1'    => '/solutions/nasir-resto/',
-						'bouton2'  => 'Demander une démonstration',
-						'lien2'    => $n360_demo_resto,
-						'qr'       => 'yes',
-						'qr_lien'  => '/solutions/nasir-resto/',
-						'qr_titre' => 'Table 5',
-						'qr_texte' => 'Scannez, c’est un vrai',
+						'choix' => array( '#n360_film/agrohouse', '#n360_film/nasir-resto', '#n360_film/une-table-pour-deux', '#n360_film/vous-voyez-une-veste', '#n360_film/reconnue-de-loin', '#n360_film/la-boutique-reste-ouverte', '#n360_film/afia-cafe-foire-de-dakar', '#n360_film/groupe-teranga-oumrah', '#n360_film/image-institutionnelle' ),
+						'nombre' => 9,
 					),
 				),
-				array(
-					'solution',
-					array(
-						'titre'     => 'Madia',
-						'accroche'  => 'Vos factures, votre stock et vos créances, enfin au même endroit.',
-						'texte'     => 'L’application de gestion des boutiques, quincailleries, grossistes et prestataires qui vendent au comptant comme à crédit. Tous les montants sont en FCFA.',
-						'points'    => array( 'Factures et devis en PDF, à votre en-tête', 'Relances par WhatsApp ou SMS', 'Alerte avant la rupture de stock' ),
-						'mise'      => 'ecrans',
-						'ecran'     => '@madia-tableau-de-bord.webp',
-						'telephone' => '@madia-telephone.webp',
-						'fond'      => '#0F2E45',
-						'accent'    => '#F2A33A',
-						'bouton1'   => 'Découvrir Madia',
-						'lien1'     => '/solutions/madia/',
-						'bouton2'   => 'Demander une démonstration',
-						'lien2'     => $n360_demo_madia,
-					),
-				),
-				array( 'projets', array( 'nombre' => 7, 'intro' => 'Sites internet, identités visuelles, boutiques en ligne et films : quelques-unes de nos collaborations.' ) ),
-				array( 'films' ),
-				array( 'methode' ),
-				array( 'temoignages' ),
-				array( 'journal' ),
+				// 07 Solutions digitales.
+				array( 'duo-solutions' ),
+				// 08 L'agence en chiffres.
+				array( 'chiffres' ),
+				// 09 Témoignages.
+				array( 'temoignages', array( 'nombre' => 2 ) ),
+				array( 'journal', array( 'mise' => 'une', 'nombre' => 1 ) ),
+				// 10 Contact et devis.
 				array( 'appel' ),
 			),
 		),
@@ -100,12 +86,14 @@ return array(
 						'intro'   => 'Nasir Consulting est une agence de communication 360° basée à Dakar. Nous réunissons des professionnels expérimentés, animés par la passion de leur métier, qui mettent leur expertise et leur créativité au service de la réussite de leurs clients.',
 					),
 				),
+				array( 'films', array( 'titre' => '', 'intro' => '', 'choix' => array( '#n360_film/nasir-consulting' ), 'mise' => 'grille', 'bouton' => '' ) ),
 				array(
 					'valeurs',
 					array(
-						'intro' => 'Stratégie, image de marque, sites internet, réseaux sociaux, marketing digital : nous accompagnons les entreprises comme les institutions à chaque étape, avec des solutions de qualité et une approche personnalisée.',
+						'intro' => 'La stratégie donne le cap, la créativité fait la différence. Image de marque, sites internet, réseaux sociaux, films, marketing digital : nous accompagnons les entreprises comme les institutions à chaque étape, avec des solutions de qualité et une approche personnalisée.',
 					),
 				),
+				array( 'methode' ),
 				array( 'equipe', array( 'bios' => '' ) ),
 				array( 'logos' ),
 				array( 'temoignages' ),
@@ -156,7 +144,6 @@ return array(
 						'details' => 'yes',
 					),
 				),
-				array( 'methode' ),
 				array( 'projets', array( 'titre' => "Le résultat,\nchez nos clients", 'choix' => array( '#nc_project/agrohouse', '#nc_project/afkaar', '#nc_project/galsenfoot-sn' ), 'reste' => '', 'nombre' => 3 ) ),
 				array( 'appel' ),
 			),
@@ -222,6 +209,7 @@ return array(
 						'titre'  => "Une idée | d’application\npour votre | métier ?",
 						'texte'  => 'Décrivez-nous une journée type et le moment où vous perdez du temps. Nous vous disons si un outil existant suffit ou s’il faut en développer un.',
 						'bouton' => 'Décrire mon besoin',
+						'lien'   => '/contact/?de=Solutions#devis',
 					),
 				),
 			),
@@ -243,6 +231,7 @@ return array(
 					),
 				),
 				array( 'projets', array( 'titre' => '', 'intro' => '', 'nombre' => 60, 'filtre' => 'yes', 'reste' => '', 'bouton' => '' ) ),
+				array( 'missions' ),
 				array( 'logos' ),
 				array( 'appel' ),
 			),
@@ -251,7 +240,7 @@ return array(
 			'titre'    => 'Films',
 			'champs'   => array(
 				'seo_titre'       => 'Films publicitaires et motion design à Dakar | Nasir Consulting',
-				'seo_description' => 'Films courts pour WhatsApp, Instagram et TikTok, compréhensibles sans le son. Regardez nos motion designs pour Nasir Resto et Agrohouse, à Dakar.',
+				'seo_description' => 'Dix films courts réalisés à Dakar, de 28 à 53 secondes : publicité, motion design et image institutionnelle, pour WhatsApp, Instagram ou votre site.',
 				'seo_image'       => '@partage-films.jpg',
 			),
 			'sections' => array(
@@ -260,7 +249,7 @@ return array(
 					array(
 						'titre'   => "Films et | motion design\nà Dakar",
 						'hauteur' => '0.75',
-						'intro'   => 'Des films courts, compréhensibles sans le son, pensés pour WhatsApp, Instagram, TikTok ou l’écran de votre stand.',
+						'intro'   => 'De 28 à 53 secondes : des films pour raconter un métier, lancer un produit ou présenter une institution. Pour WhatsApp, Instagram, TikTok, votre site ou l’écran de votre stand.',
 					),
 				),
 				array( 'films', array( 'titre' => '', 'intro' => '', 'nombre' => 60, 'mise' => 'grille', 'bouton' => '' ) ),
@@ -270,6 +259,7 @@ return array(
 						'titre'  => "Quelle histoire\nraconte | votre produit ?",
 						'texte'  => 'Un plat qui arrive, une commande qui part, un client qui revient : donnez-nous la scène, nous en faisons un film.',
 						'bouton' => 'Parler de mon film',
+						'lien'   => '/contact/?poles=films-motion-design&motif=film&de=Films#devis',
 					),
 				),
 			),
@@ -287,7 +277,8 @@ return array(
 					array(
 						'titre'   => "Parlons de\nvotre projet",
 						'hauteur' => '0.6',
-						'intro'   => 'Une question, un besoin, une idée ? Écrivez-nous : nous vous répondons dans les meilleurs délais.',
+						'largeur' => '60',
+						'intro'   => 'Décrivez votre besoin en quelques lignes, ou appelez-nous directement.',
 					),
 				),
 				array( 'contact' ),
@@ -336,7 +327,7 @@ return array(
 						'bouton2'  => 'Voir le film',
 						'lien2'    => '/films/nasir-resto/',
 						'qr'       => 'yes',
-						'qr_lien'  => $n360_demo_resto,
+						'qr_lien'  => $n360_wa_resto,
 						'qr_titre' => 'Table 5',
 						'qr_texte' => 'Scannez pour une démonstration',
 					),
@@ -366,7 +357,7 @@ return array(
 						),
 					),
 				),
-				array( 'films', array( 'titre' => "Le film,\nen 46 secondes", 'intro' => '', 'choix' => array( '#n360_film/nasir-resto', '#n360_film/agrohouse' ), 'bouton' => 'Tous les films' ) ),
+				array( 'films', array( 'titre' => "Le film,\nen 46 secondes", 'intro' => '', 'choix' => array( '#n360_film/nasir-resto', '#n360_film/une-table-pour-deux', '#n360_film/agrohouse' ), 'bouton' => 'Tous les films' ) ),
 				array(
 					'faq',
 					array(
@@ -387,7 +378,7 @@ return array(
 						'titre'    => "Essayez-le\nà votre table",
 						'texte'    => 'Nous vous montrons Nasir Resto avec quelques plats de votre carte. Dites-nous combien de tables vous avez.',
 						'bouton'   => 'Demander un devis',
-						'lien'     => '/contact/?poles=nasir-resto',
+						'lien'     => '/contact/?poles=nasir-resto&de=Nasir%20Resto#devis',
 						'whatsapp' => 'Bonjour, je souhaite une démonstration de Nasir Resto.',
 					),
 				),
@@ -411,7 +402,7 @@ return array(
 						'bouton1'   => 'Demander une démonstration',
 						'lien1'     => $n360_demo_madia,
 						'bouton2'   => 'Demander un devis',
-						'lien2'     => '/contact/?poles=madia',
+						'lien2'     => '/contact/?poles=madia&de=Madia#devis',
 					),
 				),
 				array(
@@ -459,7 +450,7 @@ return array(
 						'titre'    => "Mettez | de l’ordre\ndans vos | ventes",
 						'texte'    => 'Nous vous ouvrons un accès et vous accompagnons pour la prise en main.',
 						'bouton'   => 'Demander un devis',
-						'lien'     => '/contact/?poles=madia',
+						'lien'     => '/contact/?poles=madia&de=Madia#devis',
 						'whatsapp' => 'Bonjour, je souhaite une démonstration de Madia.',
 					),
 				),
@@ -469,11 +460,23 @@ return array(
 
 	/* ---------- Compléments des pages de service ---------- */
 	'nc_service'    => array(
-		'strategie-conseil-communication' => array( array( 'methode' ) ),
-		'branding-identite-visuelle'      => array( array( 'projets', array( 'titre' => "Des marques | que nous\navons dessinées", 'choix' => array( '#nc_project/groupe-teranga', '#nc_project/decom-sas', '#nc_project/fadl', '#nc_project/esmp' ), 'reste' => '' ) ) ),
-		'creation-sites-internet'         => array( array( 'projets', array( 'titre' => "Des sites | que nous\navons mis | en ligne", 'choix' => array( '#nc_project/agrohouse', '#nc_project/afkaar', '#nc_project/galsenfoot-sn' ), 'reste' => '' ) ) ),
-		'ux-design'                       => array( array( 'projets', array( 'titre' => "Des parcours | que nous\navons dessinés", 'choix' => array( '#nc_project/wesaywedo', '#nc_project/ikfini-sn', '#nc_project/nazir-footwear' ), 'reste' => '' ) ) ),
-		'reseaux-sociaux'                 => array( array( 'films', array( 'titre' => "Des films prêts\nà publier" ) ) ),
-		'web-marketing-seo'               => array( array( 'journal', array( 'titre' => "Nos conseils\nsur le blog" ) ) ),
+		'strategie-conseil-communication' => array(
+			array( 'missions' ),
+			array( 'films', array( 'titre' => "Votre image\nsur le terrain", 'intro' => '', 'choix' => array( '#n360_film/image-institutionnelle' ), 'mise' => 'grille', 'bouton' => 'Tous les films' ) ),
+		),
+		'branding-identite-visuelle'      => array(
+			array( 'projets', array( 'titre' => "Des marques | que nous\navons dessinées", 'choix' => array( '#nc_project/groupe-teranga', '#nc_project/decom-sas', '#nc_project/fadl', '#nc_project/esmp' ), 'reste' => '' ) ),
+			array( 'films', array( 'titre' => "Reconnue\nde loin", 'intro' => '', 'choix' => array( '#n360_film/reconnue-de-loin' ), 'mise' => 'grille', 'bouton' => 'Tous les films' ) ),
+		),
+		'creation-sites-internet'         => array(
+			array( 'projets', array( 'titre' => "Des sites | que nous\navons mis | en ligne", 'choix' => array( '#nc_project/agrohouse', '#nc_project/afkaar', '#nc_project/decom-sas', '#nc_project/wesaywedo' ), 'reste' => '' ) ),
+			array( 'films', array( 'titre' => "Votre site\nne ferme jamais", 'intro' => '', 'choix' => array( '#n360_film/la-boutique-reste-ouverte' ), 'mise' => 'grille', 'bouton' => 'Tous les films' ) ),
+		),
+		'ux-design'                       => array( array( 'projets', array( 'titre' => "Des parcours | que nous\navons dessinés", 'choix' => array( '#nc_project/wesaywedo', '#nc_project/ikfini-sn', '#nc_project/nazir-footwear', '#nc_project/galsenfoot-sn' ), 'reste' => '' ) ) ),
+		'reseaux-sociaux'                 => array( array( 'films', array( 'titre' => "Des films prêts\nà publier", 'choix' => array( '#n360_film/vous-voyez-une-veste', '#n360_film/afia-cafe-foire-de-dakar', '#n360_film/groupe-teranga-oumrah', '#n360_film/agrohouse', '#n360_film/nasir-resto' ) ) ) ),
+		'web-marketing-seo'               => array(
+			array( 'films', array( 'titre' => "Le référencement\nen deux films", 'intro' => '', 'choix' => array( '#n360_film/nasir-consulting', '#n360_film/une-table-pour-deux' ), 'mise' => 'grille', 'bouton' => 'Tous les films' ) ),
+			array( 'journal', array( 'titre' => "Nos conseils\nsur le blog" ) ),
+		),
 	),
 );

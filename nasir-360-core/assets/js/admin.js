@@ -17,9 +17,16 @@
 			return;
 		}
 		var type = zone.dataset.type;
-		var cadre = window.wp.media( { title: type === 'video' ? 'Choisir une vidéo' : 'Choisir une image', library: { type: type }, multiple: false, button: { text: 'Utiliser ce fichier' } } );
+		var titres = { video: 'Choisir une vidéo', image: 'Choisir une image', text: 'Choisir un fichier de sous-titres (.vtt)' };
+		var cadre = window.wp.media( { title: titres[ type ], library: { type: type }, multiple: false, button: { text: 'Utiliser ce fichier' } } );
 		cadre.on( 'select', function () {
 			var m = cadre.state().get( 'selection' ).first().toJSON();
+			if ( type === 'text' ) {
+				champ.value = m.id;
+				apercu.textContent = m.filename;
+				retirer.hidden = false;
+				return;
+			}
 			var el = document.createElement( type === 'video' ? 'video' : 'img' );
 			el.src = type === 'video' ? m.url + '#t=1' : ( m.sizes && m.sizes.medium ? m.sizes.medium.url : m.url );
 			if ( type === 'video' ) {
@@ -34,6 +41,70 @@
 			retirer.hidden = false;
 		} );
 		cadre.open();
+	} );
+
+	/* Livrables illustrés : plusieurs images, chacune avec sa légende. */
+	document.querySelectorAll( '.n360-galerie' ).forEach( function ( zone ) {
+		var champ = zone.querySelector( 'textarea' );
+		var liste = zone.querySelector( 'ul' );
+		var vues = JSON.parse( zone.dataset.vues || '[]' );
+		function noter() {
+			champ.value = vues.map( function ( v ) {
+				return v.id + ( v.legende ? ' | ' + v.legende.replace( /[\n|]/g, ' ' ) : '' );
+			} ).join( '\n' );
+		}
+		function commande( texte, action ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'button-link';
+			b.textContent = texte;
+			b.addEventListener( 'click', action );
+			return b;
+		}
+		function montrer() {
+			liste.textContent = '';
+			vues.forEach( function ( v, i ) {
+				var li = document.createElement( 'li' );
+				var img = document.createElement( 'img' );
+				img.src = v.url;
+				img.alt = '';
+				var legende = document.createElement( 'input' );
+				legende.type = 'text';
+				legende.value = v.legende;
+				legende.placeholder = 'Légende';
+				legende.setAttribute( 'aria-label', 'Légende de l’image ' + ( i + 1 ) );
+				legende.addEventListener( 'input', function () {
+					v.legende = legende.value;
+					noter();
+				} );
+				li.appendChild( img );
+				li.appendChild( legende );
+				if ( i ) {
+					li.appendChild( commande( 'Monter', function () {
+						vues.splice( i - 1, 0, vues.splice( i, 1 )[ 0 ] );
+						montrer();
+					} ) );
+				}
+				li.appendChild( commande( 'Retirer', function () {
+					vues.splice( i, 1 );
+					montrer();
+				} ) );
+				liste.appendChild( li );
+			} );
+			noter();
+		}
+		zone.querySelector( '.n360-galerie__ajouter' ).addEventListener( 'click', function () {
+			var cadre = window.wp.media( { title: 'Ajouter des livrables', library: { type: 'image' }, multiple: 'add', button: { text: 'Ajouter' } } );
+			cadre.on( 'select', function () {
+				cadre.state().get( 'selection' ).each( function ( m ) {
+					m = m.toJSON();
+					vues.push( { id: m.id, url: m.sizes && m.sizes.medium ? m.sizes.medium.url : m.url, legende: m.caption || '' } );
+				} );
+				montrer();
+			} );
+			cadre.open();
+		} );
+		montrer();
 	} );
 
 	document.querySelectorAll( '[data-apercu]' ).forEach( function ( boite ) {

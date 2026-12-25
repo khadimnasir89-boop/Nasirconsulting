@@ -39,7 +39,7 @@ final class N360_Controle {
 	 *
 	 * @return string[]
 	 */
-	private static function fichiers_genants() {
+	public static function fichiers_genants() {
 		$t = array();
 		foreach ( array( 'robots.txt', 'sitemap.xml', 'sitemap_index.xml', 'llms.txt' ) as $f ) {
 			if ( file_exists( ABSPATH . $f ) ) {
@@ -62,6 +62,7 @@ final class N360_Controle {
 				'robots'  => home_url( '/robots.txt' ),
 				'ancien'  => home_url( '/services/' ),
 				'visible' => (bool) get_option( 'blog_public' ),
+				'test'    => N360_Domaine::est_test(),
 				'https'   => 0 === strpos( home_url(), 'https:' ),
 				'genants' => self::fichiers_genants(),
 			)
