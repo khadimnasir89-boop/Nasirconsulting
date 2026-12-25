@@ -62,6 +62,7 @@ final class N360_Champs {
 				'duree'         => array( 'Durée en secondes', 'nombre', '', '' ),
 				'soustitres'    => array( 'Sous-titres (fichier .vtt)', 'soustitres', '', 'Affichés quand le film est lu sans le son.' ),
 				'apercu'        => array( 'Aperçu au survol, à partir de la seconde', 'nombre', '', 'Sans extrait muet, le film lui-même est lu depuis cet instant.' ),
+				'carton'        => array( 'Début du carton de fin, en secondes', 'nombre', '', 'Dans le logo de l’accueil, le film repart avant ce carton : son texte y serait coupé.' ),
 				'centre'        => array( 'Point important de l’image, en % depuis la gauche', 'nombre', '', 'Sert quand l’affiche est recadrée. 50 pour le milieu.' ),
 				'client'        => array( 'Réalisé pour', 'texte', '', 'Nom du client. Laissez vide pour un film de l’agence.' ),
 				'service'       => array( 'Service illustré', 'texte', '', 'Identifiant du service : la fin de son adresse.' ),

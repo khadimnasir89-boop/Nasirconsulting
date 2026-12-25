@@ -21,11 +21,27 @@ final class N360_Enseigne {
 	/** Espace après le monogramme. */
 	const NC_ESPACE = 0.115;
 
+	/** Texte voisin du monogramme : taille par rapport à l'interligne, et blanc avant lui (part de la largeur). */
+	const VOISIN        = 0.8;
+	const VOISIN_ESPACE = 0.036;
+
 	const MIN = 62;
 	const MAX = 125;
 
 	/** @var array|null */
 	private static $mesures = null;
+
+	/** @var array Repères du dernier titre composé, en centièmes de sa largeur. */
+	private static $reperes = array();
+
+	/**
+	 * Hauteurs du dernier titre : r (sans place libre), rp (avec), haut et taille de la ligne du monogramme.
+	 *
+	 * @return float[]
+	 */
+	public static function reperes() {
+		return self::$reperes;
+	}
 
 	/**
 	 * Largeur d'un texte, en cadratins, pour une largeur de police donnée.
@@ -145,7 +161,8 @@ final class N360_Enseigne {
 	 * Code HTML du titre.
 	 *
 	 * @param string $texte Lignes saisies.
-	 * @param array  $args  balise, classe, hauteur (0.75, 1, 1.3), attributs, nc (HTML du monogramme).
+	 * @param array  $args  balise, classe, hauteur (0.75, 1, 1.3), attributs, nc (HTML du monogramme),
+	 *                      voisin (texte à loger à droite du monogramme sur grand écran : nombre de lignes et largeur en cadratins).
 	 * @return string
 	 */
 	public static function html( $texte, $args = array() ) {
@@ -157,6 +174,7 @@ final class N360_Enseigne {
 				'hauteur'   => 1.0,
 				'attributs' => '',
 				'nc'        => '',
+				'voisin'    => null,
 			)
 		);
 		$balise = in_array( $args['balise'], array( 'h1', 'h2', 'h3', 'h4', 'p', 'div' ), true ) ? $args['balise'] : 'h2';
@@ -181,15 +199,27 @@ final class N360_Enseigne {
 		// Hauteurs du titre, en centièmes de sa largeur : la page réserve la bonne place dès le premier calcul.
 		$haut  = 1.75 * ( count( $lignes ) - 1 );
 		$haut2 = 2.6 * ( count( $petit ) - 1 );
+		$repos = array( 'gain' => 0, 'y' => 0, 'h' => 0 );
+		$bas   = 0;
 		foreach ( $fragments as $i => $morceaux ) {
 			$g     = $grand[ $i ];
-			$haut += $g['k'] * ( self::accentuee( $bureau[ $i ] ) ? 0.895 : 0.7 );
+			$ligne = $g['k'] * ( self::accentuee( $bureau[ $i ] ) ? 0.895 : 0.7 );
+			$libre = $args['voisin'] && ! $repos['h'] && false !== strpos( $bureau[ $i ], '{nc}' );
+			if ( $libre ) {
+				// La ligne se resserre juste assez pour que le texte voisin finisse au bord du panneau.
+				$part  = $args['voisin'][1] * self::VOISIN * self::CAPITALE * $g['k'] / 100 / max( 1, $args['voisin'][0] );
+				$place = min( 0.3, ( self::VOISIN_ESPACE + $part ) / ( 1 + $part ) );
+				$repos = array( 'gain' => $ligne * $place, 'y' => $bas, 'h' => $g['k'] * ( 1 - $place ) * self::CAPITALE );
+			}
+			$haut += $ligne;
+			$bas  += $ligne + 1.75;
 			$html .= sprintf(
-				'<span class="n360-ens__l%s" style="--k:%.3F;--w:%d;--d:%.3Fem">',
-				self::accentuee( $bureau[ $i ] ) ? ' n360-ens__l--a' : '',
+				'<span class="n360-ens__l%s" style="--k:%.3F;--w:%d;--d:%.3Fem%s">',
+				( self::accentuee( $bureau[ $i ] ) ? ' n360-ens__l--a' : '' ) . ( $libre ? ' n360-ens__l--place' : '' ),
 				$g['k'],
 				$g['w'],
-				$g['d']
+				$g['d'],
+				$libre ? sprintf( ';--kp:%.3F', $g['k'] * ( 1 - $place ) ) : ''
 			);
 			foreach ( $morceaux as $x => $morceau ) {
 				$p      = $petit[ $j++ ];
@@ -206,6 +236,12 @@ final class N360_Enseigne {
 			$html .= '</span> ';
 		}
 
+		self::$reperes = array(
+			'r'  => $haut / 100,
+			'rp' => ( $haut - $repos['gain'] ) / 100,
+			'y'  => $repos['y'],
+			'h'  => $repos['h'],
+		);
 		return sprintf(
 			'<%1$s class="n360-ens %2$s" style="--r:%5$.4F;--rf:%6$.4F"%3$s>%4$s</%1$s>',
 			$balise,

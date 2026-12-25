@@ -377,6 +377,15 @@
 				texte.textContent = c ? c.text : '';
 			} );
 		}
+		// Dans le ruban, le texte du carton de fin serait coupé : le film repart avant lui.
+		var carton = parseFloat( film.dataset.carton ) || 0;
+		if ( carton ) {
+			video.addEventListener( 'timeupdate', function () {
+				if ( video.muted && video.currentTime >= carton && section.classList.contains( 'est-prete' ) && ! section.classList.contains( 'est-ouverte' ) ) {
+					video.currentTime = 0;
+				}
+			} );
+		}
 		etat();
 		if ( guetteur ) {
 			new IntersectionObserver( function ( e ) {

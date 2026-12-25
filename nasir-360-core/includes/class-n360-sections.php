@@ -79,8 +79,9 @@ final class N360_Sections {
 			'hero'        => array(
 				'nom'    => 'Accueil : enseigne et film',
 				'icone'  => 'eicon-banner',
-				'champs' => self::titre( "Agence de | communication\n{nc} 360°\nà Dakar", '0.75' ) + array(
-					'intro'     => self::c( 'zone', 'Introduction', 'Nasir Consulting conçoit des stratégies, des marques et des expériences digitales qui font grandir les entreprises et les institutions.' ),
+				'champs' => self::titre( "Agence de | communication\n{nc} 360°\nqui donne le cap", '0.75' ) + array(
+					'poles'     => self::c( 'oui', 'Écrire les métiers à droite de « 360° »', 'yes', array( 'aide' => 'Sur ordinateur. Les noms courts viennent de Nasir 360 > Services.' ) ),
+					'intro'     => self::c( 'zone', 'Introduction', 'À Dakar, Nasir Consulting conçoit des stratégies, des marques et des expériences digitales qui font grandir les entreprises et les institutions.' ),
 					'bouton1'   => self::c( 'texte', 'Bouton principal', 'Démarrer un projet' ),
 					'lien1'     => self::c( 'lien', 'Lien du bouton principal', '/contact/' ),
 					'bouton2'   => self::c( 'texte', 'Second bouton', 'Voir nos réalisations' ),
@@ -115,7 +116,9 @@ final class N360_Sections {
 				'icone'  => 'eicon-logo',
 				'champs' => self::titre( "Ils nous font\nconfiance" ) + array(
 					'choix'  => self::c( 'contenus', 'Références à montrer', array(), array( 'contenu' => 'nc_partner', 'aide' => 'Laissez vide pour suivre l’ordre de Nasir 360 > Références. La taille de chaque logo se règle dans sa fiche.' ) ),
-					'nombre' => self::c( 'nombre', 'Nombre de logos', 13 ),
+					'nombre' => self::c( 'nombre', 'Nombre de logos au maximum', 60 ),
+					'bouton' => self::c( 'texte', 'Bouton vers la liste complète', 'Tous nos partenaires', array( 'aide' => 'Affiché quand la section ne montre qu’une partie des références.' ) ),
+					'suite'  => self::c( 'lien', 'Page de la liste complète', '/agence/#partenaires' ),
 					'fin'    => self::c( 'texte', 'Dernière case', 'Et vous ?' ),
 					'lien'   => self::c( 'lien', 'Lien de la dernière case', '/contact/' ),
 				),
@@ -248,7 +251,7 @@ final class N360_Sections {
 				'icone'  => 'eicon-video-playlist',
 				'champs' => self::titre( "Films\net motion\ndesign" ) + array(
 					'intro'  => self::c( 'zone', 'Introduction', 'Publicités, motion design, films institutionnels. Touchez une image pour lancer le film.' ),
-					'choix'  => self::c( 'contenus', 'Films à montrer', array(), array( 'contenu' => 'n360_film', 'aide' => 'Laissez vide pour les montrer tous, dans l’ordre.' ) ),
+					'choix'  => self::c( 'contenus', 'Films à montrer', array(), array( 'contenu' => 'n360_film', 'aide' => 'Laissez vide pour suivre la liste de Nasir 360 > Films : même ordre, et les nouveaux films arrivent seuls.' ) ),
 					'nombre' => self::c( 'nombre', 'Nombre', 8 ),
 					'mise'   => self::c( 'choix', 'Présentation', 'rail', array( 'choix' => array( 'rail' => 'Bande qui défile', 'grille' => 'Grille détaillée' ) ) ),
 					'bouton' => self::c( 'texte', 'Bouton', 'Tous les films' ),

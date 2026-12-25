@@ -17,6 +17,15 @@ foreach ( array( 'n360_redirections', 'n360_bienvenue', 'n360_mail_echec', 'n360
 	delete_transient( $n360_temporaire );
 }
 delete_option( 'n360_avant' );
+$n360_envois = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'n360-envois';
+foreach ( array_merge( (array) glob( $n360_envois . '/*.part' ), array( $n360_envois . '/index.php', $n360_envois . '/.htaccess' ) ) as $n360_fichier ) {
+	if ( $n360_fichier && file_exists( $n360_fichier ) ) {
+		wp_delete_file( $n360_fichier );
+	}
+}
+if ( is_dir( $n360_envois ) ) {
+	rmdir( $n360_envois ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Notre dossier d'attente, vide.
+}
 delete_metadata( 'post', 0, '_n360_avant', '', true ); // Copies du retour arrière, inutiles sans l'extension.
 
 if ( defined( 'N360_TOUT_EFFACER' ) && N360_TOUT_EFFACER ) {

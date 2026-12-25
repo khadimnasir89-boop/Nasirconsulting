@@ -23,6 +23,7 @@ final class N360_Types {
 		add_action( 'init', array( __CLASS__, 'actualiser_adresses' ), 99 );
 		add_filter( 'post_updated_messages', array( __CLASS__, 'messages' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'ordre_admin' ) );
+		add_filter( 'get_edit_post_link', array( __CLASS__, 'fiche_film' ), 10, 3 );
 		foreach ( array( 'nc_project', 'n360_film', 'nc_partner', 'nc_team' ) as $type ) {
 			add_filter( "manage_{$type}_posts_columns", array( __CLASS__, 'colonne_visuel' ) );
 			add_action( "manage_{$type}_posts_custom_column", array( __CLASS__, 'contenu_visuel' ), 10, 2 );
@@ -50,7 +51,9 @@ final class N360_Types {
 					'rewrite'       => array( 'slug' => $t[2], 'with_front' => false ),
 					'menu_icon'     => $t[3],
 					'menu_position' => 21,
-					'show_in_menu'  => 'nasir-360',
+					// Les films ont leur propre page dans le menu : voir N360_Films.
+					'show_in_menu'  => 'n360_film' === $type ? false : 'nasir-360',
+					'show_in_admin_bar' => true,
 					'supports'      => $t[4],
 					'show_in_rest'  => true,
 					'taxonomies'    => 'nc_project' === $type ? array( 'nc_sector' ) : array(),
@@ -186,6 +189,22 @@ final class N360_Types {
 		if ( in_array( $requete->get( 'post_type' ), array( 'nc_service', 'n360_solution', 'nc_project', 'n360_film', 'nc_partner', 'nc_testimonial', 'nc_team' ), true ) ) {
 			$requete->set( 'orderby', array( 'menu_order' => 'ASC', 'date' => 'DESC' ) );
 		}
+	}
+
+	/**
+	 * « Modifier » ouvre la fiche du film dans Nasir 360, pas l'écran de WordPress.
+	 *
+	 * @param string $lien    Adresse.
+	 * @param int    $id      Contenu.
+	 * @param string $contexte display ou raw.
+	 * @return string
+	 */
+	public static function fiche_film( $lien, $id, $contexte ) {
+		if ( ! $lien || 'n360_film' !== get_post_type( $id ) || ! current_user_can( 'edit_others_posts' ) ) {
+			return $lien;
+		}
+		$fiche = admin_url( 'admin.php?page=nasir-360-films&film=' . (int) $id );
+		return 'display' === $contexte ? esc_url( $fiche ) : $fiche;
 	}
 
 	/**

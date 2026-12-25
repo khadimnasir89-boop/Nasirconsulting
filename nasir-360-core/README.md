@@ -1,4 +1,4 @@
-# Nasir 360 Core 1.1
+# Nasir 360 Core 1.2
 
 Extension WordPress du site Nasir Consulting. Elle contient tout le contenu et les outils ; l'apparence est dans le thème **Nasir 360**.
 
@@ -12,6 +12,10 @@ Il faut WordPress 6.6 ou plus récent et PHP 7.4 ou plus récent. Un hébergemen
 4. **Apparence > Thèmes > Ajouter > Téléverser** : `nasir-360-theme.zip`, puis activez.
 5. **Nasir 360 > Installer le contenu** : cliquez sur « Installer le site ». Les films vont dans la médiathèque et les contenus d'exemple de WordPress à la corbeille. Le nom du site et l'heure de Dakar sont réglés s'ils étaient restés par défaut.
 6. **Nasir 360 > Mise en ligne** : suivez la liste.
+
+## Mettre à jour depuis la version 1.1
+
+**Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis « Remplacer la version actuelle ». C'est tout : le thème et les films ne changent pas. Les pages reçoivent seules leurs retouches, sauf là où vous avez modifié le texte dans Elementor.
 
 ## Mettre à jour depuis la version 1.0
 
@@ -38,7 +42,8 @@ La page **Mise en ligne** réunit :
 | Je veux changer | J'ouvre |
 | --- | --- |
 | Un texte ou l'ordre des blocs d'une page | La page, puis « Modifier avec Elementor » |
-| Un service, une réalisation, un film, un logo, un témoignage, un membre | Nasir 360 > la liste correspondante |
+| Un film : vidéo, image, texte, ordre | Nasir 360 > Films |
+| Un service, une réalisation, un logo, un témoignage, un membre | Nasir 360 > la liste correspondante |
 | Le téléphone, l'e-mail, les réseaux, la signature, les budgets du formulaire | Nasir 360 > Réglages |
 | Le menu | Apparence > Menus |
 | Le titre et la phrase dans Google, l'image de partage | La boîte « Référencement » de la page |
@@ -47,7 +52,13 @@ Dans Elementor, les 23 blocs du site sont dans la catégorie **Nasir 360**.
 
 **Titres « enseigne ».** Écrivez une ligne par rangée : chacune s'étire pour remplir la largeur. Ajoutez `|` pour couper une ligne sur téléphone et `{nc}` pour placer le monogramme.
 
-**Ajouter un film.** Nasir 360 > Films > Ajouter : la vidéo MP4, son format, sa durée, une image à la une, le texte du film et, si possible, un fichier de sous-titres `.vtt`. Il apparaît seul sur la page Films, dans le plan du site et dans les données lues par Google.
+**Ajouter un film.** Nasir 360 > Films : déposez la vidéo MP4, puis donnez un titre et une phrase. La durée et le format sont lus dans le fichier, et l'image se choisit dans la vidéo avec un curseur. Le film apparaît seul sur la page Films, sur l'accueil, dans le plan du site et dans les données lues par Google. Déposées à plusieurs, les vidéos sont enregistrées masquées, à compléter une par une.
+
+La vidéo part en morceaux de 2 Mo au plus : la limite d'envoi de l'hébergement ne bloque pas. Après une coupure, choisissez à nouveau le même fichier : l'envoi reprend où il s'était arrêté. Exportez en MP4 (H.264), idéalement sous 20 Mo. Les sous-titres `.srt` sont convertis en `.vtt`.
+
+**Film de l'accueil.** Il porte l'étiquette « Film de l'accueil » dans la liste. Remplacez sa vidéo pour changer le film joué dans le logo. Pour en choisir un autre, modifiez le premier bloc de la page Accueil dans Elementor.
+
+**Partenaires.** L'accueil montre une sélection de logos et un bouton vers la liste complète, sur la page L'agence. Un logo ajouté dans Nasir 360 > Références apparaît seul dans cette liste.
 
 **Ajouter une étude de cas.** Nasir 360 > Réalisations : client, défi, réflexion, réponse, images des livrables, résultats. Un résultat s'écrit sur une ligne : `11 ans | de suivi du site | 2013 à 2024 | Suivi Nasir Consulting`. Une rubrique vide ne s'affiche pas.
 
@@ -80,6 +91,6 @@ Pour alléger les pages, l'extension ne charge les scripts d'Elementor et d'Esse
 - `includes/class-n360-sections.php` décrit chaque bloc une seule fois. Cette description sert au widget Elementor, au code court `[n360 section="tour"]` et aux modèles du thème.
 - `sections/` : le HTML des blocs. Un thème peut remplacer un bloc avec un fichier du même nom dans son dossier `nasir-360/`.
 - `contenu/` : textes et médias de départ.
-- Filtre `n360_sections` pour ajouter un bloc, filtre `n360_paquets_films` pour livrer des vidéos à part, action `n360_demande_recue` après une demande de devis, action `n360_installe` après l'installation du contenu.
+- Filtre `n360_sections` pour ajouter un bloc, filtre `n360_paquets_films` pour livrer des vidéos à part, filtre `n360_film_poids_max` pour la taille maximale d'une vidéo (500 Mo), action `n360_demande_recue` après une demande de devis, action `n360_installe` après l'installation du contenu.
 - Supprimer l'extension garde les contenus. Pour tout effacer, ajoutez `define( 'N360_TOUT_EFFACER', true );` dans `wp-config.php` avant de la supprimer.
 - Polices Archivo et Manrope, licences OFL dans `assets/fonts/`.

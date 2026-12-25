@@ -210,8 +210,8 @@
 	.n360-hero .n360-actions { flex-wrap: nowrap; }
 }
 @media (min-width: 900px) {
-	/* L'enseigne garde du blanc à droite et se réduit si l'écran est bas : les boutons restent visibles. */
-	.n360-hero__bloc { width: min(83%, 1126px, max(520px, calc((100vh - 262px) / var(--r)))); width: min(83%, 1126px, max(520px, calc((100svh - 262px) / var(--r)))); }
+	/* L'enseigne remplit toute la largeur. Elle ne se réduit que si l'écran est très bas : les boutons restent visibles. */
+	.n360-hero__bloc { --rh: var(--r); width: min(100%, max(520px, calc((100vh - 246px) / var(--rh)))); width: min(100%, max(520px, calc((100svh - 246px) / var(--rh)))); }
 	.n360-hero__legende { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: 26px 34px; }
 	/* Le film grandit depuis le ruban : la scène reste en place pendant le défilement. */
 	.n360-hero--zoom.est-prete { height: 240vh; height: 240svh; }
@@ -225,6 +225,21 @@
 	.n360-hero--zoom.est-prete .n360-hero__legende { position: absolute; inset: auto 0 0; padding-top: 120px; opacity: 0; visibility: hidden; background: linear-gradient(transparent, rgb(16 24 63 / .8)); }
 	.n360-hero--zoom.est-prete .n360-hero__soustitre { bottom: 158px; opacity: 0; }
 	.n360-hero--zoom.est-prete.est-ouverte .n360-hero__legende, .n360-hero--zoom.est-prete.est-ouverte .n360-hero__soustitre { opacity: 1; visibility: visible; transition: opacity .3s; }
+}
+
+/* Les métiers, à droite de « 360° » : la première capitale touche le haut du chiffre, la dernière ligne s'assoit sur son pied. */
+.n360-hero__enseigne { position: relative; container-type: inline-size; }
+.n360-hero__poles { display: none; }
+@media (min-width: 1025px) {
+	.n360-hero__bloc--poles { --rh: var(--rp); }
+	.n360-hero__bloc--poles .n360-ens { aspect-ratio: calc(1 / var(--rp)); }
+	.n360-hero__bloc--poles .n360-ens__l--place { font-size: calc(var(--kp) * 1cqi); }
+	/* Sur un écran haut, le bloc respire davantage. */
+	.n360-hero__contenu { padding-top: clamp(14px, calc((100vh - 620px) * .22), 72px); }
+	.n360-hero__bas { margin-top: clamp(24px, calc((100vh - 620px) * .18), 64px); }
+	.n360-hero__poles { position: absolute; top: calc(var(--y) * 1cqi); right: 0; display: flex; flex-direction: column; justify-content: space-between; width: max-content; height: calc(var(--h) * 1cqi); margin: 0; padding: 0; list-style: none; font: 700 calc(var(--h) * .8cqi / var(--n))/.72 var(--n360-police); letter-spacing: -.01em; }
+	.n360-hero__poles a { display: block; margin-block: -.26em; padding-block: .26em; color: var(--n360-bleu); text-decoration: none; }
+	.n360-hero__poles a:hover { text-decoration: underline; text-decoration-color: var(--n360-corail-fonce); text-decoration-thickness: .1em; text-underline-offset: .18em; }
 }
 
 /* ---------- En-tête de page ---------- */
@@ -265,8 +280,15 @@
 .n360-logos__nom { font-weight: 700; font-size: 20px; text-align: center; }
 .n360-logos__fin.n360-logos__fin a { font-weight: 700; font-size: clamp(20px, 1.9vw, 28px); color: var(--n360-corail-fonce); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .22em; }
 .n360-logos__fin.n360-logos__fin a:hover { color: var(--n360-bleu); }
+.n360-logos__suite.n360-logos__suite { margin: 0; }
+@media (max-width: 599px) { .n360-logos__suite .n360-bouton { width: 100%; } }
 @media (min-width: 1025px) {
 	.n360-logos__grille { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+	/* Le bouton se range sous le titre, à gauche du mur. */
+	.n360-logos--suite .n360-logos__grille { grid-template-rows: 1fr 1fr; row-gap: clamp(24px, 2.2vw, 34px); }
+	.n360-logos--suite .n360-ens { align-self: end; }
+	.n360-logos--suite .n360-logos__mur { grid-area: 1 / 2 / span 2; }
+	.n360-logos--suite .n360-logos__suite { grid-area: 2 / 1; align-self: start; }
 }
 
 /* ---------- Le tour complet ---------- */

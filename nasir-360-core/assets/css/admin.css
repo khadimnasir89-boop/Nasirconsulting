@@ -42,3 +42,60 @@
 .n360-point__etat { grid-row: span 2; font-size: 20px; line-height: 1.2; }
 .n360-point ul { margin: 6px 0 0 18px; list-style: disc; }
 .n360-point p { margin: 0; }
+
+/* Films. */
+.n360-films [hidden] { display: none !important; }
+.n360-films input[type="file"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.n360-films .n360-champ input[type="file"] { position: static; width: auto; height: auto; clip-path: none; }
+.n360-films input[type="file"]:focus-visible + label { outline: 3px solid #2d3a8c; outline-offset: 3px; }
+.n360-depot { position: relative; padding: 24px; }
+.n360-depot > label { display: grid; justify-items: center; gap: 10px; padding: 34px 20px; border: 2px dashed #2d3a8c; background: #f6f7fb; text-align: center; font-size: 15px; cursor: pointer; }
+.n360-depot > label strong { font-size: 21px; line-height: 1.25; color: #1b2247; }
+.n360-depot > label .button { margin-top: 6px; pointer-events: none; }
+.n360-depot.est-survol > label { border-style: solid; background: #e3e8fb; }
+.n360-depot .description { max-width: 780px; margin: 14px 0 0; }
+.n360-alerte { max-width: 780px; padding: 12px 14px; border-left: 5px solid #d99a00; background: #fff7e2; color: #3d2c00; }
+.n360-envois { display: grid; gap: 10px; margin: 18px 0 0; }
+.n360-envois li { margin: 0; padding: 12px 16px; background: #f6f7fb; }
+.n360-envois .n360-barre, .n360-envoi .n360-barre { height: 10px; margin: 8px 0; }
+.n360-envois p, .n360-envoi p { margin: 0; font-variant-numeric: tabular-nums; }
+.n360-envois .est-souci p, .n360-envoi.est-souci p { margin-bottom: 8px; color: #a3231c; font-weight: 600; }
+.n360-envois .est-souci .n360-barre span, .n360-envoi.est-souci .n360-barre span { background: #cf3129; }
+.n360-fiche__grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 20px; align-items: start; }
+.n360-fiche__video > video { display: block; width: 100%; max-height: 420px; background: #10183f; }
+.n360-fiche__video h3 { margin: 22px 0 4px; font-size: 14px; }
+.n360-fiche__video input[type="range"] { width: 100%; accent-color: #2d3a8c; }
+.n360-fiche__fichier { position: relative; margin: 14px 0 0; }
+.n360-fiche__image { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-top: 12px; }
+.n360-fiche__image img { display: block; max-width: 180px; max-height: 180px; background: #eef0f7; }
+.n360-fiche__image p { display: grid; justify-items: start; gap: 8px; margin: 0; }
+.n360-plus { padding-bottom: 8px; }
+.n360-plus summary { padding: 12px 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+.n360-plus[open] { padding-bottom: 24px; }
+.n360-fiche__envoi { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.n360-films__liste { display: grid; gap: 8px; margin: 16px 0 0; list-style: none; }
+.n360-films__liste li { display: grid; grid-template-columns: 18px 96px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; margin: 0; padding: 10px 14px 10px 10px; background: #f6f7fb; transition: background-color .3s; }
+.n360-films__liste li.est-tire { opacity: .45; }
+.n360-films__liste li.est-range { background: #dfe6ff; }
+.n360-films__poignee { align-self: stretch; cursor: grab; background: radial-gradient(circle, #8b93b8 1.6px, transparent 2px) 50% 50% / 8px 8px; }
+.n360-films__vue { display: grid; place-items: center; width: 96px; height: 64px; overflow: hidden; background: #dfe3f3; }
+.n360-films__vue img { width: 100%; height: 100%; object-fit: cover; }
+.n360-films__infos strong { font-size: 14px; }
+.n360-films__infos strong a { color: #1b2247; text-decoration: none; }
+.n360-films__infos strong a:hover { text-decoration: underline; }
+.n360-films__infos p { margin: 3px 0 0; color: #50575e; }
+.n360-films__infos .n360-films__etats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.n360-etat { padding: 2px 8px; background: #e3e6f2; color: #1b2247; font-size: 12px; font-weight: 600; }
+.n360-etat.est-ligne { background: #d9f0e3; color: #0b5a37; }
+.n360-etat.est-accueil { background: #2d3a8c; color: #fff; }
+.n360-etat.est-vide { background: #fdecea; color: #a3231c; }
+.n360-films__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 6px 14px; }
+.n360-films__jeter.n360-films__jeter { color: #a3231c; }
+.n360-films__ordre { display: grid; gap: 4px; }
+.n360-films__ordre .button { min-width: 34px; min-height: 28px; padding: 0 8px; line-height: 26px; }
+@media (max-width: 782px) {
+	.n360-films__liste li { grid-template-columns: 84px minmax(0, 1fr) auto; }
+	.n360-films__poignee { display: none; }
+	.n360-films__vue { width: 84px; height: 84px; }
+	.n360-films__actions { grid-column: 1 / -1; grid-row: 2; justify-content: start; }
+}

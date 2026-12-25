@@ -9,6 +9,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class N360_Medias {
 
+	/** @var int Film déjà joué en haut de la page : la liste de films ne le répète pas. */
+	public static $en_scene = 0;
+
 	public static function init() {
 		add_filter( 'wp_get_attachment_image_attributes', array( __CLASS__, 'texte_alternatif' ), 10, 2 );
 		add_filter( 'the_content', array( __CLASS__, 'alt_du_contenu' ), 30 );
@@ -232,6 +235,7 @@ final class N360_Medias {
 			'affiche'  => (int) get_post_thumbnail_id( $id ),
 			'textes'   => (string) ( n360_champ( $id, 'soustitres' ) ? wp_get_attachment_url( (int) n360_champ( $id, 'soustitres' ) ) : '' ),
 			'apercu'   => (int) n360_champ( $id, 'apercu' ),
+			'carton'   => (int) n360_champ( $id, 'carton' ),
 			'client'   => (string) n360_champ( $id, 'client' ),
 		);
 	}

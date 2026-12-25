@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 $n360_choix = array_filter( array_map( 'absint', (array) $a['choix'] ) );
 $n360_films = $n360_choix
 	? N360_Types::liste( 'n360_film', array( 'include' => $n360_choix, 'orderby' => 'post__in' ) )
-	: N360_Types::liste( 'n360_film', array( 'numberposts' => max( 1, (int) $a['nombre'] ) ) );
+	: N360_Types::liste( 'n360_film', array( 'numberposts' => max( 1, (int) $a['nombre'] ), 'exclude' => array_filter( array( N360_Medias::$en_scene ) ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams -- Un seul film écarté.
 if ( ! $n360_films ) {
 	return;
 }

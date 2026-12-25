@@ -237,6 +237,28 @@ function n360_couper_titre( $titre, $lignes = 2 ) {
 }
 
 /**
+ * Largeur d'un texte court en Manrope 700, en cadratins. Les lettres sont regroupées par largeur voisine.
+ *
+ * @param string $texte Texte.
+ * @return float
+ */
+function n360_largeur_manrope( $texte ) {
+	$groupes = array( '/[ijlIîï’.,\']/u' => 0.3, '/[frt1-]/u' => 0.42, '/[mMwW]/u' => 0.89, '/[CDGHNOQU]/u' => 0.73, '/ /' => 0.2 );
+	$total   = 0;
+	foreach ( preg_split( '//u', (string) $texte, -1, PREG_SPLIT_NO_EMPTY ) as $c ) {
+		$l = 0.6;
+		foreach ( $groupes as $motif => $largeur ) {
+			if ( preg_match( $motif, $c ) ) {
+				$l = $largeur;
+				break;
+			}
+		}
+		$total += $l;
+	}
+	return $total;
+}
+
+/**
  * Durée lisible, par exemple « 46 s » ou « 1 min 12 s ».
  *
  * @param int $secondes Durée.

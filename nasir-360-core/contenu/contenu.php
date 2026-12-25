@@ -103,6 +103,7 @@ return array(
 				'format' => '16:9',
 				'duree' => '48',
 				'apercu' => '31',
+				'carton' => '39',
 				'service' => 'web-marketing-seo',
 				'transcription' => "Elle ne connaît pas votre nom.\nElle n’a jamais vu vos créations.\nEt pourtant, sur Google, c’est vous qu’elle cherche.\nTailleur. Femme. Dakar.\nTrois mots.\nEst-ce qu’ils mènent jusqu’à vous ?\nChez Nasir Consulting, c’est là que commence le référencement naturel.\nNous identifions les mots que vos clients utilisent.\nNous optimisons votre site et créons des pages qui répondent à leurs questions.\nElle ne connaissait pas votre nom.\nMaintenant, elle a rendez-vous.\nNasir Consulting. Demandez votre audit SEO sur nasirconsulting.com.",
 				'seo_titre' => 'Le film de Nasir Consulting, agence à Dakar',

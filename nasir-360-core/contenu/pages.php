@@ -51,14 +51,8 @@ return array(
 				),
 				// 05 Expertises à 360°.
 				array( 'tour' ),
-				// 06 Films et animation.
-				array(
-					'films',
-					array(
-						'choix' => array( '#n360_film/agrohouse', '#n360_film/nasir-resto', '#n360_film/une-table-pour-deux', '#n360_film/vous-voyez-une-veste', '#n360_film/reconnue-de-loin', '#n360_film/la-boutique-reste-ouverte', '#n360_film/afia-cafe-foire-de-dakar', '#n360_film/groupe-teranga-oumrah', '#n360_film/image-institutionnelle' ),
-						'nombre' => 9,
-					),
-				),
+				// 06 Films et animation : la liste de Nasir 360 > Films, sans celui déjà joué en haut de page.
+				array( 'films', array( 'nombre' => 9 ) ),
 				// 07 Solutions digitales.
 				array( 'duo-solutions' ),
 				// 08 L'agence en chiffres.

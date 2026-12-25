@@ -9,8 +9,10 @@
 defined( 'ABSPATH' ) || exit;
 
 $n360_lie     = N360_Sections::contenu( $a['film_lie'] );
-$n360_infos   = $n360_lie ? N360_Medias::film( $n360_lie->ID ) : array( 'url' => '', 'textes' => '', 'affiche' => 0, 'duree' => 0 );
+$n360_infos   = $n360_lie ? N360_Medias::film( $n360_lie->ID ) : array( 'url' => '', 'textes' => '', 'affiche' => 0, 'duree' => 0, 'carton' => 0 );
 $n360_film    = N360_Sections::media_url( $a['film'] );
+
+N360_Medias::$en_scene = $n360_lie ? (int) $n360_lie->ID : 0;
 $n360_film    = $n360_film ? $n360_film : $n360_infos['url'];
 $n360_affiche = N360_Sections::media_url( $a['affiche'], 'full' );
 $n360_affiche = $n360_affiche ? $n360_affiche : ( $n360_infos['affiche'] ? (string) wp_get_attachment_image_url( $n360_infos['affiche'], 'full' ) : '' );
@@ -24,23 +26,44 @@ $n360_nc .= '<path class="n360-ens__pointe" fill="var(--n360-corail)" d="' . $n3
 
 $n360_legende = $a['legende'] ? $a['legende'] : n360_reglage( 'signature' );
 $n360_zoom    = $n360_film && N360_Sections::oui( $a['zoom'] );
-$n360_titre   = n360_enseigne(
+
+// Sur grand écran, les métiers occupent la place à droite de « 360° ».
+$n360_poles = array();
+if ( N360_Sections::oui( $a['poles'] ) && false !== strpos( $a['titre'], '{nc}' ) ) {
+	foreach ( N360_Types::liste( 'nc_service', array( 'numberposts' => 8 ) ) as $n360_p ) {
+		$n360_court   = n360_champ( $n360_p->ID, 'court' );
+		$n360_poles[] = array( $n360_court ? $n360_court : $n360_p->post_title, get_permalink( $n360_p ) );
+	}
+	$n360_poles = count( $n360_poles ) > 2 ? $n360_poles : array();
+}
+$n360_titre = n360_enseigne(
 	$a['titre'],
 	array(
 		'balise'  => 'h1',
 		'hauteur' => $a['hauteur'],
 		'classe'  => 'n360-hero__titre',
 		'nc'      => $n360_nc,
+		'voisin'  => $n360_poles ? array( count( $n360_poles ), max( array_map( 'n360_largeur_manrope', wp_list_pluck( $n360_poles, 0 ) ) ) ) : null,
 	)
 );
 // Hauteur du titre rapportée à sa largeur : elle sert à le faire tenir au-dessus des boutons.
-$n360_ratio = preg_match( '/--r:([\d.]+)/', $n360_titre, $n360_m ) ? $n360_m[1] : '.5';
+$n360_rep = N360_Enseigne::reperes();
+$n360_css = $n360_titre ? sprintf( '--r:%.4F;--rp:%.4F;--y:%.3F;--h:%.3F;--n:%d', $n360_rep['r'], $n360_rep['rp'], $n360_rep['y'], $n360_rep['h'], max( 1, count( $n360_poles ) ) ) : '--r:.5;--rp:.5';
 ?>
 <section class="n360-hero<?php echo $n360_zoom ? ' n360-hero--zoom' : ''; ?>" data-hero>
 	<div class="n360-hero__scene">
 		<div class="n360-cadre n360-hero__contenu">
-			<div class="n360-hero__bloc" style="--r:<?php echo esc_attr( $n360_ratio ); ?>">
-				<?php echo $n360_titre; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé par le moteur. ?>
+			<div class="n360-hero__bloc<?php echo $n360_poles ? ' n360-hero__bloc--poles' : ''; ?>" style="<?php echo esc_attr( $n360_css ); ?>">
+				<div class="n360-hero__enseigne">
+					<?php echo $n360_titre; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé par le moteur. ?>
+					<?php if ( $n360_poles ) : ?>
+						<ul class="n360-hero__poles" aria-label="Nos métiers">
+							<?php foreach ( $n360_poles as $n360_p ) : ?>
+								<li><a href="<?php echo esc_url( $n360_p[1] ); ?>"><?php echo esc_html( $n360_p[0] ); ?></a></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
+				</div>
 				<div class="n360-hero__bas">
 					<?php if ( $a['intro'] ) : ?>
 						<div class="n360-chapo"><p<?php echo N360_Sections::modifiable( 'intro' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo n360_texte( $a['intro'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p></div>
@@ -57,7 +80,7 @@ $n360_ratio = preg_match( '/--r:([\d.]+)/', $n360_titre, $n360_m ) ? $n360_m[1] 
 			</div>
 		</div>
 		<?php if ( $n360_film ) : ?>
-			<div class="n360-hero__film" data-hero-film>
+			<div class="n360-hero__film" data-hero-film<?php echo $n360_infos['carton'] && $n360_film === $n360_infos['url'] ? ' data-carton="' . esc_attr( $n360_infos['carton'] ) . '"' : ''; ?>>
 				<div class="n360-hero__image">
 					<video data-src="<?php echo esc_url( $n360_film ); ?>"<?php echo $n360_affiche ? ' poster="' . esc_url( $n360_affiche ) . '"' : ''; ?> muted loop playsinline preload="none" aria-label="<?php echo esc_attr( $n360_lie ? $n360_lie->post_title : 'Film de l’agence' ); ?>">
 						<?php if ( $n360_infos['textes'] ) : ?>
