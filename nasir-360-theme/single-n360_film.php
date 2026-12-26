@@ -43,11 +43,14 @@ while ( have_posts() ) :
 					<?php endif; ?>
 				</div>
 				<div class="n360t-film__texte">
+					<div class="n360t-film__titre">
 					<?php n360t_fil(); ?>
 					<h1><?php the_title(); ?></h1>
 					<?php if ( $n360t_infos ) : ?>
 						<p class="n360t-film__infos"><?php echo esc_html( implode( ', ', $n360t_infos ) ); ?></p>
 					<?php endif; ?>
+					</div>
+					<div class="n360t-film__recit">
 					<p class="n360t-chapo"><?php echo esc_html( get_the_excerpt() ); ?></p>
 					<div class="n360-corps"><?php the_content(); ?></div>
 					<?php if ( $n360t_texte ) : ?>
@@ -68,6 +71,7 @@ while ( have_posts() ) :
 							<a class="n360t-lien" href="<?php echo esc_url( $n360t_f['large'] ); ?>" <?php echo N360_Medias::donnees_film( $n360t_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>Voir en grand écran</a>
 						<?php endif; ?>
 					</p>
+					</div>
 				</div>
 			</div>
 		</article>
