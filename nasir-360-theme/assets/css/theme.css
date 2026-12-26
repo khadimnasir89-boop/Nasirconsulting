@@ -170,7 +170,7 @@ body.n360t:not(.elementor-editor-active) { overflow-x: clip; }
 /* ---------- Réalisation ---------- */
 .n360t-projet__tete { position: relative; padding-top: clamp(20px, 2.4vw, 40px); background: var(--c); color: #fff; }
 .est-clair .n360t-projet__tete { color: var(--n360-nuit); }
-.n360t-projet .n360-fil a, .n360t-projet .n360-fil [aria-current], .n360t-projet .n360-fil li + li::before { color: inherit; }
+.n360t-projet .n360-fil a, .n360t-projet .n360-fil [aria-current], .n360t-projet .n360-fil li:not(:last-child)::after { color: inherit; }
 .n360t-projet__intro { display: grid; gap: 26px 60px; margin-top: clamp(28px, 3vw, 50px); }
 @media (min-width: 900px) { .n360t-projet__intro { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
 .n360t-bouton--fond { justify-self: start; background: #fff; border-color: #fff; color: var(--n360-nuit); }
@@ -190,11 +190,12 @@ body.n360t:not(.elementor-editor-active) { overflow-x: clip; }
 .n360t-livrables img { display: block; width: 100%; background: #fff; }
 .n360t-livrable--haut img { width: auto; max-width: min(100%, 300px); max-height: 640px; }
 .n360t-livrables figcaption { margin-top: 12px; font-size: 16px; font-weight: 600; }
+/* Une seule image haute : elle se présente au centre d'un panneau à la couleur du client. */
+.n360t-livrable--panneau figure { display: grid; justify-items: center; padding: clamp(34px, 5vw, 80px) var(--n360-marge); background: var(--c); color: #fff; }
+.est-clair .n360t-livrable--panneau figure { color: var(--n360-nuit); }
 @media (min-width: 768px) {
 	.n360t-livrables ul { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
-	.n360t-livrable--large { grid-column: span 8; }
-	.n360t-livrable--haut { grid-column: span 4; }
-	.n360t-livrable--large:only-child { grid-column: 1 / -1; }
+	.n360t-livrables li { grid-column: span var(--part, 12); }
 }
 .n360t-resultats { padding-block: var(--n360-air) 0; }
 .n360t-resultats ul { display: grid; gap: 34px; margin: 0; padding: 0; list-style: none; }

@@ -259,7 +259,8 @@
 .n360-fil { margin-bottom: clamp(22px, 2.4vw, 38px); font-size: 16px; }
 .n360-fil ol { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
 .n360-fil li { display: flex; gap: 10px; }
-.n360-fil li + li::before { content: "/"; color: #7c86b8; }
+/* La barre suit chaque niveau : si le fil passe à la ligne, elle reste au bout de la première. */
+.n360-fil li:not(:last-child)::after { content: "/"; color: #7c86b8; }
 .n360-fil.n360-fil a { padding: 10px 7px; margin: -10px -7px; color: var(--n360-bleu); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 .n360-fil.n360-fil a:hover { text-decoration-thickness: 2px; }
 .n360-fil [aria-current] { color: #545d8c; }
@@ -279,7 +280,14 @@
 .n360-logos__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(26px, 5vw, 84px); align-items: center; }
 /* Même surface pour tous : la largeur suit la forme du logo, corrigée dans sa fiche. */
 .n360-logos__mur { --u: clamp(66px, 7.2vw, 104px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2.8vw, 44px) clamp(18px, 2.6vw, 44px); align-items: center; }
-@media (min-width: 600px) { .n360-logos__mur { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Le dernier du mur se centre dans la place qui reste : la rangée paraît toujours complète. */
+@media (max-width: 599px) { .n360-logos__mur > li:last-child:nth-child(odd) { grid-column: span 2; } }
+@media (min-width: 600px) {
+	.n360-logos__mur { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.n360-logos__mur > li:last-child:nth-child(4n+1) { grid-column: span 4; }
+	.n360-logos__mur > li:last-child:nth-child(4n+2) { grid-column: span 3; }
+	.n360-logos__mur > li:last-child:nth-child(4n+3) { grid-column: span 2; }
+}
 .n360-logos__mur li { display: grid; place-items: center; height: clamp(76px, 7.6vw, 116px); }
 .n360-logos__mur.n360-logos__mur img { width: calc(var(--l, 1.4) * var(--u)); height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .n360-logos__mur a { display: grid; place-items: center; width: 100%; height: 100%; }
@@ -402,7 +410,7 @@
 }
 .n360-solution__titre { grid-column: 1 / -1; order: -1; }
 .n360-solution--tete .n360-solution__grille { padding-top: clamp(20px, 2.4vw, 40px); }
-.n360-solution .n360-fil a, .n360-solution .n360-fil [aria-current], .n360-solution .n360-fil li + li::before { color: inherit; }
+.n360-solution .n360-fil a, .n360-solution .n360-fil [aria-current], .n360-solution .n360-fil li:not(:last-child)::after { color: inherit; }
 @media (max-width: 1024px) {
 	.n360-solution__fond::after { background: linear-gradient(color-mix(in srgb, var(--fond) 60%, transparent), color-mix(in srgb, var(--fond) 90%, transparent) 45%); }
 	.n360-solution__ecrans { order: 2; margin-bottom: 9%; }
@@ -627,7 +635,7 @@
 .n360-missions__liste dl { display: grid; gap: 10px; margin: 18px 0 0; }
 .n360-missions__liste dt { font-size: 15px; color: #545d8c; }
 .n360-missions__liste dd { margin: 0; font-weight: 700; font-size: 17px; line-height: 1.4; }
-@media (min-width: 768px) { .n360-missions__liste { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: clamp(30px, 4vw, 70px); } }
+@media (min-width: 768px) { .n360-missions__liste { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); column-gap: clamp(24px, 4vw, 70px); } }
 
 /* ---------- Témoignages ---------- */
 .n360-mots { padding-block: var(--n360-air); background: var(--n360-brume); }
@@ -643,8 +651,20 @@
 /* ---------- Équipe ---------- */
 .n360-equipe { background: #fff; }
 .n360-equipe .n360-ens { color: var(--n360-bleu); }
-.n360-equipe__liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: clamp(36px, 4vw, 64px) clamp(16px, 2vw, 34px); }
-.n360-equipe__photo { aspect-ratio: 4 / 5; overflow: hidden; background: var(--n360-ciel); border-radius: 50% 50% 0 0 / 40% 40% 0 0; }
+.n360-equipe { container-type: inline-size; }
+.n360-equipe__liste { --entre: clamp(16px, 2vw, 34px); --col: 2; --fin: var(--tel-fin, 1); display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); gap: clamp(36px, 4vw, 64px) var(--entre); }
+@container (min-width: 561px) { .n360-equipe__liste { --col: var(--tab, 3); --fin: var(--tab-fin, 1); } }
+@container (min-width: 1025px) { .n360-equipe__liste { --col: var(--ord, 5); --fin: var(--ord-fin, 1); } }
+@supports not (container-type: inline-size) {
+	@media (min-width: 561px) { .n360-equipe__liste { --col: var(--tab, 3); --fin: var(--tab-fin, 1); } }
+	@media (min-width: 1025px) { .n360-equipe__liste { --col: var(--ord, 5); --fin: var(--ord-fin, 1); } }
+}
+/* La dernière personne occupe les places restantes : sa photo garde la largeur des autres, son texte passe à côté. */
+.n360-equipe__liste > li { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; column-gap: var(--entre); }
+.n360-equipe__liste > li:last-child { grid-column: span var(--fin); }
+.n360-equipe__texte { flex: 1 1 110px; min-width: 0; }
+.n360-equipe__liste > li:last-child .n360-equipe__photo { width: calc((100% - (var(--fin) - 1) * var(--entre)) / var(--fin)); }
+.n360-equipe__photo { flex: none; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--n360-ciel); border-radius: 50% 50% 0 0 / 40% 40% 0 0; }
 .n360-equipe__liste li:nth-child(even) .n360-equipe__photo { border-radius: 0 0 50% 50% / 0 0 40% 40%; }
 .n360-equipe__photo.n360-equipe__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .n360-equipe__liste :is(h2, h3) { margin-top: 20px; font-size: 22px; }
@@ -652,7 +672,7 @@
 .n360-equipe__bio { margin-top: 10px; font-size: 16px; line-height: 1.5; }
 .n360-equipe__bio p + p { margin-top: .5em; }
 .n360-equipe .n360-lien.n360-lien { display: inline-block; margin-top: 2px; font-size: 16px; color: var(--n360-bleu); }
-@media (max-width: 560px) { .n360-equipe__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } .n360-equipe__bio { display: none; } .n360-equipe__liste :is(h2, h3) { font-size: 19px; } .n360-equipe__role { font-size: 15px; } }
+@media (max-width: 560px) { .n360-equipe__bio { display: none; } .n360-equipe__liste :is(h2, h3) { font-size: 19px; } .n360-equipe__role { font-size: 15px; } }
 
 /* ---------- Journal ---------- */
 .n360-journal { background: #fff; }
@@ -824,7 +844,14 @@
 	.n360-ecran--tel { grid-column: span 6; }
 	.n360-ecran--ordi { grid-column: span 12; }
 }
-@media (min-width: 1025px) { .n360-ecran--tel { grid-column: span 4; } .n360-ecran--ordi { grid-column: span 6; } }
+@media (min-width: 700px) { .n360-ecrans__liste--trois .n360-ecran--tel { grid-column: span 4; } }
+@media (min-width: 1025px) {
+	.n360-ecran--ordi { grid-column: span 6; }
+	.n360-ecrans__liste--paires .n360-ecran--tel { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: clamp(24px, 2.6vw, 44px); }
+	.n360-ecrans__liste--paires .n360-ecran--tel .n360-ecran__vue { grid-row: 1 / -1; }
+	.n360-ecrans__liste--paires .n360-ecran--tel h3 { align-self: end; margin-top: 0; }
+	.n360-ecrans__liste--paires .n360-ecran--tel p { align-self: start; }
+}
 
 /* ---------- Questions ---------- */
 .n360-faq { background: #fff; }

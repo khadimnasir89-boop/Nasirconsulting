@@ -128,15 +128,63 @@ function n360t_lecture( $id ) {
  */
 function n360t_extrait( $balise = 'h2' ) {
 	$balise = 'h3' === $balise ? 'h3' : 'h2';
+	// Une page faite de blocs n'a pas d'extrait : sa phrase pour Google la présente mieux que ses textes mis bout à bout.
+	$phrase = ! has_excerpt() && function_exists( 'n360_champ' ) ? trim( (string) n360_champ( get_the_ID(), 'seo_description' ) ) : '';
+	$phrase = $phrase ? $phrase : wp_strip_all_tags( get_the_excerpt() );
 	?>
 	<li class="n360t-entree">
 		<<?php echo $balise; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Valeur fixe. ?>><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></<?php echo $balise; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Valeur fixe. ?>>
-		<p><?php echo esc_html( wp_strip_all_tags( get_the_excerpt() ) ); ?></p>
+		<p><?php echo esc_html( $phrase ); ?></p>
 		<?php if ( 'post' === get_post_type() ) : ?>
 			<p class="n360t-entree__date"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>, <?php echo esc_html( n360t_lecture( get_the_ID() ) ); ?></p>
 		<?php endif; ?>
 	</li>
 	<?php
+}
+
+/**
+ * Range les livrables d'une étude de cas pour que chaque ligne soit pleine.
+ *
+ * Une image haute vaut une place, une large en vaut deux ; une ligne en tient trois ou quatre.
+ * Une image haute restée seule reçoit un panneau à la couleur du client.
+ *
+ * @param array $livrables Livrables, avec leur forme.
+ * @return array Les mêmes, avec leur part de la largeur sur douze.
+ */
+function n360t_ranger( $livrables ) {
+	$mieux = array();
+	$moins = PHP_INT_MAX;
+	foreach ( array( 3, 4 ) as $tient ) {
+		$rangs = array( array() );
+		$pris  = 0;
+		foreach ( $livrables as $l ) {
+			$l['places'] = 'large' === $l['forme'] ? 2 : 1;
+			if ( $pris + $l['places'] > $tient ) {
+				$rangs[] = array();
+				$pris    = 0;
+			}
+			$rangs[ count( $rangs ) - 1 ][] = $l;
+			$pris                          += $l['places'];
+		}
+		$vide = 0;
+		foreach ( $rangs as $r ) {
+			$vide += max( 0, 3 - array_sum( array_column( $r, 'places' ) ) );
+		}
+		if ( $vide < $moins ) {
+			$moins = $vide;
+			$mieux = $rangs;
+		}
+	}
+	$liste = array();
+	foreach ( $mieux as $r ) {
+		$total = array_sum( array_column( $r, 'places' ) );
+		foreach ( $r as $l ) {
+			$l['part']    = (int) round( 12 * $l['places'] / $total );
+			$l['panneau'] = 1 === $l['places'] && $total < 3;
+			$liste[]      = $l;
+		}
+	}
+	return $liste;
 }
 
 /**

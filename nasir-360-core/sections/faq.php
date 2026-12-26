@@ -25,7 +25,7 @@ N360_Schema::faq( $n360_questions );
 		<div class="n360-faq__liste">
 			<?php foreach ( $n360_questions as $n360_i => $n360_q ) : ?>
 				<details<?php echo 0 === $n360_i ? ' open' : ''; ?>>
-					<summary><h3><?php echo esc_html( $n360_q['question'] ); ?></h3></summary>
+					<summary><h3><?php echo n360_lier( esc_html( $n360_q['question'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé juste avant. ?></h3></summary>
 					<p><?php echo n360_texte( $n360_q['reponse'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 				</details>
 			<?php endforeach; ?>

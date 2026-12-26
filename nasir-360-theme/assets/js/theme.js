@@ -76,8 +76,8 @@
 	} );
 
 	/* ---------- L'en-tête revient quand on remonte ---------- */
-	var avant = window.scrollY;
-	var prevu = false;
+	var avant = 0;
+	var prevu = true;
 	function suivre() {
 		prevu = false;
 		var y = window.scrollY;
@@ -109,5 +109,6 @@
 			requestAnimationFrame( suivre );
 		}
 	}, { passive: true } );
-	suivre();
+	// La position se lit une fois la page posée : plus tôt, le téléphone calculerait la mise en page deux fois.
+	requestAnimationFrame( suivre );
 } )();

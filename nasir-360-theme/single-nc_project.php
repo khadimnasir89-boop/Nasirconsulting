@@ -108,10 +108,10 @@ while ( have_posts() ) :
 					<div class="n360t-cadre">
 						<h2>Les livrables</h2>
 						<ul>
-							<?php foreach ( $n360t_livrables as $n360t_l ) : ?>
-								<li class="n360t-livrable--<?php echo esc_attr( $n360t_l['forme'] ); ?>">
+							<?php foreach ( n360t_ranger( $n360t_livrables ) as $n360t_l ) : ?>
+								<li class="n360t-livrable--<?php echo esc_attr( $n360t_l['forme'] . ( $n360t_l['panneau'] ? ' n360t-livrable--panneau' : '' ) ); ?>" style="--part:<?php echo absint( $n360t_l['part'] ); ?>">
 									<figure>
-										<?php echo wp_get_attachment_image( $n360t_l['id'], 'large', false, array( 'sizes' => 'large' === $n360t_l['forme'] ? '(max-width: 760px) 92vw, 60vw' : '(max-width: 760px) 60vw, 26vw' ) ); ?>
+										<?php echo wp_get_attachment_image( $n360t_l['id'], 'large', false, array( 'sizes' => 'large' === $n360t_l['forme'] ? '(max-width: 767px) 92vw, ' . absint( $n360t_l['part'] * 8 ) . 'vw' : '(max-width: 767px) 60vw, 300px' ) ); ?>
 										<?php if ( $n360t_l['legende'] ) : ?>
 											<figcaption><?php echo esc_html( $n360t_l['legende'] ); ?></figcaption>
 										<?php endif; ?>
