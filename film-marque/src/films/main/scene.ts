@@ -1,6 +1,7 @@
 // Le découpage : la même scène jouée deux fois, avant et après la marque. Tout se lit ici, image par image.
 import { clamp, follow, lerp, rnd, settle, smooth, spring, type V3 } from './maths';
 import type { Pose } from './objets';
+import voix from './voix.json';
 
 export const FPS = 30;
 export const B = 20; // un temps à 90 BPM
@@ -11,32 +12,13 @@ export const T = {
   papier: 180, histoire: 240, nom: 290, visage: 340, voix: 390, retour: 450,
   // aujourd'hui
   combien2: 480, recette: 520, ahoui: 590, dimanche: 620, chezNous: 710, dernier: 760, une: 820, trois: 850, caisse: 880, prix: 920, peu: 960, emballe: 1000,
-  rideau: 1040, plonge: 1140, claim: 1150, lockup: 1240, end: 1380,
+  rideau: 1040, plonge: 1140, claim: 1150, lockup: 1240, end: 1404,
 } as const;
 
-export type Who = 'client' | 'vendeuse';
-export type Cap = { a: number; b: number; t: string; who: Who };
-export const CAPS: Cap[] = [
-  { a: 1, b: 38, t: 'Combien ?', who: 'client' },
-  { a: 44, b: 88, t: "C'est du bissap.", who: 'vendeuse' },
-  { a: 94, b: 136, t: 'Ah. Comme partout.', who: 'client' },
-  { a: 483, b: 518, t: 'Combien ?', who: 'client' },
-  { a: 524, b: 553, t: "C'est la recette", who: 'vendeuse' },
-  { a: 553, b: 588, t: 'de ma grand-mère.', who: 'vendeuse' },
-  { a: 593, b: 618, t: 'Ah oui ?', who: 'client' },
-  { a: 624, b: 648, t: 'Le dimanche,', who: 'vendeuse' },
-  { a: 648, b: 675, t: 'toute la maison', who: 'vendeuse' },
-  { a: 675, b: 708, t: "sentait l'hibiscus.", who: 'vendeuse' },
-  { a: 716, b: 757, t: 'Chez nous aussi…', who: 'client' },
-  { a: 763, b: 788, t: 'On se battait', who: 'vendeuse' },
-  { a: 788, b: 818, t: 'pour le dernier verre.', who: 'vendeuse' },
-  { a: 823, b: 849, t: "J'en prends une.", who: 'client' },
-  { a: 852, b: 879, t: 'Non. Trois.', who: 'client' },
-  { a: 882, b: 918, t: 'Toute la caisse !', who: 'client' },
-  { a: 923, b: 958, t: 'Et pour le prix…', who: 'vendeuse' },
-  { a: 964, b: 998, t: 'Peu importe !', who: 'client' },
-  { a: 1004, b: 1039, t: 'Je vous les emballe.', who: 'vendeuse' },
-];
+export type Who = 'client' | 'vendeuse' | 'off';
+/** Une réplique : les images où elle est à l'écran, et l'image où chaque mot est dit (audio/voix.py les écrit). */
+export type Cap = { a: number; b: number; t: string; who: Who; w: number[]; fin: number };
+export const CAPS = voix.caps as Cap[];
 
 export type Shot = { cam: V3; aim: V3; fov: number; roll: number; side: 'A' | 'B' | 'studio'; fg: boolean; blurBg: number };
 export type State = Shot & {
@@ -46,19 +28,19 @@ export type State = Shot & {
   curtain: number; shelves: boolean; extra: number; red: number;
 };
 
-/** Combien la bouche est ouverte : des syllabes, tant que la réplique se dit. */
+/** La bouche suit le volume réel de la voix off, avec une petite avance ; elle s'arrondit sur « o », « ou », « u ». */
 const talk = (f: number, who: Who) => {
-  for (const c of CAPS) {
-    if (c.who !== who) continue;
-    const n = c.t.replace(/[^a-zàâéèêîôùûç]/gi, '').length;
-    const d = Math.min(c.b - c.a - 4, 6 + n * 1.75);
-    const t = f - c.a;
-    if (t < 0 || t > d) continue;
-    const syl = Math.abs(Math.sin(t * 0.52 + rnd(c.a) * 2));
-    const amp = 0.45 + 0.55 * rnd(Math.floor(t / 6) + c.a);
-    return { open: clamp(syl * amp * clamp(t / 2) * clamp((d - t) / 4)) * 0.95, round: rnd(Math.floor(t / 6) * 3.3 + c.a) * 0.9 };
-  }
-  return { open: 0, round: 0 };
+  const c = CAPS.find((q) => q.who === who && f >= q.w[0] - 2 && f <= q.fin + 5);
+  if (!c) return { open: 0, round: 0 };
+  const at = (q: number) => voix.bouche[Math.max(0, Math.min(voix.bouche.length - 1, q))];
+  const x = (f + 0.8) * 2;
+  const i = Math.floor(x);
+  const v = lerp((at(i - 1) + at(i) + at(i + 1)) / 3, (at(i) + at(i + 1) + at(i + 2)) / 3, x - i);
+  const words = c.t.split(' ');
+  let k = 0;
+  while (k < c.w.length - 1 && f >= c.w[k + 1]) k++;
+  const rond = /ou|on|eau|au|o|u/i.test(words[k] ?? '') ? 0.75 : 0.1;
+  return { open: clamp(v * 1.05 - 0.04) * clamp((c.fin + 5 - f) / 3), round: rond };
 };
 const blinkAt = (f: number, ts: number[]) => Math.max(0, ...ts.map((t) => Math.exp(-((f - t) ** 2) / 5)));
 const blinks = (seed: number, avoid = 0) => Array.from({ length: 24 }, (_, i) => 22 + i * 64 + rnd(seed + i) * 38 + avoid);

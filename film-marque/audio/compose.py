@@ -6,7 +6,7 @@ import numpy as np
 import fluidsynth, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import butter, sosfilt
 from pedalboard import Pedalboard, Reverb, Compressor, HighpassFilter, LowpassFilter, HighShelfFilter, LowShelfFilter, PeakFilter, Chorus
-SR = 48000; FB = 20; B = FB / 30; END = 1380 / 30
+SR = 48000; FB = 20; B = FB / 30; END = 1404 / 30
 SF2 = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 random.seed(11); rng = np.random.default_rng(11)
 NN = {n: i for i, n in enumerate(['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'])}
@@ -166,4 +166,4 @@ subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', tmp, '-af', 'ar
 if __name__ == '__main__':
     a, _ = sf.read(sys.argv[1]); ks = list(T)
     for i, k in enumerate(ks):
-        q = a[int(T[k] / 30 * SR):int((T[ks[i + 1]] if i + 1 < len(ks) else 1380) / 30 * SR)]; print(k.ljust(9), round(20 * np.log10(np.sqrt((q ** 2).mean()) + 1e-9), 1), end=' | ')
+        q = a[int(T[k] / 30 * SR):int((T[ks[i + 1]] if i + 1 < len(ks) else 1404) / 30 * SR)]; print(k.ljust(9), round(20 * np.log10(np.sqrt((q ** 2).mean()) + 1e-9), 1), end=' | ')

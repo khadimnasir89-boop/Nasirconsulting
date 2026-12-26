@@ -8,3 +8,4 @@
 - **Services montrés :** stratégie (histoire), branding (nom, visage), réseaux sociaux (voix).
 - **Format :** film vertical 1080 x 1920, 30 i/s, 46 s, compréhensible sans le son.
 - **Marque :** mur corail et rideau marine, les deux couleurs de Nasir Consulting ; logo officiel sur blanc ; Poppins à la place d'Adelle Sans.
+- **Voix off :** une seule voix de femme, en conteuse. Elle raconte la scène et rejoue les répliques ; sous-titres et lèvres sont calés sur elle.

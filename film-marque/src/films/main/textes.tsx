@@ -12,18 +12,13 @@ const Y = 1498;
 const app = (f: number, a: number, hl: number) => (f <= a ? 0 : 1 - Math.pow(2, -(f - a) / hl));
 
 /** Une réplique : les mots tombent au rythme de la voix, à leur place définitive. */
-const Line: React.FC<{ t: string; a: number; b: number; ink: string; y?: number }> = ({ t, a, b, ink, y = Y }) => {
+const Line: React.FC<{ t: string; a: number; b: number; w: number[]; ink: string; y?: number }> = ({ t, a, b, w, ink, y = Y }) => {
   const f = useCurrentFrame();
   const style = { fontFamily: FACE, fontWeight: 600, fontSize: 80, letterSpacing: '-0.02em', lineHeight: 1.25 } as const;
   const L = useTextLayout(t, style);
   if (!L.ready || f < a || f >= b) return null;
   const k = Math.min(1, 900 / L.width);
-  let n = 0;
-  const words = t.split(' ').map((w) => {
-    const at = a + n * 1.15;
-    n += w.length + 1;
-    return { w, at };
-  });
+  const words = t.split(' ').map((m, i) => ({ w: m, at: w[i] - 1.5 })); // chaque mot arrive quand il est dit
   return (
     <div style={{ position: 'absolute', left: 540 - L.width / 2, top: y - L.height / 2, width: L.width, height: L.height, transform: `scale(${k})` }}>
       {words.map(({ w, at }, i) => {
@@ -176,9 +171,9 @@ const Logo: React.FC = () => {
           </div>
         );
       })}
-      <RiseLine text="Votre marque a une histoire" at={t0 + 46} gap={2} size={60} color={INK} font={FACE} weight={500} y={1180} />
-      <RiseLine text="Racontons-la" at={t0 + 58} size={76} color={CORAIL} font={FACE} weight={600} y={1276} />
-      <Url at={t0 + 72} />
+      <RiseLine text="Votre marque a une histoire" at={t0 + 55} gap={3} size={60} color={INK} font={FACE} weight={500} y={1180} />
+      <RiseLine text="Racontons-la" at={t0 + 110} size={76} color={CORAIL} font={FACE} weight={600} y={1276} />
+      <Url at={t0 + 122} />
     </AbsoluteFill>
   );
 };
@@ -197,13 +192,7 @@ export const Textes: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
-      {CAPS.map((c) => (f >= c.a - 2 && f < c.b ? <Line key={c.a} t={c.t} a={c.a} b={c.b} ink={serre(c.a) ? INK : '#fff'} y={serre(c.a) ? 1486 : Y} /> : null))}
-      {f >= T.rideau && f < T.claim && (
-        <>
-          <Line t="C'est le même bissap." a={T.rideau + 8} b={T.rideau + 43} ink="#fff" />
-          <Line t="Il a juste une histoire." a={T.rideau + 45} b={T.plonge - 11} ink="#fff" />
-        </>
-      )}
+      {CAPS.map((c) => (f >= c.a - 2 && f < c.b ? <Line key={c.a} t={c.t} a={c.a} b={c.b} w={c.w} ink={serre(c.a) ? INK : '#fff'} y={serre(c.a) ? 1486 : Y} /> : null))}
       <Agence />
       <Conclusion />
       <Logo />
