@@ -56,6 +56,7 @@ final class N360_Champs {
 			'n360_film'      => array(
 				'video'         => array( 'Film (MP4)', 'video', '', '' ),
 				'video_large'   => array( 'Version horizontale (MP4)', 'video', '', 'Facultative : montrée sur les écrans larges.' ),
+				'video_legere'  => array( 'Version légère pour téléphone (MP4)', 'video', '', 'Facultative, pour le film de l’accueil : muette, 640 px de large, moins de 1 Mo.' ),
 				'video_url'     => array( 'Ou adresse YouTube', 'url', '', '' ),
 				'boucle'        => array( 'Extrait muet en boucle', 'video', '', 'Quelques secondes, montrées au survol.' ),
 				'format'        => array( 'Format', 'choix', '9:16', '', array( '9:16' => 'Vertical (9:16)', '16:9' => 'Horizontal (16:9)', '1:1' => 'Carré' ) ),

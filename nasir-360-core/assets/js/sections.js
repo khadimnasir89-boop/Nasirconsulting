@@ -7,7 +7,9 @@
 
 	var doc = document;
 	var calme = window.matchMedia( '(prefers-reduced-motion: reduce)' );
-	var economie = navigator.connection && navigator.connection.saveData;
+	// Économie de données ou réseau lent : les vidéos attendent un appui.
+	var lien = navigator.connection || {};
+	var economie = lien.saveData || /2g|3g/.test( lien.effectiveType || '' );
 	var tous = function ( selecteur, racine ) {
 		return Array.prototype.slice.call( ( racine || doc ).querySelectorAll( selecteur ) );
 	};
@@ -446,10 +448,13 @@
 		var texte = film.querySelector( '[data-soustitre]' );
 		var glyphe = section.querySelector( '[data-nc]' );
 		var scene = section.querySelector( '.n360-hero__scene' );
-		var arrete = calme.matches || economie;
 		var aLEcran = false;
 		// Sur téléphone, le film attend le premier mouvement : une visite éclair ne le télécharge pas.
 		var attend = window.matchMedia( '(max-width: 899px)' ).matches;
+		// Il y joue dans sa version légère. Sans elle, un film lourd attend un appui.
+		var leger = attend || economie ? video.dataset.leger : '';
+		var enCours = '';
+		var arrete = calme.matches || economie || ( attend && ! leger && 'lourd' in video.dataset );
 
 		function etat() {
 			if ( pause ) {
@@ -463,8 +468,10 @@
 		}
 		function jouer() {
 			var muet = video.muted;
-			if ( video.dataset.src && ! video.src ) {
-				video.src = video.dataset.src;
+			// Avec le son, c'est toujours le film complet.
+			if ( ! enCours || ( ! muet && enCours !== video.dataset.src ) ) {
+				enCours = muet && leger ? leger : video.dataset.src;
+				video.src = enCours;
 			}
 			video.muted = muet;
 			var p = video.play();
@@ -1023,6 +1030,24 @@
 				form.querySelector( '[data-erreur="' + e.target.name + '"]' ).textContent = '';
 			}
 		} );
+		function envoyer( encore ) {
+			return fetch( form.getAttribute( 'action' ), { method: 'POST', body: new FormData( form ), headers: { Accept: 'application/json' }, credentials: 'same-origin' } )
+				.then( function ( r ) {
+					return r.json();
+				} )
+				.then( function ( r ) {
+					if ( ! r.jeton || encore ) {
+						return r;
+					}
+					// La page vient d'un cache trop ancien : le serveur donne un jeton neuf, et la demande repart seule.
+					form.elements.jeton.value = r.jeton;
+					return new Promise( function ( suite ) {
+						setTimeout( suite, 3500 );
+					} ).then( function () {
+						return envoyer( true );
+					} );
+				} );
+		}
 		form.addEventListener( 'submit', function ( e ) {
 			e.preventDefault();
 			var l = verifier();
@@ -1040,10 +1065,7 @@
 			}
 			bouton.disabled = true;
 			bouton.setAttribute( 'aria-busy', 'true' );
-			fetch( form.getAttribute( 'action' ), { method: 'POST', body: new FormData( form ), headers: { Accept: 'application/json' }, credentials: 'same-origin' } )
-				.then( function ( r ) {
-					return r.json();
-				} )
+			envoyer()
 				.then( function ( r ) {
 					erreurs( r.erreurs || {} );
 					dire( r.ok, r.message );

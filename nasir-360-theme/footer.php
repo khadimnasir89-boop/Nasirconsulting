@@ -62,7 +62,7 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 				<h2>Contact</h2>
 				<address>
 					<?php if ( n360t_reglage( 'email' ) ) : ?>
-						<a href="mailto:<?php echo esc_attr( n360t_reglage( 'email' ) ); ?>"><?php echo esc_html( n360t_reglage( 'email' ) ); ?></a><br>
+						<a href="mailto:<?php echo esc_attr( n360t_reglage( 'email' ) ); ?>"><?php echo str_replace( '@', '@<wbr>', esc_html( n360t_reglage( 'email' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé, puis un point de coupure après l'arobase. ?></a><br>
 					<?php endif; ?>
 					<?php if ( $n360t_wa ) : ?>
 						<a href="<?php echo esc_url( $n360t_wa ); ?>" target="_blank" rel="noopener">Écrire sur WhatsApp</a><br>

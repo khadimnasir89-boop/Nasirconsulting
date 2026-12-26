@@ -148,7 +148,7 @@ final class N360_Installateur {
 				<?php elseif ( $fait ) : ?>
 					<p class="description">Le contenu a déjà été installé le <?php echo esc_html( wp_date( 'j F Y à H:i', (int) $fait ) ); ?>. Ne cochez cette case que pour repartir des textes d’origine.</p>
 				<?php endif; ?>
-				<p><button type="button" class="button button-primary button-hero" data-installer="<?php echo esc_attr( wp_create_nonce( 'n360_installer' ) ); ?>"><?php echo $retard ? 'Mettre le contenu à jour' : ( $fait ? 'Relancer l’installation' : 'Installer le site' ); ?></button></p>
+				<p><button type="button" class="button button-primary button-hero" data-installer="<?php echo esc_attr( wp_create_nonce( 'n360_installer' ) ); ?>" data-vitesse="<?php echo esc_attr( wp_create_nonce( 'n360_vitesse' ) ); ?>"><?php echo $retard ? 'Mettre le contenu à jour' : ( $fait ? 'Relancer l’installation' : 'Installer le site' ); ?></button></p>
 				<div data-progres hidden>
 					<div class="n360-barre"><span></span></div>
 					<p role="status" data-etat>Préparation…</p>

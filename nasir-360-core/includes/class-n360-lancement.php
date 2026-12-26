@@ -312,6 +312,8 @@ final class N360_Lancement {
 			echo '<div class="notice notice-success"><p>' . esc_html( $n ) . ' éléments corrigés.</p></div>';
 		} elseif ( 'oublier' === $fait ) {
 			echo '<div class="notice notice-success"><p>La nouvelle version est validée. L’ancienne copie est effacée.</p></div>';
+		} elseif ( 'vitesse' === $fait ) {
+			echo '<div class="notice notice-success"><p>Les anciennes copies sont effacées. Préparez les nouvelles ci-dessous, ou laissez faire les visites.</p></div>';
 		}
 		echo '<div class="n360-controle">';
 		foreach ( self::points() as $p ) {
@@ -363,8 +365,25 @@ final class N360_Lancement {
 				<p>Aucune trace d’un autre domaine dans les contenus.</p>
 			<?php endif; ?>
 		</div>
+		<?php $v = N360_Vitesse::bilan(); ?>
+		<div class="n360-bloc" id="vitesse">
+			<h2>4. Vitesse</h2>
+			<?php if ( $v['autre'] ) : ?>
+				<p><?php echo esc_html( $v['autre'] ); ?> garde déjà les pages en cache : le site le laisse faire.</p>
+			<?php elseif ( ! $v['active'] ) : ?>
+				<p>Les pages prêtes sont coupées dans <a href="<?php echo esc_url( admin_url( 'admin.php?page=nasir-360' ) ); ?>">Réglages</a>.</p>
+			<?php else : ?>
+				<p><strong data-pretes><?php echo esc_html( $v['pretes'] . ' pages prêtes sur ' . count( $v['adresses'] ) ); ?></strong>. Une page prête part sans attendre WordPress. Chaque modification du site refait les copies.</p>
+				<ul class="ul-disc">
+					<li><?php echo 'ok' === $v['regles'] ? 'Le serveur envoie lui-même les pages prêtes.' : 'WordPress envoie les pages prêtes : ce serveur ne permet pas de faire plus court.'; ?></li>
+					<li><?php echo in_array( $v['regles'], array( 'ok', 'php' ), true ) || $v['garde'] ? 'Les images, les polices et les vidéos restent un an dans le navigateur des visiteurs.' : 'La durée de garde des images et des polices dépend des réglages de votre hébergeur.'; ?></li>
+				</ul>
+				<p><button type="button" class="button button-primary" data-preparer="<?php echo esc_attr( wp_create_nonce( 'n360_vitesse' ) ); ?>">Préparer toutes les pages</button> <span role="status" data-preparer-etat></span></p>
+				<form method="post" action="<?php echo $forme; ?>"><?php wp_nonce_field( 'n360_vitesse' ); ?><input type="hidden" name="action" value="n360_vitesse"><p><button class="button-link">Tout effacer et vérifier le serveur</button></p></form>
+			<?php endif; ?>
+		</div>
 		<div class="n360-bloc">
-			<h2>4. Mesure des contacts</h2>
+			<h2>5. Mesure des contacts</h2>
 			<p>Quatre événements partent vers Google Analytics. Ils ne contiennent ni nom, ni numéro, ni message.</p>
 			<table class="widefat striped"><tbody>
 				<tr><td><code>demande_devis</code></td><td>Une seule fois par demande, après la confirmation d’envoi. Marquez-le comme événement clé.</td></tr>
@@ -374,7 +393,7 @@ final class N360_Lancement {
 			</tbody></table>
 		</div>
 		<div class="n360-bloc">
-			<h2>5. Après la mise en ligne</h2>
+			<h2>6. Après la mise en ligne</h2>
 			<ul class="ul-disc">
 				<li>La première semaine, regardez les <a href="<?php echo esc_url( admin_url( 'admin.php?page=nasir-360-redirections' ) ); ?>">pages introuvables</a> et redirigez-les.</li>
 				<li>Suivez l’indexation dans la Search Console et relancez PageSpeed sur téléphone et sur ordinateur.</li>
@@ -383,7 +402,7 @@ final class N360_Lancement {
 			</ul>
 		</div>
 		<div class="n360-bloc">
-			<h2>6. Revenir en arrière</h2>
+			<h2>7. Revenir en arrière</h2>
 			<?php if ( N360_Secours::date() ) : ?>
 				<p>Une copie des textes, des pages Elementor et des réglages a été prise le <?php echo esc_html( wp_date( 'j F Y à H:i', N360_Secours::date() ) ); ?>, avant l’installation. Elle concerne <?php echo esc_html( $copies ); ?> contenus.</p>
 				<p><button type="button" class="button" data-retour="<?php echo esc_attr( wp_create_nonce( 'n360_retour' ) ); ?>">Remettre le site comme avant</button></p>

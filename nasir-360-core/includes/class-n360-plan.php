@@ -98,7 +98,7 @@ final class N360_Plan {
 	 *
 	 * @return WP_Post[]
 	 */
-	private static function contenus() {
+	public static function contenus() {
 		$liste = get_posts(
 			array(
 				'post_type'        => array_merge( array( 'page', 'post' ), N360_Types::PUBLICS ),

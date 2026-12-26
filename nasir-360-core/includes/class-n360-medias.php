@@ -14,6 +14,8 @@ final class N360_Medias {
 
 	public static function init() {
 		add_filter( 'wp_get_attachment_image_attributes', array( __CLASS__, 'texte_alternatif' ), 10, 2 );
+		add_filter( 'wp_get_attachment_image_attributes', array( __CLASS__, 'ecran_fin' ), 20 );
+		add_filter( 'wp_editor_set_quality', array( __CLASS__, 'qualite' ), 10, 2 );
 		add_filter( 'the_content', array( __CLASS__, 'alt_du_contenu' ), 30 );
 		add_filter( 'elementor/frontend/the_content', array( __CLASS__, 'alt_du_contenu' ), 30 );
 		add_action( 'after_setup_theme', array( __CLASS__, 'tailles' ) );
@@ -38,6 +40,31 @@ final class N360_Medias {
 	public static function tailles() {
 		add_theme_support( 'post-thumbnails' );
 		add_image_size( 'n360-partage', 1200, 630, true );
+		add_image_size( 'n360-480', 480, 0 ); // Entre 300 et 768 px : la largeur d'une carte sur un téléphone.
+	}
+
+	/**
+	 * Écrans de téléphone à trois points par pixel : deux suffisent à l'œil, pour deux fois moins de données.
+	 *
+	 * @param array $attr Attributs de l'image.
+	 * @return array
+	 */
+	public static function ecran_fin( $attr ) {
+		if ( ! empty( $attr['sizes'] ) && preg_match( '/^(?:auto,\s*)?\(max-width: (\d+)px\) (\d+)vw,/', $attr['sizes'], $m ) && $m[1] >= 480 ) {
+			$attr['sizes'] = sprintf( '(max-width: %dpx) and (min-resolution: 2.5dppx) %dvw, ', $m[1], (int) round( $m[2] * 2 / 3 ) ) . preg_replace( '/^auto,\s*/', '', $attr['sizes'] );
+		}
+		return $attr;
+	}
+
+	/**
+	 * Qualité des tailles créées par WordPress : 86 par défaut, plus lourd que l'image d'origine.
+	 *
+	 * @param int    $q    Qualité.
+	 * @param string $type Format.
+	 * @return int
+	 */
+	public static function qualite( $q, $type ) {
+		return 'image/webp' === $type ? min( $q, 76 ) : ( 'image/jpeg' === $type ? min( $q, 80 ) : $q );
 	}
 
 	/**
@@ -101,6 +128,21 @@ final class N360_Medias {
 			$p->set_attribute( 'alt', $id ? self::alt( $id ) : '' );
 		}
 		return $p->get_updated_html();
+	}
+
+	/**
+	 * Poids d'un fichier, lu une fois et gardé avec ses informations.
+	 *
+	 * @param int $id Média.
+	 * @return int Octets.
+	 */
+	public static function poids( $id ) {
+		$m = wp_get_attachment_metadata( $id );
+		if ( is_array( $m ) && ! empty( $m['filesize'] ) ) {
+			return (int) $m['filesize'];
+		}
+		$f = get_attached_file( $id );
+		return $f && is_file( $f ) ? (int) filesize( $f ) : 0;
 	}
 
 	/**
@@ -228,6 +270,8 @@ final class N360_Medias {
 		return array(
 			'url'      => (string) $url,
 			'large'    => (string) $u2,
+			'legere'   => (string) ( n360_champ( $id, 'video_legere' ) ? wp_get_attachment_url( (int) n360_champ( $id, 'video_legere' ) ) : '' ),
+			'poids'    => $video ? self::poids( $video ) : 0,
 			'youtube'  => self::youtube( n360_champ( $id, 'video_url' ) ),
 			'format'   => in_array( $format, array( '9:16', '16:9', '1:1' ), true ) ? $format : '9:16',
 			'duree'    => (int) n360_champ( $id, 'duree' ),

@@ -12,7 +12,9 @@ defined( 'ABSPATH' ) || exit;
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 wp_clear_scheduled_hook( 'n360_menage' );
+wp_clear_scheduled_hook( 'n360_prechauffer' );
 delete_option( 'n360_regles' );
+delete_option( 'n360_vitesse' );
 foreach ( array( 'n360_redirections', 'n360_bienvenue', 'n360_mail_echec', 'n360_paquets_souci' ) as $n360_temporaire ) {
 	delete_transient( $n360_temporaire );
 }

@@ -17,6 +17,17 @@ final class N360_Legerete {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'retirer' ), 9999 );
 		// Elementor demande ses scripts tard, juste avant l'impression du pied de page.
 		add_action( 'wp_footer', array( __CLASS__, 'retirer' ), 19 );
+		add_filter( 'wp_speculation_rules_configuration', array( __CLASS__, 'avance' ) );
+	}
+
+	/**
+	 * La page suivante est demandée dès que le doigt ou la souris s'approche du lien : 25 Ko, presque rien.
+	 *
+	 * @param array|null $c Réglage de WordPress, vide pour une personne connectée.
+	 * @return array|null
+	 */
+	public static function avance( $c ) {
+		return is_array( $c ) ? array( 'mode' => 'prefetch', 'eagerness' => 'moderate' ) : $c;
 	}
 
 	/**
@@ -90,6 +101,35 @@ final class N360_Legerete {
 	}
 
 	/**
+	 * jQuery demandé pour rien : aucun script de la page ne s'en sert.
+	 */
+	private static function sans_jquery() {
+		$s = wp_scripts();
+		foreach ( array( 'jquery', 'jquery-core', 'jquery-migrate' ) as $j ) {
+			if ( ! empty( $s->registered[ $j ]->extra['before'] ) || ! empty( $s->registered[ $j ]->extra['after'] ) || ! empty( $s->registered[ $j ]->extra['data'] ) ) {
+				return;
+			}
+		}
+		$voir = array_diff( $s->queue, array( 'jquery', 'jquery-core', 'jquery-migrate' ) );
+		$vus  = array();
+		while ( $voir ) {
+			$f = array_pop( $voir );
+			if ( isset( $vus[ $f ] ) || ! isset( $s->registered[ $f ] ) ) {
+				continue;
+			}
+			$vus[ $f ] = true;
+			$deps      = $s->registered[ $f ]->deps;
+			if ( array_intersect( $deps, array( 'jquery', 'jquery-core' ) ) ) {
+				return;
+			}
+			$voir = array_merge( $voir, $deps );
+		}
+		foreach ( array( 'jquery', 'jquery-core', 'jquery-migrate' ) as $j ) {
+			wp_dequeue_script( $j );
+		}
+	}
+
+	/**
 	 * Retire les fichiers inutiles à cette page.
 	 */
 	public static function retirer() {
@@ -111,6 +151,7 @@ final class N360_Legerete {
 			foreach ( array( 'elementor-icons', 'elementor-common', 'e-animations', 'swiper' ) as $f ) {
 				wp_dequeue_style( $f );
 			}
+			self::sans_jquery();
 		}
 	}
 }

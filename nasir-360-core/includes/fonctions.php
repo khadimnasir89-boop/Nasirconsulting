@@ -99,6 +99,16 @@ function n360_whatsapp( $message = '' ) {
 }
 
 /**
+ * Adresse e-mail à afficher : si la place manque, la ligne se coupe après l'arobase, jamais au milieu d'un mot.
+ *
+ * @param string $email Adresse.
+ * @return string Adresse échappée.
+ */
+function n360_email_html( $email ) {
+	return str_replace( '@', '@<wbr>', esc_html( $email ) );
+}
+
+/**
  * Lien d'appel téléphonique.
  *
  * @return string

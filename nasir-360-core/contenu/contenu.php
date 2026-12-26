@@ -99,6 +99,7 @@ return array(
 			'texte'   => '<p>Une femme cherche un tailleur à Dakar. Elle ne connaît aucune adresse, aucun nom. Elle écrit « tailleur femme Dakar » et attend de voir qui lui répond.</p><p>Le film suit ces trois mots jusqu’à l’atelier : la recherche, la page qui répond, l’essayage confirmé. Il montre notre façon de travailler, partir de ce que vos clients écrivent plutôt que de ce que vous voulez leur dire.</p><p>Il se regarde aussi sans le son, avec ses sous-titres.</p>',
 			'champs'  => array(
 				'video' => '@film-nasir-consulting.mp4',
+				'video_legere' => '@film-nasir-consulting-telephone.mp4',
 				'soustitres' => '@film-nasir-consulting.vtt',
 				'format' => '16:9',
 				'duree' => '48',

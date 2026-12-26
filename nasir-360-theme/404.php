@@ -15,7 +15,7 @@ get_header();
 	<?php get_search_form(); ?>
 	<ul class="n360t-reperes">
 		<?php
-		foreach ( array( 'nos-services', 'solutions', 'nos-realisations', 'films', 'blog', 'contact' ) as $n360t_slug ) :
+		foreach ( array( 'nos-services', 'solutions', 'tarifs', 'nos-realisations', 'films', 'blog', 'contact' ) as $n360t_slug ) :
 			$n360t_p = get_page_by_path( $n360t_slug );
 			if ( $n360t_p ) :
 				?>

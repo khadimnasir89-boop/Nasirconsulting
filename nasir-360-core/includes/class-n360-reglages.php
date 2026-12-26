@@ -70,6 +70,7 @@ final class N360_Reglages {
 			'Mise en ligne'     => array(
 				'domaine'   => array( 'Domaine définitif', 'texte', 'nasirconsulting.com', 'Tant que le site répond sur une autre adresse, il reste caché à Google. La consigne disparaît le jour du transfert.' ),
 				'ga4'       => array( 'Identifiant Google Analytics 4', 'texte', '', 'Par exemple G-XXXXXXXXXX. Laissez vide si Site Kit pose déjà la balise.' ),
+				'vitesse'   => array( 'Pages prêtes : garder une copie de chaque page pour l’envoyer aussitôt aux visiteurs', 'oui', '1', 'Les copies se refont seules à chaque modification. L’état se lit dans Nasir 360 > Mise en ligne.' ),
 				'legerete'  => array( 'Alléger les pages : ne pas charger les scripts d’Elementor et d’Essential Addons là où ils ne servent pas', 'oui', '1', 'Décochez si un composant ajouté avec Elementor ne réagit plus.' ),
 			),
 		);

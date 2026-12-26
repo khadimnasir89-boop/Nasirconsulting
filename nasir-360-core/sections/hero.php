@@ -9,11 +9,13 @@
 defined( 'ABSPATH' ) || exit;
 
 $n360_lie     = N360_Sections::contenu( $a['film_lie'] );
-$n360_infos   = $n360_lie ? N360_Medias::film( $n360_lie->ID ) : array( 'url' => '', 'textes' => '', 'affiche' => 0, 'duree' => 0, 'carton' => 0 );
+$n360_infos   = $n360_lie ? N360_Medias::film( $n360_lie->ID ) : array( 'url' => '', 'legere' => '', 'poids' => 0, 'textes' => '', 'affiche' => 0, 'duree' => 0, 'carton' => 0 );
 $n360_film    = N360_Sections::media_url( $a['film'] );
 
 N360_Medias::$en_scene = $n360_lie ? (int) $n360_lie->ID : 0;
+$n360_propre  = ! $n360_film; // Le film de la fiche, avec ses versions.
 $n360_film    = $n360_film ? $n360_film : $n360_infos['url'];
+$n360_poids   = $n360_propre ? $n360_infos['poids'] : ( (int) $a['film'] ? N360_Medias::poids( (int) $a['film'] ) : 0 );
 $n360_affiche = N360_Sections::media_url( $a['affiche'], 'full' );
 $n360_affiche = $n360_affiche ? $n360_affiche : ( $n360_infos['affiche'] ? (string) wp_get_attachment_image_url( $n360_infos['affiche'], 'full' ) : '' );
 $n360_t       = n360_trace_nc();
@@ -82,7 +84,7 @@ $n360_css = $n360_titre ? sprintf( '--r:%.4F;--rp:%.4F;--y:%.3F;--h:%.3F;--n:%d'
 		<?php if ( $n360_film ) : ?>
 			<div class="n360-hero__film" data-hero-film<?php echo $n360_infos['carton'] && $n360_film === $n360_infos['url'] ? ' data-carton="' . esc_attr( $n360_infos['carton'] ) . '"' : ''; ?>>
 				<div class="n360-hero__image">
-					<video data-src="<?php echo esc_url( $n360_film ); ?>"<?php echo $n360_affiche ? ' poster="' . esc_url( $n360_affiche ) . '"' : ''; ?> muted loop playsinline preload="none" aria-label="<?php echo esc_attr( $n360_lie ? $n360_lie->post_title : 'Film de l’agence' ); ?>">
+					<video data-src="<?php echo esc_url( $n360_film ); ?>"<?php echo $n360_propre && $n360_infos['legere'] ? ' data-leger="' . esc_url( $n360_infos['legere'] ) . '"' : ( $n360_poids > 1.5 * MB_IN_BYTES ? ' data-lourd' : '' ); ?><?php echo $n360_affiche ? ' poster="' . esc_url( $n360_affiche ) . '"' : ''; ?> muted loop playsinline preload="none" aria-label="<?php echo esc_attr( $n360_lie ? $n360_lie->post_title : 'Film de l’agence' ); ?>">
 						<?php if ( $n360_infos['textes'] ) : ?>
 							<track kind="subtitles" srclang="fr" label="Français" src="<?php echo esc_url( $n360_infos['textes'] ); ?>">
 						<?php endif; ?>

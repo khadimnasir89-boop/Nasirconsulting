@@ -90,6 +90,25 @@
 		} );
 	}
 
+	/* ---------- Pages prêtes ---------- */
+	var preparer = doc.querySelector( '[data-preparer]' );
+	if ( preparer && window.n360Preparer ) {
+		preparer.addEventListener( 'click', function () {
+			var dit = doc.querySelector( '[data-preparer-etat]' );
+			preparer.disabled = true;
+			window.n360Preparer( preparer.dataset.preparer, function ( n, total ) {
+				dit.textContent = n + ' sur ' + total;
+				if ( n === total ) {
+					doc.querySelector( '[data-pretes]' ).textContent = total + ' pages prêtes sur ' + total;
+				}
+			} ).catch( function ( e ) {
+				dit.textContent = 'Arrêt : ' + e.message;
+			} ).then( function () {
+				preparer.disabled = false;
+			} );
+		} );
+	}
+
 	/* ---------- Retour arrière ---------- */
 	var retour = doc.querySelector( '[data-retour]' );
 	if ( retour ) {

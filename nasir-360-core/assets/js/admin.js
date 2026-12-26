@@ -141,6 +141,40 @@
 		maj();
 	} );
 
+	/**
+	 * Visite les pages une à une, comme un inconnu : chacune garde sa copie prête.
+	 *
+	 * @param {string}   jeton  Jeton de l'écran.
+	 * @param {Function} suivre Reçoit le nombre de pages prêtes et le total.
+	 * @return {Promise} Fin du parcours.
+	 */
+	window.n360Preparer = function ( jeton, suivre ) {
+		var d = new FormData();
+		d.append( 'action', 'n360_vitesse' );
+		d.append( 'jeton', jeton );
+		return fetch( window.ajaxurl, { method: 'POST', body: d, credentials: 'same-origin' } ).then( function ( r ) {
+			return r.json();
+		} ).then( function ( r ) {
+			if ( ! r.success ) {
+				throw new Error( r.data || 'Action refusée.' );
+			}
+			var reste = r.data.reste;
+			var total = r.data.total;
+			suivre( total - reste.length, total );
+			function suite() {
+				var url = reste.shift();
+				if ( ! url ) {
+					return Promise.resolve();
+				}
+				return fetch( url, { credentials: 'omit', cache: 'no-store' } ).catch( function () {} ).then( function () {
+					suivre( total - reste.length, total );
+					return suite();
+				} );
+			}
+			return Promise.all( [ suite(), suite() ] );
+		} );
+	};
+
 	var bouton = document.querySelector( '[data-installer]' );
 	if ( bouton ) {
 		bouton.addEventListener( 'click', function () {
@@ -168,6 +202,10 @@
 						bouton.disabled = false;
 						bouton.textContent = 'Relancer l’installation';
 						document.querySelector( '[data-fin]' ).hidden = false;
+						// Les premiers visiteurs n'attendront pas : les pages se préparent pendant la lecture de cet écran.
+						window.n360Preparer( bouton.dataset.vitesse, function ( n, total ) {
+							texte.textContent = n < total ? 'Terminé. Préparation des pages pour les visiteurs : ' + n + ' sur ' + total + '.' : 'Terminé.';
+						} ).catch( function () {} );
 					} else {
 						suite( r.data.suite );
 					}

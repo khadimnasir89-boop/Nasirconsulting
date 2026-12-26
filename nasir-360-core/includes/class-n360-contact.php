@@ -46,7 +46,7 @@ final class N360_Contact {
 		}
 		$attendu = substr( hash_hmac( 'sha256', 'n360-devis-' . $p[0], wp_salt( 'nonce' ) ), 0, 24 );
 		$age     = time() - (int) $p[0];
-		return hash_equals( $attendu, $p[1] ) && $age >= 3 && $age < 14 * DAY_IN_SECONDS;
+		return hash_equals( $attendu, $p[1] ) && $age >= 3 && $age < 60 * DAY_IN_SECONDS;
 	}
 
 	/**
@@ -165,7 +165,8 @@ final class N360_Contact {
 			self::repondre( $json, true, n360_reglage( 'confirmation' ), array(), $ref );
 		}
 		if ( ! self::jeton_valide( $lire( 'jeton' ) ) ) {
-			self::repondre( $json, false, 'La page est restée ouverte trop longtemps. Rechargez-la, puis renvoyez votre demande.' );
+			// Page gardée trop longtemps par un cache ou un onglet : un jeton neuf part avec la réponse, et la demande se renvoie seule.
+			self::repondre( $json, false, 'La page est restée ouverte trop longtemps. Renvoyez votre demande.', array(), '', self::jeton() );
 		}
 		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$cle = 'n360_envois_' . substr( hash_hmac( 'sha256', $ip, wp_salt() ), 0, 20 );
@@ -226,10 +227,11 @@ final class N360_Contact {
 	 * @param string $message Message.
 	 * @param array  $erreurs Erreurs par champ.
 	 * @param string $ref     Repère de la demande : la mesure d'audience ne la compte qu'une fois.
+	 * @param string $jeton   Jeton neuf, si celui de la page a expiré.
 	 */
-	private static function repondre( $json, $ok, $message, $erreurs = array(), $ref = '' ) {
+	private static function repondre( $json, $ok, $message, $erreurs = array(), $ref = '', $jeton = '' ) {
 		if ( $json ) {
-			wp_send_json( array( 'ok' => $ok, 'message' => $message, 'erreurs' => $erreurs, 'ref' => $ref ), $ok ? 200 : 422 );
+			wp_send_json( array( 'ok' => $ok, 'message' => $message, 'erreurs' => $erreurs, 'ref' => $ref ) + ( $jeton ? array( 'jeton' => $jeton ) : array() ), $ok ? 200 : 422 );
 		}
 		$retour = wp_get_referer();
 		$retour = $retour ? remove_query_arg( array( 'envoye', 'souci' ), $retour ) : home_url( '/contact/' );

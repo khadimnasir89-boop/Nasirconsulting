@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'N360T_VERSION', '1.1.0' );
+define( 'N360T_VERSION', '1.4.0' );
 
 require_once get_template_directory() . '/inc/fonctions.php';
 require_once get_template_directory() . '/inc/menu.php';
@@ -45,6 +45,17 @@ function n360t_largeur() {
 	$GLOBALS['content_width'] = apply_filters( 'n360t_largeur', 860 ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Variable prévue par WordPress.
 }
 add_action( 'after_setup_theme', 'n360t_largeur', 0 );
+
+/**
+ * D'une page à l'autre : un fondu court, sans écran blanc et sans bloquer le doigt.
+ * Écrit dans la page, car le navigateur décide du fondu avant de lire les feuilles de style.
+ */
+function n360t_fondu() {
+	echo "<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{pointer-events:none}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}</style>\n";
+	// Un fondu interrompu n'est pas une erreur : la page s'affiche simplement.
+	echo "<script>['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.updateCallbackDone.catch(r)}})})</script>\n";
+}
+add_action( 'wp_head', 'n360t_fondu', 0 );
 
 /**
  * Styles et scripts.

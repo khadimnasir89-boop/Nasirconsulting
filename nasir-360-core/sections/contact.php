@@ -70,7 +70,7 @@ $n360_options = function ( $liste, $choisi, $cles = true ) {
 					<li><a<?php echo n360_attributs_lien( $n360_wa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><span>WhatsApp</span> <strong>Ouvrir une conversation</strong></a></li>
 				<?php endif; ?>
 				<?php if ( $n360_email ) : ?>
-					<li><a href="mailto:<?php echo esc_attr( $n360_email ); ?>"><span>E-mail</span> <strong><?php echo esc_html( $n360_email ); ?></strong></a></li>
+					<li><a href="mailto:<?php echo esc_attr( $n360_email ); ?>"><span>E-mail</span> <strong><?php echo n360_email_html( $n360_email ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé dans la fonction. ?></strong></a></li>
 				<?php endif; ?>
 			</ul>
 		<?php endif; ?>
@@ -153,7 +153,7 @@ $n360_options = function ( $liste, $choisi, $cles = true ) {
 						<p class="n360-coord__direct"><span>WhatsApp</span><a<?php echo n360_attributs_lien( $n360_wa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>Ouvrir une conversation</a></p>
 					<?php endif; ?>
 					<?php if ( $n360_email ) : ?>
-						<p class="n360-coord__direct"><span>E-mail</span><a href="mailto:<?php echo esc_attr( $n360_email ); ?>"><?php echo esc_html( $n360_email ); ?></a></p>
+						<p class="n360-coord__direct"><span>E-mail</span><a href="mailto:<?php echo esc_attr( $n360_email ); ?>"><?php echo n360_email_html( $n360_email ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé dans la fonction. ?></a></p>
 					<?php endif; ?>
 					<p><span>Adresse</span><?php echo esc_html( n360_reglage( 'adresse' ) ); ?><br><?php echo esc_html( n360_reglage( 'ville' ) . ', ' . n360_reglage( 'pays' ) ); ?>
 						<?php if ( n360_reglage( 'itineraire' ) ) : ?>

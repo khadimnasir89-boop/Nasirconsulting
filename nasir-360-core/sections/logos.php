@@ -34,7 +34,7 @@ if ( $n360_ancre ) {
 					$n360_forme = ! empty( $n360_i['width'] ) && ! empty( $n360_i['height'] ) ? $n360_i['width'] / $n360_i['height'] : 2;
 					$n360_part  = (int) n360_champ( $n360_l->ID, 'taille' );
 					$n360_part  = max( 50, min( 160, $n360_part ? $n360_part : 100 ) );
-					$n360_image = get_the_post_thumbnail( $n360_l, 'medium', array( 'alt' => $n360_l->post_title, 'sizes' => '(max-width: 700px) 40vw, 240px', 'style' => '--l:' . round( sqrt( $n360_forme ) * $n360_part / 100, 3 ) ) );
+					$n360_image = get_the_post_thumbnail( $n360_l, 'medium', array( 'alt' => $n360_l->post_title, 'sizes' => '(max-width: 700px) 30vw, 240px', 'style' => '--l:' . round( sqrt( $n360_forme ) * $n360_part / 100, 3 ) ) );
 				} else {
 					$n360_image = '<span class="n360-logos__nom">' . esc_html( $n360_l->post_title ) . '</span>';
 				}

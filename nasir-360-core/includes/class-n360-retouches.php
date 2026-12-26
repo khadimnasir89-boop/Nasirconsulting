@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class N360_Retouches {
 
 	/** Versions du contenu que ces retouches savent mettre à jour. */
-	const DEPUIS = array( '1.1.0', '1.2.0' );
+	const DEPUIS = array( '1.1.0', '1.2.0', '1.3.0' );
 
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'appliquer' ), 8 );
@@ -32,8 +32,30 @@ final class N360_Retouches {
 		if ( '1.1.0' === $depuis ) {
 			self::vers_1_2();
 		}
-		self::vers_1_3();
+		if ( version_compare( $depuis, '1.3.0', '<' ) ) {
+			self::vers_1_3();
+		}
+		self::vers_1_4();
 		update_option( 'n360_regles', '' );
+	}
+
+	/**
+	 * 1.4 : la version légère du film de l'agence, tant que sa vidéo d'origine est en place.
+	 */
+	private static function vers_1_4() {
+		$film  = get_page_by_path( 'nasir-consulting', OBJECT, 'n360_film' );
+		$video = $film ? (int) n360_champ( $film->ID, 'video' ) : 0;
+		if ( ! $video || n360_champ( $film->ID, 'video_legere' ) || 'film-nasir-consulting.mp4' !== get_post_meta( $video, '_n360_source', true ) ) {
+			return;
+		}
+		try {
+			$leger = N360_Installateur::media( 'film-nasir-consulting-telephone.mp4' );
+		} catch ( \Throwable $e ) {
+			return; // Le film complet reste, il attendra un appui sur téléphone.
+		}
+		if ( $leger ) {
+			update_post_meta( $film->ID, '_n360_video_legere', $leger );
+		}
 	}
 
 	/**

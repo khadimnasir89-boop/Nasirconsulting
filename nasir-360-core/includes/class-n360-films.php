@@ -475,7 +475,8 @@ final class N360_Films {
 			update_post_meta( $id, '_n360_duree', $secondes );
 			wp_update_post( array( 'ID' => $d['video'], 'post_parent' => $id ) );
 			if ( ! $neuf ) {
-				// L'extrait et la version horizontale de l'ancienne vidéo n'ont plus de sens, ni son carton de fin.
+				// Les autres versions de l'ancienne vidéo n'ont plus de sens, ni son carton de fin.
+				delete_post_meta( $id, '_n360_video_legere' );
 				delete_post_meta( $id, '_n360_boucle' );
 				delete_post_meta( $id, '_n360_video_large' );
 				if ( isset( $d['carton'] ) && (int) $d['carton'] === (int) n360_champ( $id, 'carton' ) ) {
@@ -870,6 +871,9 @@ final class N360_Films {
 									<span class="n360-etat est-vide">Sans vidéo</span>
 								<?php endif; ?>
 							</p>
+							<?php if ( $heros === $p->ID && ! $f['legere'] && $f['poids'] > 1.5 * MB_IN_BYTES ) : ?>
+								<p class="description">Il pèse <?php echo esc_html( size_format( $f['poids'], 1 ) ); ?>. Sur téléphone, il attend un appui pour ne pas ralentir l’accueil.</p>
+							<?php endif; ?>
 						</div>
 						<div class="n360-films__actions">
 							<a class="button" href="<?php echo esc_url( $fiche ); ?>">Modifier<span class="screen-reader-text"> <?php echo esc_html( $p->post_title ); ?></span></a>
