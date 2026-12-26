@@ -12,7 +12,11 @@ defined( 'ABSPATH' ) || exit;
 $n360_choix = isset( $_GET['poles'] ) && is_string( $_GET['poles'] ) ? array_map( 'sanitize_title', explode( ',', wp_unslash( $_GET['poles'] ) ) ) : array();
 $n360_motif = isset( $_GET['motif'] ) && is_string( $_GET['motif'] ) ? sanitize_key( wp_unslash( $_GET['motif'] ) ) : 'devis';
 $n360_de    = isset( $_GET['de'] ) && is_string( $_GET['de'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['de'] ) ), 0, 160 ) : '';
+$n360_prises = isset( $_GET['tarifs'] ) ? N360_Tarifs::choisies( wp_unslash( $_GET['tarifs'] ) ) : array();
 // phpcs:enable
+foreach ( $n360_prises as $n360_l ) {
+	$n360_choix = array_unique( array_merge( $n360_choix, $n360_l['services'] ) );
+}
 $n360_retour  = N360_Contact::retour();
 $n360_err     = $n360_retour ? $n360_retour['erreurs'] : array();
 $n360_coord   = N360_Sections::oui( $a['coordonnees'] );
@@ -80,6 +84,26 @@ $n360_options = function ( $liste, $choisi, $cles = true ) {
 				<input type="hidden" name="page" value="<?php echo esc_url( (string) get_permalink() ); ?>">
 				<input type="hidden" name="origine" value="<?php echo esc_attr( $n360_de ); ?>">
 				<p class="n360-piege" aria-hidden="true"><label>Laissez ce champ vide <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></p>
+
+				<div class="n360-estimation" id="estimation" data-estimation data-prix="<?php echo esc_attr( N360_Tarifs::en_vigueur() ); ?>"<?php echo $n360_prises ? '' : ' hidden'; ?>>
+					<h3>Votre estimation</h3>
+					<ul data-estimation-lignes>
+						<?php foreach ( $n360_prises as $n360_l ) : ?>
+							<li<?php echo N360_Tarifs::donnees( $n360_l ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Échappé dans la fonction. ?>><span><?php echo esc_html( $n360_l['complet'] ); ?></span> <strong><?php echo esc_html( N360_Tarifs::prix_complet( $n360_l ) ); ?></strong></li>
+						<?php endforeach; ?>
+					</ul>
+					<dl class="n360-estimation__total" data-estimation-total>
+						<?php foreach ( N360_Tarifs::bas_de_facture( N360_Tarifs::totaux( $n360_prises ) ) as $n360_quoi => $n360_montant ) : ?>
+							<div><dt><?php echo esc_html( $n360_quoi ); ?></dt><dd><?php echo esc_html( $n360_montant ); ?></dd></div>
+						<?php endforeach; ?>
+					</dl>
+					<p>Le devis confirme les quantités, les formats et les délais.<?php echo N360_Tarifs::mention() ? ' ' . esc_html( N360_Tarifs::mention() ) : ''; ?>
+						<?php if ( N360_Tarifs::page() ) : ?>
+							<a class="n360-lien" href="<?php echo esc_url( N360_Tarifs::page() ); ?>">Modifier ma sélection</a>
+						<?php endif; ?>
+					</p>
+					<input type="hidden" name="tarifs" value="<?php echo esc_attr( implode( ',', array_keys( $n360_prises ) ) ); ?>">
+				</div>
 
 				<?php $n360_ligne( 'motif', 'Motif', $n360_options( N360_Contact::motifs(), $n360_motif ), '', true, '', 'n360-saisie--motif' ); ?>
 

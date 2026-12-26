@@ -1,4 +1,4 @@
-# Nasir 360 Core 1.2
+# Nasir 360 Core 1.3
 
 Extension WordPress du site Nasir Consulting. Elle contient tout le contenu et les outils ; l'apparence est dans le thème **Nasir 360**.
 
@@ -13,9 +13,9 @@ Il faut WordPress 6.6 ou plus récent et PHP 7.4 ou plus récent. Un hébergemen
 5. **Nasir 360 > Installer le contenu** : cliquez sur « Installer le site ». Les films vont dans la médiathèque et les contenus d'exemple de WordPress à la corbeille. Le nom du site et l'heure de Dakar sont réglés s'ils étaient restés par défaut.
 6. **Nasir 360 > Mise en ligne** : suivez la liste.
 
-## Mettre à jour depuis la version 1.1
+## Mettre à jour depuis la version 1.1 ou 1.2
 
-**Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis « Remplacer la version actuelle ». C'est tout : le thème et les films ne changent pas. Les pages reçoivent seules leurs retouches, sauf là où vous avez modifié le texte dans Elementor.
+**Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis « Remplacer la version actuelle ». C'est tout : le thème et les films ne changent pas. À la première ouverture de l'administration, la page Tarifs se crée, entre dans les deux menus, et les pages reçoivent leurs retouches, sauf là où vous avez modifié le texte dans Elementor.
 
 ## Mettre à jour depuis la version 1.0
 
@@ -42,15 +42,20 @@ La page **Mise en ligne** réunit :
 | Je veux changer | J'ouvre |
 | --- | --- |
 | Un texte ou l'ordre des blocs d'une page | La page, puis « Modifier avec Elementor » |
+| Un prix, une formule, une prestation | Nasir 360 > Tarifs |
 | Un film : vidéo, image, texte, ordre | Nasir 360 > Films |
 | Un service, une réalisation, un logo, un témoignage, un membre | Nasir 360 > la liste correspondante |
 | Le téléphone, l'e-mail, les réseaux, la signature, les budgets du formulaire | Nasir 360 > Réglages |
 | Le menu | Apparence > Menus |
 | Le titre et la phrase dans Google, l'image de partage | La boîte « Référencement » de la page |
 
-Dans Elementor, les 23 blocs du site sont dans la catégorie **Nasir 360**.
+Dans Elementor, les 25 blocs du site sont dans la catégorie **Nasir 360**.
 
 **Titres « enseigne ».** Écrivez une ligne par rangée : chacune s'étire pour remplir la largeur. Ajoutez `|` pour couper une ligne sur téléphone et `{nc}` pour placer le monogramme.
+
+**Tarifs.** Nasir 360 > Tarifs : changez un prix, un texte ou l'ordre, ajoutez ou retirez une ligne, puis enregistrez. La page Tarifs, les pages de service, l'estimation du devis, Google et `llms.txt` suivent. Un prix vide affiche « Sur devis ». La mention facultative, par exemple « Prix hors taxes », s'affiche partout où il y a un total. « Revenir à la grille d'origine » rétablit les 34 tarifs livrés.
+
+Pour écrire un prix dans un texte, collez `[n360_prix cle="site-vitrine"]` : il suivra la grille. La clé est écrite sous le nom de chaque prestation. Le lien `/contact/?tarifs=site-vitrine,logo` ouvre le formulaire avec ces prestations déjà choisies : pratique dans un e-mail à un client.
 
 **Ajouter un film.** Nasir 360 > Films : déposez la vidéo MP4, puis donnez un titre et une phrase. La durée et le format sont lus dans le fichier, et l'image se choisit dans la vidéo avec un curseur. Le film apparaît seul sur la page Films, sur l'accueil, dans le plan du site et dans les données lues par Google. Déposées à plusieurs, les vidéos sont enregistrées masquées, à compléter une par une.
 
@@ -78,7 +83,7 @@ Avec **Site Kit**, il n'y a rien à faire. Sans lui, saisissez l'identifiant GA4
 
 ## Demandes de devis
 
-Les services choisis sur la roue, dans une page de service ou une solution suivent le visiteur jusqu'au formulaire. Chaque demande est envoyée par e-mail et gardée dans **Nasir 360 > Demandes reçues** pendant douze mois. L'adresse de réception et la durée se changent dans les réglages. Si les e-mails n'arrivent pas, configurez l'envoi SMTP de l'hébergement ; les demandes restent visibles dans l'administration.
+Les services choisis sur la roue, dans une page de service ou une solution suivent le visiteur jusqu'au formulaire. Les prestations cochées sur la page Tarifs aussi, avec leur total : l'e-mail et la fiche reçue reprennent chaque ligne au prix de la grille. Chaque demande est envoyée par e-mail et gardée dans **Nasir 360 > Demandes reçues** pendant douze mois. L'adresse de réception et la durée se changent dans les réglages. Si les e-mails n'arrivent pas, configurez l'envoi SMTP de l'hébergement ; les demandes restent visibles dans l'administration.
 
 ## Sans Elementor
 
@@ -91,6 +96,7 @@ Pour alléger les pages, l'extension ne charge les scripts d'Elementor et d'Esse
 - `includes/class-n360-sections.php` décrit chaque bloc une seule fois. Cette description sert au widget Elementor, au code court `[n360 section="tour"]` et aux modèles du thème.
 - `sections/` : le HTML des blocs. Un thème peut remplacer un bloc avec un fichier du même nom dans son dossier `nasir-360/`.
 - `contenu/` : textes et médias de départ.
+- `contenu/tarifs.php` : la grille d'origine. Celle modifiée dans l'administration est dans l'option `n360_tarifs`, et le filtre du même nom permet de la compléter.
 - Filtre `n360_sections` pour ajouter un bloc, filtre `n360_paquets_films` pour livrer des vidéos à part, filtre `n360_film_poids_max` pour la taille maximale d'une vidéo (500 Mo), action `n360_demande_recue` après une demande de devis, action `n360_installe` après l'installation du contenu.
 - Supprimer l'extension garde les contenus. Pour tout effacer, ajoutez `define( 'N360_TOUT_EFFACER', true );` dans `wp-config.php` avant de la supprimer.
 - Polices Archivo et Manrope, licences OFL dans `assets/fonts/`.

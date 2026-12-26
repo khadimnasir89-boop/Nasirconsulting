@@ -139,6 +139,9 @@ final class N360_Contact {
 			}
 		}
 
+		// Les prix viennent de la grille du site, jamais du navigateur.
+		$d['estimation'] = N360_Tarifs::resume( N360_Tarifs::choisies( $lire( 'tarifs' ) ) );
+
 		$erreurs = array();
 		if ( '' === $d['nom'] ) {
 			$erreurs['nom'] = 'Indiquez votre nom et votre prénom.';
@@ -196,6 +199,7 @@ final class N360_Contact {
 			. ( $d['budget'] ? 'Budget : ' . $d['budget'] . "\n" : '' )
 			. ( $d['debut'] ? 'Début souhaité : ' . preg_replace( '/^1 /', '1er ', wp_date( 'j F Y', strtotime( $d['debut'] . ' 12:00 UTC' ) ) ) . "\n" : '' )
 			. ( $d['origine'] ? 'Venu de : ' . $d['origine'] . "\n" : '' )
+			. ( $d['estimation'] ? "\nEstimation composée sur le site\n" . $d['estimation'] . "\n" : '' )
 			. "\n" . $d['message'] . "\n\n"
 			. ( is_wp_error( $id ) ? '' : 'Dans l’administration : ' . admin_url( 'post.php?action=edit&post=' . $id ) . "\n" );
 		$envoi = wp_mail(
@@ -303,7 +307,7 @@ final class N360_Contact {
 		$email = n360_champ( $p->ID, 'email' );
 		$tel   = n360_champ( $p->ID, 'telephone' );
 		echo '<table class="form-table"><tbody>';
-		foreach ( array( 'motif' => 'Motif', 'nom' => 'Nom', 'organisation' => 'Organisation', 'email' => 'E-mail', 'telephone' => 'Téléphone ou WhatsApp', 'poles' => 'Services', 'budget' => 'Budget', 'debut' => 'Début souhaité', 'message' => 'Description', 'origine' => 'Venu de', 'page' => 'Envoyée depuis' ) as $c => $l ) {
+		foreach ( array( 'motif' => 'Motif', 'nom' => 'Nom', 'organisation' => 'Organisation', 'email' => 'E-mail', 'telephone' => 'Téléphone ou WhatsApp', 'poles' => 'Services', 'estimation' => 'Estimation', 'budget' => 'Budget', 'debut' => 'Début souhaité', 'message' => 'Description', 'origine' => 'Venu de', 'page' => 'Envoyée depuis' ) as $c => $l ) {
 			$v = n360_champ( $p->ID, $c );
 			if ( $v ) {
 				echo '<tr><th>' . esc_html( $l ) . '</th><td>' . nl2br( esc_html( $v ) ) . '</td></tr>';
@@ -375,7 +379,7 @@ final class N360_Contact {
 				$donnees = array();
 				foreach ( self::demandes_de( $email ) as $id ) {
 					$champs = array();
-					foreach ( array( 'motif', 'nom', 'organisation', 'email', 'telephone', 'poles', 'budget', 'debut', 'message' ) as $c ) {
+					foreach ( array( 'motif', 'nom', 'organisation', 'email', 'telephone', 'poles', 'estimation', 'budget', 'debut', 'message' ) as $c ) {
 						$champs[] = array( 'name' => $c, 'value' => n360_champ( $id, $c ) );
 					}
 					$donnees[] = array( 'group_id' => 'n360', 'group_label' => 'Demandes de devis', 'item_id' => 'n360-' . $id, 'data' => $champs );

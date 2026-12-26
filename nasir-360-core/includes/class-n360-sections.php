@@ -373,6 +373,22 @@ final class N360_Sections {
 					),
 				),
 			),
+			'tarifs-tete' => array(
+				'nom'    => 'Tarifs : en-tête',
+				'icone'  => 'eicon-price-table',
+				'champs' => self::titre( "Nos tarifs\nen clair", '0.75' ) + array(
+					'intro' => self::c( 'zone', 'Introduction', 'Chaque prestation affiche son prix de départ, en FCFA. Cochez ce qu’il vous faut : le total se calcule, puis le devis confirme les quantités, les formats et les délais.' ),
+					'fil'   => self::c( 'oui', 'Afficher le fil d’Ariane', 'yes' ),
+				),
+			),
+			'tarifs'      => array(
+				'nom'    => 'Tarifs : la grille',
+				'icone'  => 'eicon-price-list',
+				'champs' => array(
+					'rubrique' => self::c( 'choix', 'Rubrique', '', array( 'choix' => array( '' => 'Toute la grille' ) + N360_Tarifs::rubriques(), 'aide' => 'Les prix et les textes se modifient dans Nasir 360 > Tarifs.' ) ),
+					'bouton'   => self::c( 'texte', 'Bouton de l’estimation', 'Recevoir mon devis' ),
+				),
+			),
 			'faq'         => array(
 				'nom'    => 'Questions fréquentes',
 				'icone'  => 'eicon-help-o',

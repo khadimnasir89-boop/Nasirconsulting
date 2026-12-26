@@ -180,3 +180,60 @@
 		} );
 	}
 } )();
+
+/** Tarifs : ajouter, retirer et déplacer des lignes. */
+( function () {
+	'use strict';
+	var grille = document.querySelector( '[data-grille]' );
+	if ( ! grille ) {
+		return;
+	}
+	var n = 0;
+	var sale = false;
+	grille.addEventListener( 'input', function () {
+		sale = true;
+	} );
+	grille.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest( 'button' );
+		if ( ! b ) {
+			return;
+		}
+		if ( b.dataset.confirmer && ! window.confirm( b.dataset.confirmer ) ) {
+			e.preventDefault();
+			return;
+		}
+		var groupe = b.closest( '.n360-grille__groupe' );
+		var tr = b.closest( 'tr' );
+		if ( b.hasAttribute( 'data-ajouter' ) ) {
+			var t = document.createElement( 'tbody' );
+			t.innerHTML = groupe.querySelector( 'template' ).innerHTML.replace( /__cle__/g, 'nouvelle-' + Date.now() + '-' + ( ++n ) );
+			tr = groupe.querySelector( 'tbody' ).appendChild( t.firstElementChild );
+			tr.classList.add( 'est-neuve' );
+			tr.querySelector( 'input' ).focus();
+		} else if ( b.hasAttribute( 'data-retirer' ) ) {
+			var nom = tr.querySelector( 'input' ).value;
+			if ( nom && ! window.confirm( 'Retirer « ' + nom + ' » de la grille ?' ) ) {
+				return;
+			}
+			tr.remove();
+		} else if ( b.hasAttribute( 'data-monter' ) && tr.previousElementSibling ) {
+			tr.parentNode.insertBefore( tr, tr.previousElementSibling );
+			b.focus();
+		} else if ( b.hasAttribute( 'data-descendre' ) && tr.nextElementSibling ) {
+			tr.parentNode.insertBefore( tr.nextElementSibling, tr );
+			b.focus();
+		} else {
+			return;
+		}
+		sale = true;
+	} );
+	grille.addEventListener( 'submit', function () {
+		sale = false;
+	} );
+	window.addEventListener( 'beforeunload', function ( e ) {
+		if ( sale ) {
+			e.preventDefault();
+			e.returnValue = '';
+		}
+	} );
+} )();

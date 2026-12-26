@@ -99,3 +99,34 @@
 	.n360-films__vue { width: 84px; height: 84px; }
 	.n360-films__actions { grid-column: 1 / -1; grid-row: 2; justify-content: start; }
 }
+
+/* Tarifs. */
+.n360-grille { max-width: 1180px; }
+.n360-grille__groupe { padding: 6px 0 22px; border-bottom: 1px solid #dcdfe8; }
+.n360-grille__tete { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 12px 0; }
+.n360-grille__tete label { display: grid; gap: 5px; font-weight: 600; }
+.n360-grille__tete label:first-child { flex: 1 1 320px; max-width: 520px; }
+.n360-grille__table { width: 100%; border-collapse: collapse; }
+.n360-grille__table th { padding: 6px 8px 6px 0; text-align: left; font-weight: 600; }
+.n360-grille__table td { padding: 5px 8px 5px 0; vertical-align: top; }
+.n360-grille__table :is(input[type="text"], textarea) { width: 100%; }
+.n360-grille__table .est-texte { width: 22%; }
+.n360-grille__table small { display: block; margin-top: 3px; color: #646970; }
+.n360-grille__table .est-nombre { width: 92px; }
+.n360-grille__table .est-nombre input { width: 80px; }
+.n360-grille__table .est-case { width: 130px; }
+.n360-grille__table .est-case input { margin: 12px 0 0; }
+.n360-grille__table .est-prix { width: 132px; }
+.n360-grille__table .est-prix input { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.n360-grille__table .est-outils .button-link { vertical-align: middle; margin-left: 4px; }
+.n360-grille__table .est-outils { width: 178px; padding-right: 0; white-space: nowrap; }
+.n360-grille__table .est-outils .button { min-width: 34px; padding: 0 8px; }
+.n360-grille .est-neuve td { background: #f0f3ff; }
+.n360-grille__envoi { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 0; padding: 14px 0; background: #f0f0f1; }
+@media (max-width: 782px) {
+	.n360-grille__table thead { display: none; }
+	.n360-grille__table tr { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid #dcdfe8; }
+	.n360-grille__table td { width: auto !important; padding: 0; }
+	.n360-grille__table td[data-colonne]::before { content: attr(data-colonne); display: block; font-weight: 600; }
+	.n360-grille__table .est-prix input { text-align: left; }
+}

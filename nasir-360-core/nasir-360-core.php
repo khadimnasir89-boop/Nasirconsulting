@@ -3,7 +3,7 @@
  * Plugin Name:       Nasir 360 Core
  * Plugin URI:        https://nasirconsulting.com
  * Description:       Le contenu et les outils du site Nasir Consulting : services, solutions, réalisations, films, références, équipe, widgets Elementor, référencement, redirections et formulaire de devis.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Nasir Consulting SASU
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'N360_VERSION', '1.2.0' );
+define( 'N360_VERSION', '1.3.0' );
 define( 'N360_FICHIER', __FILE__ );
 define( 'N360_CHEMIN', plugin_dir_path( __FILE__ ) );
 define( 'N360_URL', plugin_dir_url( __FILE__ ) );
@@ -26,6 +26,7 @@ require_once N360_CHEMIN . 'includes/fonctions.php';
 require_once N360_CHEMIN . 'includes/class-n360-enseigne.php';
 require_once N360_CHEMIN . 'includes/class-n360-types.php';
 require_once N360_CHEMIN . 'includes/class-n360-reglages.php';
+require_once N360_CHEMIN . 'includes/class-n360-tarifs.php';
 require_once N360_CHEMIN . 'includes/class-n360-sections.php';
 require_once N360_CHEMIN . 'includes/class-n360-medias.php';
 require_once N360_CHEMIN . 'includes/class-n360-qr.php';
@@ -42,6 +43,7 @@ require_once N360_CHEMIN . 'includes/class-n360-legerete.php';
 
 N360_Types::init();
 N360_Reglages::init();
+N360_Tarifs::init();
 N360_Sections::init();
 N360_Medias::init();
 N360_Contact::init();
@@ -67,12 +69,14 @@ if ( is_admin() ) {
 	require_once N360_CHEMIN . 'includes/class-n360-paquets.php';
 	require_once N360_CHEMIN . 'includes/class-n360-controle.php';
 	require_once N360_CHEMIN . 'includes/class-n360-lancement.php';
+	require_once N360_CHEMIN . 'includes/class-n360-tarifs-page.php';
 	N360_Champs::init();
 	N360_Installateur::init();
 	N360_Retouches::init();
 	N360_Controle::init();
 	N360_Paquets::init();
 	N360_Lancement::init();
+	N360_Tarifs_Page::init();
 }
 
 /**

@@ -208,6 +208,19 @@ return array(
 				),
 			),
 		),
+		'tarifs'           => array(
+			'titre'    => 'Tarifs',
+			'champs'   => array(
+				'seo_titre'       => 'Tarifs agence de communication à Dakar | Nasir Consulting',
+				'seo_description' => 'Sites internet, réseaux sociaux, logos, vidéos, référencement : tous nos tarifs de départ en FCFA, à Dakar. Composez votre estimation en quelques clics.',
+				'seo_image'       => '@partage-tarifs.jpg',
+			),
+			'sections' => array(
+				array( 'tarifs-tete' ),
+				array( 'tarifs' ),
+				array( 'appel' ),
+			),
+		),
 		'nos-realisations' => array(
 			'titre'    => 'Réalisations',
 			'champs'   => array(

@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class N360_Retouches {
 
 	/** Versions du contenu que ces retouches savent mettre à jour. */
-	const DEPUIS = array( '1.1.0' );
+	const DEPUIS = array( '1.1.0', '1.2.0' );
 
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'appliquer' ), 8 );
@@ -23,12 +23,85 @@ final class N360_Retouches {
 	 * Une seule fois, à la première page d'administration ouverte par un administrateur.
 	 */
 	public static function appliquer() {
-		if ( wp_doing_ajax() || ! in_array( (string) get_option( 'n360_contenu' ), self::DEPUIS, true ) || ! current_user_can( 'manage_options' ) ) {
+		$depuis = (string) get_option( 'n360_contenu' );
+		if ( wp_doing_ajax() || ! in_array( $depuis, self::DEPUIS, true ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		// Noté d'abord : si une page résiste, l'administration ne tourne pas en rond.
 		update_option( 'n360_contenu', N360_VERSION );
+		if ( '1.1.0' === $depuis ) {
+			self::vers_1_2();
+		}
+		self::vers_1_3();
+		update_option( 'n360_regles', '' );
+	}
 
+	/**
+	 * 1.3 : la page Tarifs, son entrée dans les menus, et les prix dans les textes qui en parlent.
+	 */
+	private static function vers_1_3() {
+		try {
+			$page = N360_Installateur::une_page( 'tarifs' );
+		} catch ( \Throwable $e ) {
+			return; // La page se crée aussi avec « Installer le contenu ».
+		}
+		$places = array_filter( array_map( 'absint', (array) get_theme_mod( 'nav_menu_locations', array() ) ) );
+		foreach ( array( 'n360_principal' => 'solutions', 'n360_pied' => 'equipe' ) as $place => $apres ) {
+			$avant = get_page_by_path( $apres );
+			if ( ! empty( $places[ $place ] ) ) {
+				N360_Installateur::glisser_dans_menu( $places[ $place ], $page, 'Tarifs', $avant ? $avant->ID : 0 );
+			}
+		}
+		foreach ( self::passages() as $p ) {
+			self::passage( $p[0], $p[1], $p[2], $p[3] );
+		}
+	}
+
+	/**
+	 * Textes complétés avec la grille : type, adresse, passage livré, passage complété.
+	 *
+	 * @return array[]
+	 */
+	public static function passages() {
+		$combien = '<h2>Combien coûte la création d’un site internet à Dakar ?</h2>';
+		$mensuel = '<h2>Que comprend un devis mensuel de community management ?</h2>';
+		return array(
+			array( 'nc_service', 'creation-sites-internet', $combien, $combien . "\n" . '<p><strong>Nos tarifs de départ : [n360_prix cle="site-vitrine"] pour un site vitrine, [n360_prix cle="boutique"] pour une boutique en ligne et [n360_prix cle="refonte"] pour une refonte.</strong> La page <a href="/tarifs/#sites-web">Tarifs</a> précise ce que chaque prix comprend.</p>' ),
+			array( 'nc_service', 'reseaux-sociaux', $mensuel, $mensuel . "\n" . '<p><strong>Nos formules mensuelles vont de [n360_prix cle="reseaux-essentiel"] à [n360_prix cle="reseaux-premium"].</strong> Comparez <a href="/tarifs/#forfaits">les publications, les Reels et les séances photo</a> prévus dans chacune.</p>' ),
+			array( 'post', 'comparer-devis-site-internet-dakar', 'en vous inspirant de ce modèle.</p>', 'en vous inspirant de ce modèle. Pour un premier repère, consultez <a href="/tarifs/#sites-web">nos tarifs de départ</a>.</p>' ),
+			array( 'post', 'forfait-community-management-dakar', 'les contenus à produire et le rôle de chacun.</p>', 'les contenus à produire et le rôle de chacun. Nos <a href="/tarifs/#forfaits">formules mensuelles</a> affichent leur prix et leur contenu.</p>' ),
+		);
+	}
+
+	/**
+	 * Complète un passage, là où il est resté tel que livré.
+	 *
+	 * @param string $type   Type de contenu.
+	 * @param string $slug   Adresse.
+	 * @param string $ancien Passage livré.
+	 * @param string $neuf   Passage complété.
+	 */
+	private static function passage( $type, $slug, $ancien, $neuf ) {
+		$p = get_page_by_path( $slug, OBJECT, $type );
+		if ( ! $p ) {
+			return;
+		}
+		$base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+		$neuf = $base ? str_replace( 'href="/', 'href="' . $base . '/', $neuf ) : $neuf;
+		if ( get_post_meta( $p->ID, '_elementor_data', true ) ) {
+			self::page( $p->ID, array( 'text-editor' => array( 'editor' => array( $ancien, $neuf, 'passage' ) ) ) );
+		} elseif ( false !== strpos( $p->post_content, $ancien ) ) {
+			if ( N360_Secours::date() ) {
+				N360_Secours::noter( $p->ID );
+			}
+			wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => str_replace( $ancien, $neuf, $p->post_content ) ) ) );
+		}
+	}
+
+	/**
+	 * 1.2 : titre et films de l'accueil, liste complète des partenaires, carton de fin du film de l'agence.
+	 */
+	private static function vers_1_2() {
 		$hero  = N360_Sections::defauts( 'hero' );
 		$films = array();
 		foreach ( array( 'agrohouse', 'nasir-resto', 'une-table-pour-deux', 'vous-voyez-une-veste', 'reconnue-de-loin', 'la-boutique-reste-ouverte', 'afia-cafe-foire-de-dakar', 'groupe-teranga-oumrah', 'image-institutionnelle' ) as $slug ) {
@@ -65,7 +138,7 @@ final class N360_Retouches {
 	 * Remplace des réglages dans une page Elementor.
 	 *
 	 * @param int   $id    Page.
-	 * @param array $quoi  Composant => champ => [ valeur livrée, nouvelle valeur ].
+	 * @param array $quoi  Composant => champ => [ valeur livrée, nouvelle valeur ]. Avec « passage » en troisième, seul ce morceau du texte change.
 	 * @return int Nombre de réglages remplacés.
 	 */
 	private static function page( $id, $quoi ) {
@@ -78,8 +151,9 @@ final class N360_Retouches {
 			foreach ( $liste as $i => $e ) {
 				$type = isset( $e['widgetType'] ) ? $e['widgetType'] : '';
 				foreach ( isset( $quoi[ $type ] ) ? $quoi[ $type ] : array() as $champ => $v ) {
-					if ( isset( $e['settings'][ $champ ] ) && self::pareil( $e['settings'][ $champ ], $v[0] ) ) {
-						$liste[ $i ]['settings'][ $champ ] = $v[1];
+					$la = isset( $e['settings'][ $champ ] ) ? $e['settings'][ $champ ] : null;
+					if ( isset( $v[2] ) ? is_string( $la ) && false !== strpos( $la, $v[0] ) : null !== $la && self::pareil( $la, $v[0] ) ) {
+						$liste[ $i ]['settings'][ $champ ] = isset( $v[2] ) ? str_replace( $v[0], $v[1], $la ) : $v[1];
 						++$n;
 					}
 				}

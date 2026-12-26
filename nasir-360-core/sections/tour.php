@@ -39,6 +39,9 @@ $n360_details = N360_Sections::oui( $a['details'] );
 					<ul class="n360-panier__liste" data-choisis></ul>
 					<div class="n360-panier__actions">
 						<a class="n360-bouton n360-bouton--blanc" data-devis<?php echo n360_attributs_lien( $a['lien'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $a['bouton'] ); ?></a>
+						<?php if ( N360_Tarifs::page() ) : ?>
+							<a class="n360-lien" href="<?php echo esc_url( N360_Tarifs::page() ); ?>">Voir les tarifs</a>
+						<?php endif; ?>
 						<button type="button" class="n360-panier__vider" data-vider hidden>Réinitialiser</button>
 					</div>
 				</div>

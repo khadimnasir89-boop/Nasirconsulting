@@ -58,6 +58,7 @@ return array(
 	'partage-nasir-resto.jpg'               => array( 'Image de partage Nasir Resto', 'Nasir Resto, la commande à table par QR code' ),
 	'partage-madia.jpg'                     => array( 'Image de partage Madia', 'Madia, factures, stock et créances au même endroit' ),
 	'partage-films.jpg'                     => array( 'Image de partage des films', 'Films et motion design de Nasir Consulting' ),
+	'partage-tarifs.jpg'                    => array( 'Image de partage des tarifs', 'Les tarifs de départ de Nasir Consulting, en FCFA' ),
 	'icone-nasir-consulting.png'            => array( 'Icône du site', 'Monogramme Nasir Consulting' ),
 	'nasir-resto-salle-en-direct.mp4'       => array( 'Nasir Resto, la salle en direct, extrait muet', '' ),
 	'nasir-resto-extrait.mp4'               => array( 'Nasir Resto, extrait muet', '' ),

@@ -942,6 +942,7 @@ final class N360_Installateur {
 					array( $page( 'agence' ), 'L’agence', array( array( $page( 'agence' ), 'Qui sommes-nous' ), array( $page( 'equipe' ), 'L’équipe' ) ) ),
 					array( $page( 'nos-services' ), 'Services', $tous( 'nc_service' ) ),
 					array( $page( 'solutions' ), 'Solutions', $tous( 'n360_solution' ) ),
+					array( $page( 'tarifs' ), 'Tarifs' ),
 					array( $page( 'nos-realisations' ), 'Réalisations' ),
 					array( $page( 'films' ), 'Films' ),
 					array( $page( 'blog' ), 'Blog' ),
@@ -953,6 +954,7 @@ final class N360_Installateur {
 				array(
 					array( $page( 'agence' ), 'L’agence' ),
 					array( $page( 'equipe' ), 'Équipe' ),
+					array( $page( 'tarifs' ), 'Tarifs' ),
 					array( $page( 'nos-realisations' ), 'Réalisations' ),
 					array( $page( 'films' ), 'Films' ),
 					array( $page( 'blog' ), 'Blog' ),
@@ -966,6 +968,7 @@ final class N360_Installateur {
 			$menu = wp_get_nav_menu_object( $nom );
 			if ( $menu && ! self::$remplacer ) {
 				$places[ $place ] = (int) $menu->term_id;
+				self::glisser_dans_menu( (int) $menu->term_id, $page( 'tarifs' )[1], 'Tarifs', $page( 'n360_pied' === $place ? 'equipe' : 'solutions' )[1] );
 				continue;
 			}
 			if ( $menu ) {
@@ -989,6 +992,58 @@ final class N360_Installateur {
 		}
 		set_theme_mod( 'nav_menu_locations', $places );
 		update_option( 'n360_menus', $places ); // Repris par le thème s'il est activé après.
+	}
+
+	/**
+	 * Installe une seule page, sans toucher aux autres. Une page déjà construite à cette adresse est laissée telle quelle.
+	 *
+	 * @param string $slug Page.
+	 * @return int
+	 */
+	public static function une_page( $slug ) {
+		self::$remplacer = false;
+		self::page_du_site( $slug );
+		return self::trouver( 'page', $slug );
+	}
+
+	/**
+	 * Glisse une page dans un menu existant, après une autre, si elle n'y est pas déjà.
+	 *
+	 * @param int    $menu   Menu.
+	 * @param int    $page   Page à ajouter.
+	 * @param string $titre  Libellé.
+	 * @param int    $apres  Page qui la précède. Ses sous-entrées restent avec elle.
+	 */
+	public static function glisser_dans_menu( $menu, $page, $titre, $apres ) {
+		global $wpdb;
+		$entrees = $menu && $page ? wp_get_nav_menu_items( $menu, array( 'post_status' => 'any' ) ) : false;
+		if ( ! $entrees ) {
+			return;
+		}
+		$rang   = count( $entrees );
+		$parent = 0;
+		foreach ( $entrees as $i => $e ) {
+			if ( (int) $e->object_id === $page && 'post_type' === $e->type ) {
+				return;
+			}
+			if ( (int) $e->object_id === $apres && 'post_type' === $e->type && ! (int) $e->menu_item_parent ) {
+				$parent = (int) $e->ID;
+				$rang   = $i + 1;
+			} elseif ( $parent && (int) $e->menu_item_parent === $parent ) {
+				$rang = $i + 1;
+			}
+		}
+		$neuf = self::entree( $menu, array( array( 'page', $page ), $titre ), 0 );
+		if ( ! $neuf ) {
+			return;
+		}
+		$ordre = wp_list_pluck( $entrees, 'ID' );
+		array_splice( $ordre, $rang, 0, array( $neuf ) );
+		foreach ( $ordre as $i => $id ) {
+			$wpdb->update( $wpdb->posts, array( 'menu_order' => $i + 1 ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Seulement la position des entrées.
+			clean_post_cache( $id );
+		}
+		wp_cache_delete( 'last_changed', 'posts' );
 	}
 
 	/**

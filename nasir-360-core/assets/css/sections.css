@@ -691,6 +691,28 @@
 .n360-form { display: grid; gap: 26px; }
 .n360-form h2 { font-size: clamp(25px, 2.3vw, 35px); color: var(--n360-bleu); }
 .n360-piege { position: absolute; left: -9999px; }
+/* L'estimation composée sur la page Tarifs. */
+.n360-estimation { padding: clamp(20px, 2.2vw, 32px); background: var(--n360-brume); scroll-margin-top: 90px; }
+.n360-estimation[hidden] { display: none; }
+.n360-estimation h3 { font-weight: 700; font-size: clamp(21px, 1.7vw, 25px); line-height: 1.2; color: var(--n360-bleu); }
+.n360-estimation ul { margin-top: 10px; }
+.n360-estimation li { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(122px) auto; align-items: center; gap: 4px 14px; min-height: 48px; border-bottom: 1px solid #c5cfef; font-weight: 600; line-height: 1.3; }
+.n360-estimation li strong { font-weight: 700; text-align: right; }
+.n360-estimation li button { position: relative; width: 44px; height: 48px; margin-right: -12px; border: 0; background: none; color: var(--n360-bleu); cursor: pointer; }
+.n360-estimation li button::before { content: ""; position: absolute; inset: 0; margin: auto; width: 15px; height: 15px; background: linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%); }
+.n360-estimation li button:hover { color: var(--n360-corail-fonce); }
+.n360-estimation p { margin-top: 14px; font-size: 16px; }
+.n360-estimation__total { display: grid; gap: 4px; margin: 18px 0 0; }
+.n360-estimation__total div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.n360-estimation__total dt { font-weight: 700; }
+.n360-estimation__total dd { margin: 0 0 0 auto; font-family: var(--n360-titre); font-weight: 800; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.35; color: var(--n360-bleu); }
+@media (min-width: 640px) { .n360-estimation li { grid-template-columns: minmax(0, 1fr) auto auto; } }
+@media (max-width: 359px) {
+	.n360-estimation li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 6px; }
+	.n360-estimation li strong { grid-row: 2; text-align: left; }
+	.n360-estimation li button { grid-area: 1 / 2 / span 2; }
+	.n360-aside .n360-aside__prix li { flex-wrap: wrap; }
+}
 .n360-choix { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .n360-choix legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-weight: 700; }
 .n360-choix legend span { font-weight: 400; font-size: .92em; color: #545d8c; }
@@ -752,6 +774,11 @@
 .n360-aside ul { display: grid; gap: 9px; margin-top: 14px; }
 .n360-aside li { position: relative; padding-left: 28px; line-height: 1.4; }
 .n360-aside li::before { content: ""; position: absolute; left: 0; top: .42em; width: 15px; height: 8px; border-radius: 15px 15px 0 0; background: var(--n360-corail); }
+.n360-aside .n360-aside__prix { gap: 0; margin-top: 8px; }
+.n360-aside .n360-aside__prix li { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; padding: 9px 0; border-bottom: 1px solid #c5cfef; }
+.n360-aside .n360-aside__prix li::before { content: none; }
+.n360-aside__prix strong { flex: none; max-width: 62%; font-weight: 700; text-align: right; color: var(--n360-bleu); }
+.n360-aside .n360-aside__suite { margin-top: 14px; }
 .n360-aside .n360-actions { align-items: center; gap: 16px 22px; margin-top: 32px; }
 .n360-voisins { padding-block: var(--n360-air); background: var(--n360-brume); }
 .n360-voisins .n360-ens { color: var(--n360-bleu); }
@@ -809,7 +836,7 @@
 .n360-visionneuse video { width: 100%; height: 100%; object-fit: contain; }
 .n360-visionneuse iframe { width: min(100%, 1280px); aspect-ratio: 16 / 9; }
 
-.n360-page .screen-reader-text, .n360-tour .screen-reader-text, .n360-films .screen-reader-text, .n360-film .screen-reader-text, .n360-equipe .screen-reader-text, .n360-duos .screen-reader-text, .n360-mots .screen-reader-text, .n360-appel .screen-reader-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.n360-page .screen-reader-text, .n360-tour .screen-reader-text, .n360-films .screen-reader-text, .n360-film .screen-reader-text, .n360-equipe .screen-reader-text, .n360-duos .screen-reader-text, .n360-mots .screen-reader-text, .n360-appel .screen-reader-text, .n360-tarifs .screen-reader-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @media (prefers-reduced-motion: reduce) {
 	.n360-hero *, .n360-tour *, .n360-tuile *, .n360-film *, .n360-faq *, .n360-bouton { transition: none !important; animation: none !important; }

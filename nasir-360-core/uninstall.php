@@ -36,7 +36,7 @@ if ( defined( 'N360_TOUT_EFFACER' ) && N360_TOUT_EFFACER ) {
 		}
 	}
 	delete_metadata( 'post', 0, '_n360_source', '', true );
-	foreach ( array( 'n360_reglages', 'n360_installe', 'n360_menus', 'n360_contenu', 'n360_films_faits', 'n360_hotes', 'n360_essai' ) as $n360_option ) {
+	foreach ( array( 'n360_reglages', 'n360_installe', 'n360_menus', 'n360_contenu', 'n360_films_faits', 'n360_hotes', 'n360_essai', 'n360_tarifs', 'n360_tarifs_mention' ) as $n360_option ) {
 		delete_option( $n360_option );
 	}
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}n360_redirections" ); // phpcs:ignore WordPress.DB

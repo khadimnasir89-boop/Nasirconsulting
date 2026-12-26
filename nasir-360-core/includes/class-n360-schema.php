@@ -66,6 +66,10 @@ final class N360_Schema {
 		if ( $offres ) {
 			$o['hasOfferCatalog'] = array( '@type' => 'OfferCatalog', 'name' => 'Services de communication', 'itemListElement' => $offres );
 		}
+		$prix = array_filter( wp_list_pluck( N360_Tarifs::lignes(), 'prix' ) );
+		if ( $prix && N360_Tarifs::page() ) {
+			$o['priceRange'] = N360_Tarifs::prix( min( $prix ) ) . ' à ' . N360_Tarifs::prix( max( $prix ), true );
+		}
 		return array_filter( $o );
 	}
 
@@ -93,7 +97,9 @@ final class N360_Schema {
 
 		switch ( $p->post_type ) {
 			case 'nc_service':
-				return array( array( '@type' => 'Service', '@id' => $url . '#service', 'serviceType' => $base['name'], 'provider' => $agence, 'areaServed' => array( '@type' => 'Country', 'name' => 'Sénégal' ) ) + $base );
+				return array( array_filter( array( '@type' => 'Service', '@id' => $url . '#service', 'serviceType' => $base['name'], 'provider' => $agence, 'areaServed' => array( '@type' => 'Country', 'name' => 'Sénégal' ), 'offers' => N360_Tarifs::fourchette( $p->post_name ) ) ) + $base );
+			case 'page':
+				return N360_Tarifs::page() === $url ? array( N360_Tarifs::catalogue() ) : array();
 			case 'n360_solution':
 				return array(
 					array(

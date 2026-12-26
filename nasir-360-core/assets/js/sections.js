@@ -96,30 +96,36 @@
 		mesurer( 'demande_devis', infos );
 	}
 
-	/* ---------- La sélection de services, gardée d'une page à l'autre ---------- */
+	/* ---------- Écriture des prix ---------- */
+	function prix( n ) {
+		return n > 0 ? String( n ).replace( /\B(?=(\d{3})+(?!\d))/g, '\u00a0' ) + '\u00a0FCFA' : 'Sur devis';
+	}
+
+	/* ---------- La sélection, gardée d'une page à l'autre : des services, et des prestations de la page Tarifs ---------- */
 	var panier = ( function () {
 		var CLE = 'n360.devis';
 		var DUREE = 7 * 24 * 3600 * 1000;
 		var suiveurs = [];
 		var garde = true;
-		var choix = lire();
+		// c : services choisis. p : prestations. a : services ajoutés par une prestation, qui partent avec elle.
+		var etat = lire();
 
 		function lire() {
 			try {
 				var d = JSON.parse( localStorage.getItem( CLE ) || 'null' );
 				if ( d && d.c && Date.now() - d.t < DUREE ) {
-					return d.c;
+					return { c: d.c, p: d.p || {}, a: d.a || {} };
 				}
 				localStorage.removeItem( CLE );
 			} catch ( e ) {
 				garde = false; // Navigation privée stricte : la sélection passera par l'adresse.
 			}
-			return {};
+			return { c: {}, p: {}, a: {} };
 		}
 		function noter() {
 			try {
-				if ( Object.keys( choix ).length ) {
-					localStorage.setItem( CLE, JSON.stringify( { t: Date.now(), c: choix } ) );
+				if ( Object.keys( etat.c ).length || Object.keys( etat.p ).length ) {
+					localStorage.setItem( CLE, JSON.stringify( { t: Date.now(), c: etat.c, p: etat.p, a: etat.a } ) );
 				} else {
 					localStorage.removeItem( CLE );
 				}
@@ -132,9 +138,25 @@
 				f();
 			} );
 		}
-		function relire() {
-			choix = lire();
+		function change() {
+			noter();
 			diffuser();
+		}
+		function relire() {
+			etat = lire();
+			diffuser();
+		}
+		// Un service amené par une prestation s'en va avec elle, sauf si une autre en a besoin.
+		function delier( services ) {
+			Object.keys( services || {} ).forEach( function ( s ) {
+				var utile = Object.keys( etat.p ).some( function ( cle ) {
+					return etat.p[ cle ].s && etat.p[ cle ].s[ s ];
+				} );
+				if ( etat.a[ s ] && ! utile ) {
+					delete etat.a[ s ];
+					delete etat.c[ s ];
+				}
+			} );
 		}
 		addEventListener( 'storage', function ( e ) {
 			if ( e.key === CLE ) {
@@ -148,32 +170,109 @@
 		} );
 		return {
 			noms: function () {
-				return choix;
+				return etat.c;
 			},
 			liste: function () {
-				return Object.keys( choix );
+				return Object.keys( etat.c );
 			},
 			a: function ( cle ) {
-				return !! choix[ cle ];
+				return !! etat.c[ cle ];
 			},
 			mettre: function ( cle, nom ) {
-				if ( cle && ! choix[ cle ] ) {
-					choix[ cle ] = nom || cle;
-					noter();
-					diffuser();
+				if ( cle && ! etat.c[ cle ] ) {
+					etat.c[ cle ] = nom || cle;
+					change();
 				}
 			},
 			retirer: function ( cle ) {
-				if ( choix[ cle ] ) {
-					delete choix[ cle ];
-					noter();
-					diffuser();
+				if ( etat.c[ cle ] ) {
+					delete etat.c[ cle ];
+					delete etat.a[ cle ];
+					change();
 				}
 			},
 			vider: function () {
-				choix = {};
-				noter();
-				diffuser();
+				etat.c = {};
+				etat.a = {};
+				change();
+			},
+			/* Prestations : { n : nom, x : prix, u : unité, s : services } */
+			prises: function () {
+				return etat.p;
+			},
+			prendre: function ( cle, infos ) {
+				var neuve = ! etat.p[ cle ];
+				etat.p[ cle ] = infos;
+				Object.keys( neuve ? infos.s || {} : {} ).forEach( function ( s ) {
+					if ( ! etat.c[ s ] ) {
+						etat.c[ s ] = infos.s[ s ];
+						etat.a[ s ] = 1;
+					}
+				} );
+				change();
+			},
+			laisser: function ( cle ) {
+				if ( etat.p[ cle ] ) {
+					var s = etat.p[ cle ].s;
+					delete etat.p[ cle ];
+					delier( s );
+					change();
+				}
+			},
+			laisserTout: function () {
+				var p = etat.p;
+				etat.p = {};
+				Object.keys( p ).forEach( function ( cle ) {
+					delier( p[ cle ].s );
+				} );
+				change();
+			},
+			oublier: function () {
+				etat = { c: {}, p: {}, a: {} };
+				change();
+			},
+			totaux: function () {
+				var t = { une: 0, mois: 0, devis: 0 };
+				Object.keys( etat.p ).forEach( function ( cle ) {
+					var l = etat.p[ cle ];
+					if ( ! l.x ) {
+						t.devis++;
+					} else {
+						t[ l.u === 'mois' ? 'mois' : 'une' ] += l.x;
+					}
+				} );
+				return t;
+			},
+			// Même phrase que sur le serveur : N360_Tarifs::phrase().
+			phraseTotal: function () {
+				var t = this.totaux();
+				var p = [];
+				if ( t.une ) {
+					p.push( prix( t.une ) );
+				}
+				if ( t.mois ) {
+					p.push( ( p.length ? 'puis ' : '' ) + prix( t.mois ) + ' par\u00a0mois' );
+				}
+				var texte = p.join( ', ' );
+				if ( t.devis ) {
+					texte += ( texte ? ', et ' : '' ) + ( t.devis > 1 ? t.devis + ' prestations' : 'une prestation' ) + ' sur devis';
+				}
+				return texte;
+			},
+			// Mêmes lignes que sur le serveur : N360_Tarifs::bas_de_facture().
+			basDeFacture: function () {
+				var t = this.totaux();
+				var l = [];
+				if ( t.une ) {
+					l.push( [ 'Total de départ', prix( t.une ) ] );
+				}
+				if ( t.mois ) {
+					l.push( [ t.une ? 'Puis chaque mois' : 'Total par mois', prix( t.mois ) ] );
+				}
+				if ( t.devis ) {
+					l.push( [ 'À chiffrer', t.devis + ( t.devis > 1 ? ' prestations' : ' prestation' ) ] );
+				}
+				return l;
 			},
 			suivre: function ( f ) {
 				suiveurs.push( f );
@@ -183,11 +282,58 @@
 				return garde;
 			},
 			phrase: function () {
-				var n = Object.keys( choix ).length;
+				var n = Object.keys( etat.c ).length;
 				return ! n ? 'Aucun service sélectionné' : n + ( n > 1 ? ' services sélectionnés' : ' service sélectionné' );
+			},
+			// Pour la pastille du lien « Devis » : les prestations, et les services choisis en plus.
+			nombre: function () {
+				return Object.keys( etat.p ).length + Object.keys( etat.c ).filter( function ( s ) {
+					return ! etat.a[ s ];
+				} ).length;
+			},
+			annonce: function () {
+				var n = Object.keys( etat.p ).length;
+				return n ? n + ( n > 1 ? ' prestations dans votre estimation' : ' prestation dans votre estimation' ) : this.phrase();
+			},
+			adresse: function ( base ) {
+				var q = [];
+				if ( this.liste().length ) {
+					q.push( 'poles=' + this.liste().join( ',' ) );
+				}
+				if ( Object.keys( etat.p ).length ) {
+					q.push( 'tarifs=' + Object.keys( etat.p ).join( ',' ) );
+				}
+				return q.length ? base + ( base.indexOf( '?' ) < 0 ? '?' : '&' ) + q.join( '&' ) : base;
 			}
 		};
 	} )();
+	panier.prix = prix;
+	// Une prestation retirée de la grille disparaît, un prix changé se met à jour.
+	panier.actualiser = function ( el ) {
+		var grille;
+		try {
+			grille = JSON.parse( el.dataset.prix );
+		} catch ( e ) {
+			return;
+		}
+		var p = panier.prises();
+		Object.keys( p ).forEach( function ( cle ) {
+			if ( ! ( cle in grille ) ) {
+				panier.laisser( cle );
+			} else if ( p[ cle ].x !== grille[ cle ] ) {
+				p[ cle ].x = grille[ cle ];
+				panier.prendre( cle, p[ cle ] );
+			}
+		} );
+	};
+	panier.lireLigne = function ( el ) {
+		var s = {};
+		try {
+			s = JSON.parse( el.dataset.services || '{}' );
+		} catch ( e ) {} // Attribut modifié par une extension : la prestation reste, sans service lié.
+		return { n: el.dataset.nom, x: parseInt( el.dataset.prix, 10 ) || 0, u: el.dataset.unite, s: s };
+	};
+	window.n360Panier = panier;
 
 	// Menu, barre du téléphone, pied de page : le lien « Devis » annonce la sélection et la transmet.
 	function liensDevis() {
@@ -198,17 +344,20 @@
 			var texte = a.textContent.trim();
 			var base = a.getAttribute( 'href' );
 			panier.suivre( function () {
-				var l = panier.liste();
+				var n = panier.nombre();
 				a.textContent = texte;
-				a.removeAttribute( 'aria-label' );
-				if ( l.length ) {
+				if ( n ) {
 					var b = doc.createElement( 'span' );
 					b.className = 'n360-pastille';
-					b.textContent = l.length;
+					b.setAttribute( 'aria-hidden', 'true' );
+					b.textContent = n;
 					a.appendChild( b );
-					a.setAttribute( 'aria-label', texte + ', ' + panier.phrase() );
+					var dit = doc.createElement( 'span' );
+					dit.className = 'screen-reader-text';
+					dit.textContent = ', ' + panier.annonce();
+					a.appendChild( dit );
 				}
-				a.setAttribute( 'href', l.length && ! panier.garde() ? base + ( base.indexOf( '?' ) < 0 ? '?' : '&' ) + 'poles=' + l.join( ',' ) : base );
+				a.setAttribute( 'href', panier.garde() ? base : panier.adresse( base ) );
 			} );
 		} );
 	}
@@ -773,6 +922,58 @@
 			cases[ 0 ].focus();
 		} );
 
+		// L'estimation composée sur la page Tarifs, ou reçue dans un lien.
+		var estimation = form.querySelector( '[data-estimation]' );
+		if ( estimation ) {
+			var lignes = estimation.querySelector( '[data-estimation-lignes]' );
+			panier.actualiser( estimation );
+			tous( '[data-tarif]', lignes ).forEach( function ( li ) {
+				panier.prendre( li.dataset.tarif, panier.lireLigne( li ) );
+			} );
+			if ( panier.garde() && ( adresse.has( 'tarifs' ) || adresse.has( 'tarifs[]' ) ) ) {
+				// La sélection est gardée : recharger la page ne ramènera pas une prestation retirée.
+				adresse.delete( 'tarifs' );
+				adresse.delete( 'tarifs[]' );
+				history.replaceState( null, '', location.pathname + ( adresse.toString() ? '?' + adresse : '' ) + location.hash );
+			}
+			panier.suivre( function () {
+				var p = panier.prises();
+				var cles = Object.keys( p );
+				estimation.hidden = ! cles.length;
+				form.elements.tarifs.value = cles.join( ',' );
+				lignes.textContent = '';
+				cles.forEach( function ( cle ) {
+					var li = doc.createElement( 'li' );
+					var nom = doc.createElement( 'span' );
+					var montant = doc.createElement( 'strong' );
+					var b = doc.createElement( 'button' );
+					nom.textContent = p[ cle ].n;
+					montant.textContent = prix( p[ cle ].x ) + ( p[ cle ].x && p[ cle ].u === 'mois' ? ' par\u00a0mois' : '' );
+					b.type = 'button';
+					b.setAttribute( 'aria-label', 'Retirer ' + p[ cle ].n );
+					b.addEventListener( 'click', function () {
+						panier.laisser( cle );
+						( lignes.querySelector( 'button' ) || cases[ 0 ] ).focus();
+					} );
+					li.appendChild( nom );
+					li.appendChild( montant );
+					li.appendChild( b );
+					lignes.appendChild( li );
+				} );
+				var total = estimation.querySelector( '[data-estimation-total]' );
+				total.textContent = '';
+				panier.basDeFacture().forEach( function ( l ) {
+					var ligne = doc.createElement( 'div' );
+					[ 'dt', 'dd' ].forEach( function ( balise, i ) {
+						var e = doc.createElement( balise );
+						e.textContent = l[ i ];
+						ligne.appendChild( e );
+					} );
+					total.appendChild( ligne );
+				} );
+			} );
+		}
+
 		function erreurs( liste ) {
 			var premier = null;
 			tous( '[data-erreur]', form ).forEach( function ( e ) {
@@ -831,6 +1032,12 @@
 				return;
 			}
 			var infos = { services: panier.liste().join( ',' ) || 'non_precise', motif: form.elements.motif.value };
+			var t = panier.totaux();
+			if ( t.une + t.mois ) {
+				infos.value = t.une + t.mois;
+				infos.currency = 'XOF';
+				infos.prestations = Object.keys( panier.prises() ).join( ',' );
+			}
 			bouton.disabled = true;
 			bouton.setAttribute( 'aria-busy', 'true' );
 			fetch( form.getAttribute( 'action' ), { method: 'POST', body: new FormData( form ), headers: { Accept: 'application/json' }, credentials: 'same-origin' } )
@@ -842,7 +1049,7 @@
 					dire( r.ok, r.message );
 					if ( r.ok ) {
 						form.reset();
-						panier.vider();
+						panier.oublier();
 						message.focus( { preventScroll: true } );
 						message.scrollIntoView( { block: 'center', behavior: calme.matches ? 'auto' : 'smooth' } );
 						compterDemande( r.ref, infos );
@@ -863,7 +1070,7 @@
 		var ref = new URLSearchParams( location.search ).get( 'envoye' );
 		if ( ref ) {
 			compterDemande( ref, { services: 'non_precise' } );
-			panier.vider();
+			panier.oublier();
 			history.replaceState( null, '', location.pathname + '#devis' );
 		}
 	} )();

@@ -244,6 +244,9 @@ final class N360_Plan {
 			if ( $lignes ) {
 				$l = array_merge( $l, array( '', '## ' . $nom, '' ), $lignes );
 			}
+			if ( 'nc_service' === $type ) {
+				$l = array_merge( $l, N360_Tarifs::pour_llms() );
+			}
 		}
 		return html_entity_decode( implode( "\n", $l ), ENT_QUOTES, 'UTF-8' ) . "\n";
 	}

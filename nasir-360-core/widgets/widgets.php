@@ -145,6 +145,18 @@ final class N360_Widget_Missions extends N360_Widget {
 	}
 }
 
+final class N360_Widget_Tarifs_Tete extends N360_Widget {
+	public function section() {
+		return 'tarifs-tete';
+	}
+}
+
+final class N360_Widget_Tarifs extends N360_Widget {
+	public function section() {
+		return 'tarifs';
+	}
+}
+
 /**
  * Classes à déclarer auprès d'Elementor.
  *
@@ -173,6 +185,8 @@ function n360_classes_widgets() {
 		'N360_Widget_Prestations',
 		'N360_Widget_Voisins',
 		'N360_Widget_Ecrans',
+		'N360_Widget_Tarifs_Tete',
+		'N360_Widget_Tarifs',
 		'N360_Widget_Faq',
 		'N360_Widget_Qr',
 	);
