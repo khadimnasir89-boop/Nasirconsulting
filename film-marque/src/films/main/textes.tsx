@@ -152,13 +152,15 @@ const Logo: React.FC = () => {
     }
   }, [f, t0]);
   if (f < t0 - 3) return null;
+  const avance = 1 + 0.00032 * Math.max(0, f - t0 - 20); // le logo avance encore, très lentement
   const w = 1207 * K;
   const h = 823 * K;
   const front = lerp(-22, 122, smooth(clamp((f - t0 - 33) / 14)));
   const mask = `linear-gradient(112deg, #000 ${front - 14}%, transparent ${front}%)`;
   const wy = LY + (955 - CY) * K;
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ background: '#F8F9FD' }}>
+     <AbsoluteFill style={{ transform: `scale(${avance})`, transformOrigin: '540px 900px', willChange: 'transform' }}>
       <canvas ref={ref} width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0 }} />
       <div style={{ position: 'absolute', left: 540 - w / 2 - 34, top: LY - h / 2 - 34, width: w + 68, height: h + 68, background: '#F8F9FD', WebkitMaskImage: mask, maskImage: mask }}>
         <Img src={staticFile('brand/nc-mark-alpha.png')} style={{ position: 'absolute', left: 34, top: 34, width: w, height: h }} />
@@ -174,6 +176,7 @@ const Logo: React.FC = () => {
       <RiseLine text="Votre marque a une histoire" at={t0 + 55} gap={3} size={60} color={INK} font={FACE} weight={500} y={1180} />
       <RiseLine text="Racontons-la" at={t0 + 110} size={76} color={CORAIL} font={FACE} weight={600} y={1276} />
       <Url at={t0 + 122} />
+     </AbsoluteFill>
     </AbsoluteFill>
   );
 };

@@ -65,7 +65,7 @@ for b, t, who in CAPS:
         assert mots[i][0] == x, (mots[i], x); w.append(round(mots[i][1] * FPS, 1)); fin = mots[i][2] * FPS; i += 1
     caps.append(dict(a=int(w[0]) - 1, b=b, t=t, who=who, w=w, fin=round(fin, 1)))
 for k, c in enumerate(caps):
-    if c['b'] is None: c['b'] = caps[k + 1]['a'] + 1
+    if c['b'] is None: c['b'] = caps[k + 1]['a'] - 1
 assert i == len(mots)
 json.dump(dict(caps=caps, bouche=[round(float(x), 2) for x in g]), open('src/films/main/voix.json', 'w'), ensure_ascii=False)
 for c in caps: print(c['a'], c['b'], round((c['b'] - c['a']) / 30, 2), 's', c['t'])
