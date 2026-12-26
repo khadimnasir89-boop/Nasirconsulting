@@ -307,8 +307,8 @@ const shoot = (g: CanvasRenderingContext2D, w: World, f: number, pw: number, ph:
     const o = bloom(f);
     w.big.set(Math.max(0, o));
     w.big.root.visible = o > 0.01;
-    w.big.root.scale.multiplyScalar(1.55);
-    w.big.root.position.set(0, 0.95, 0);
+    w.big.root.scale.multiplyScalar(1.4);
+    w.big.root.position.set(0, 1.22, 0);
     w.big.root.rotation.set(-0.3 + 0.05 * Math.sin(f / 18), 0.18 * Math.sin(f / 23), (f - T.claim) * 0.004 + (1 - clamp(o)) * 1.4);
     w.small.forEach((q, i) => {
       const k = clamp((f - T.claim + 8) / 14) * (1 - clamp((f - T.lockup + 12) / 9));

@@ -200,8 +200,8 @@ export const Textes: React.FC = () => {
       {CAPS.map((c) => (f >= c.a - 2 && f < c.b ? <Line key={c.a} t={c.t} a={c.a} b={c.b} ink={serre(c.a) ? INK : '#fff'} y={serre(c.a) ? 1486 : Y} /> : null))}
       {f >= T.rideau && f < T.claim && (
         <>
-          <Line t="C'est le même bissap." a={T.rideau + 14} b={T.rideau + 54} ink="#fff" />
-          <Line t="Il a juste une histoire." a={T.rideau + 56} b={T.plonge - 1} ink="#fff" />
+          <Line t="C'est le même bissap." a={T.rideau + 8} b={T.rideau + 43} ink="#fff" />
+          <Line t="Il a juste une histoire." a={T.rideau + 45} b={T.plonge - 11} ink="#fff" />
         </>
       )}
       <Agence />

@@ -40,4 +40,4 @@ En une phrase : son bissap était comme partout, jusqu'à ce qu'on lui donne une
 | 1150-1239 | statement | « Ne vendez pas un produit » « Vendez une émotion » | le rouge se referme en disque |
 | 1240-1379 | object | le disque devient l'arc du logo, le « n » se trace | fin |
 
-**Image affiche :** la vendeuse devant le mur de bouteilles (image 1090).
+**Image affiche :** la vendeuse devant le mur de bouteilles (image 1112).

@@ -195,7 +195,8 @@ export const stateAt = (f: number): State => {
     const back = settle(f, T.retour - 6, 6.5);
     const near = follow(f, [[0, 0], [T.histoire - 8, 0.3, 9], [T.nom - 2, 0.95, 8], [T.visage - 4, 0.42, 8], [T.voix - 6, 0, 8]]);
     const sideX = follow(f, [[0, 0], [T.histoire, -0.9, 14], [T.nom, 0.35, 12], [T.visage, -0.5, 12], [T.voix, 0.35, 12]]);
-    const c2: V3 = [BX + sideX, lerp(2.7, 1.9, near), lerp(11.4, 7.4, near)];
+    const avance = 0.75 * clamp((f - T.papier - 8) / 56) * (1 - settle(f, T.histoire + 6, 10)); // devant le logo, on approche encore
+    const c2: V3 = [BX + sideX, lerp(2.7, 1.9, near), lerp(11.4, 7.4, near) - avance];
     const a2: V3 = [BX + follow(f, [[0, 0], [T.voix - 6, 0.58, 8]]), follow(f, [[0, 1.55], [T.histoire - 8, 0.78, 7], [T.nom - 6, 0.42, 8], [T.visage - 4, 0.8, 8], [T.voix - 6, 0.84, 8]]), 0.2];
     cam = v(v(s.cam, c2, g), A1[0], back);
     aim = v(v(aim, a2, g), level(A1[0], A1[1], fov), back);
