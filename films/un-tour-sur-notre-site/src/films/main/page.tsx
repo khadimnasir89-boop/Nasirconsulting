@@ -17,7 +17,7 @@ export const Relais: React.FC<{ f: number; etats: readonly { at: number; t: stri
   const p = i === 0 ? 1 : approach(f, etats[i].at - 0.5, demi);
   return (
     <i style={{ fontStyle: 'normal', display: 'grid', overflow: 'hidden', height: h, ...style }}>
-      {p < 0.995 && <i style={{ fontStyle: 'normal', gridArea: '1/1', transform: `translateY(${-h * p}px)` }}>{etats[i - 1].t}</i>}
+      {p < 0.995 && <i style={{ fontStyle: 'normal', gridArea: '1/1', transform: `translateY(${-1.16 * h * p}px)` }}>{etats[i - 1].t}</i>}
       <i style={{ fontStyle: 'normal', gridArea: '1/1', transform: `translateY(${h * (1 - p)}px)` }}>{etats[i].t}</i>
     </i>
   );
