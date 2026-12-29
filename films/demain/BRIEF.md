@@ -12,4 +12,4 @@
 - Marque : bleu #2D3A8C, corail #E8453C, logo officiel sur blanc. Archivo (titres du site) et Manrope.
 - Interdits : chiffre, prix, avis ou promesse inventés ; « premier sur Google » ; marque tierce ; lettrage religieux sur le car.
 - Format : 1080 x 1920, 24 images par seconde, 1080 images. Zone sûre : 80 px à gauche, 140 à droite, 220 en haut, 400 en bas.
-- Moyens : tout est modélisé, rendu et composé ici, sans crédit. Pas de voix (la voix « Elaj » demande un accord de dépense).
+- Moyens : tout est modélisé, rendu et composé ici, sans crédit. Deux versions : avec la voix enregistrée par Elhadji, et sans voix.

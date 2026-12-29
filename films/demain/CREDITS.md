@@ -8,4 +8,5 @@
 - **Logo :** logo officiel de Nasir Consulting, sur fond blanc.
 - **Polices :** Archivo et Manrope (celles du site), Shrikhand et Lilita One pour les lettres du car. Licence SIL Open Font.
 - **Musique :** composition originale (`audio/compose.py`). Cordes, chœur, cor, flûte, marimba, harpe : banque FluidR3 GM (MIT). Kora, tama, tambours, nappes et basse : synthétisés ici.
+- **Voix :** enregistrée par Elhadji. L'enregistrement n'est pas dans ce dépôt public ; le calage et le mixage sont dans `audio/voix.py`.
 - **Bruitages :** synthétisés ici ; mer, grillons, vent, clavier, porte et déclics faits avec earshot (MIT, sons calculés, sans enregistrement).

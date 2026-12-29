@@ -9,7 +9,7 @@ Tout est calculé ici, sans carte graphique : moteur OpenGL logiciel (Mesa llvmp
 - `assets/` : les modèles : `ville.py` (tours), `car.py`, `objets.py` (pirogues, navettes, phare), `terrains.py` (désert, savane, Terre), `tissu.py` (robe, Blender).
 - `art/peinture.py` : les peintures du car. Pour un client, changer « VOTRE MARQUE » ici et dans `voiture.py` (`bandeau`).
 - `plans.py` : la mise en scène, une classe par plan (A à J). `textes.py` : textes, barre de recherche, logo, carton de fin. `montage.py` : assemblage.
-- `audio/compose.py` : musique et bruitages. `POST.md` : textes de publication. `CREDITS.md` : licences.
+- `audio/compose.py` : musique et bruitages. `audio/voix.py` : pose la voix, phrase par phrase, et baisse la musique dessous. `POST.md` : textes de publication. `CREDITS.md` : licences.
 
 ## Refaire le film
 
