@@ -96,7 +96,7 @@
 .star { position: relative; display: block; width: 100%; aspect-ratio: 5 / 4; border-radius: var(--round); overflow: hidden; color: #fff; text-align: left; background: var(--ink); }
 .star img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .star::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 14 30 / .88), rgb(12 14 30 / .45) 30%, transparent 60%); }
-.star > span { position: absolute; z-index: 1; inset: auto 1.1rem 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.star > span { position: absolute; z-index: 1; inset: auto 1.1rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
 .star strong { font-size: 1.375rem; font-weight: 750; line-height: 1.1; }
 .star-price { font-weight: 650; }
 .star:focus-visible { outline-offset: -5px; outline-color: #fff; }
@@ -221,6 +221,7 @@ dialog.sheet[open] { animation: rise .45s var(--ease); }
 	.rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
 	.rows .dish:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
 	.stars ul { gap: 1.25rem; }
+	.stars li { flex-basis: min(80%, max(17rem, (100% - 2.5rem) / 3)); }
 }
 @media (min-width: 60rem) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
