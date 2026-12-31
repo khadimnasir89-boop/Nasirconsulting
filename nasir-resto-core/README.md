@@ -8,6 +8,16 @@ Elle contient tout le métier : restaurants, menus, tables, commandes, paiements
 - **Le restaurant** reçoit les commandes avec une sonnerie, les fait avancer, encaisse, et gère son menu, ses prix, ses tables et ses QR codes.
 - **Vous** créez les restaurants et leurs accès depuis l'administration WordPress.
 
+## Nouveautés de la version 2.1
+
+- Menu du client en photos : couverture du restaurant, plats conseillés, fiche de chaque plat, recherche.
+- Suivi en plein écran, dans la couleur de l'étape en cours.
+- Espace restaurant redessiné pour ordinateur, tablette et téléphone, avec un écran Cuisine sur fond noir.
+- Caisse avec les commandes par heure et les plats les plus commandés.
+- Nouvelles cartes QR à imprimer. Les cartes déjà imprimées restent valables.
+
+**Mise à jour depuis la version 2.0** : sauvegardez le site, téléversez le nouveau ZIP et choisissez « Remplacer ». Les restaurants, menus, commandes, accès et QR codes sont conservés. Dans chaque restaurant, ajoutez ensuite une photo de couverture (Réglages), les photos des plats et les plats conseillés (Menu).
+
 ## Installer
 
 1. Si vous utilisez Elementor, installez-le et activez-le d'abord. Il est facultatif.
@@ -37,7 +47,7 @@ Les écrans de commande (menu du client, suivi, espace restaurant, cartes à imp
 Pour placer une section ailleurs :
 
 - **Elementor** : les widgets sont dans la catégorie « Nasir Resto » ;
-- **éditeur WordPress** : le code court `[nresto_section nom="paiement" titre="Payer à table"]`. Noms possibles : `accueil`, `client`, `gerant`, `carte`, `paiement`, `essai`, `questions`, `contact`.
+- **éditeur WordPress** : le code court `[nresto_section nom="paiement" titre="Payer à table"]`. Noms possibles : `accueil`, `client`, `simulateur`, `gerant`, `cuisine`, `carte`, `tables`, `paiement`, `caisse`, `essai`, `questions`, `contact`.
 
 ## Créer un restaurant
 
@@ -59,10 +69,10 @@ Adresse : `https://votre-site/espace-restaurant/`
 | --- | --- |
 | Commandes | Recevoir, envoyer en cuisine, servir, encaisser. À garder ouvert sur la tablette du comptoir. |
 | Cuisine | Les plats à préparer, en grand, le plus ancien en premier. Pour un second écran. |
-| Menu | Catégories, plats, prix, photos, ordre, « Épuisé » en un geste. |
+| Menu | Catégories, plats, prix, photos, plats conseillés, ordre, « Épuisé » en un geste. |
 | Tables et QR | Ajouter des tables, imprimer les cartes (quatre par feuille A4), changer un code. |
-| Caisse | Total du jour par moyen de paiement et liste des commandes. |
-| Réglages | Nom, logo, couleur, moyens de paiement, mot de passe. |
+| Caisse | Total du jour par moyen de paiement, commandes par heure, plats les plus commandés et liste des commandes. |
+| Réglages | Nom, logo, photo de couverture, couleur, moyens de paiement, mot de passe. |
 
 À l'ouverture, appuyez une fois sur la bande jaune : le navigateur a besoin de ce geste pour autoriser la sonnerie.
 

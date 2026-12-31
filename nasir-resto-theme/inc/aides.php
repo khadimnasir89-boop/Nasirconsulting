@@ -73,15 +73,20 @@ function nrt_default_menu() {
 	echo '</ul>';
 }
 
-/** Capture d'écran de l'application, avec une version pour téléphone si elle existe. */
-function nrt_shot( $name, $alt, $width, $height, $phone = array() ) {
+/** Capture d'écran de l'application, avec une version pour téléphone si elle existe. $first : visible dès l'ouverture de la page. */
+function nrt_shot( $name, $alt, $width, $height, $phone = array(), $first = false ) {
 	$base = get_template_directory_uri() . '/assets/img/';
 	echo '<picture>';
 	if ( $phone ) {
 		printf( '<source media="(max-width: 47.99rem)" srcset="%s" width="%d" height="%d">', esc_url( $base . $phone[0] ), (int) $phone[1], (int) $phone[2] );
 	}
-	printf( '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">', esc_url( $base . $name ), esc_attr( $alt ), (int) $width, (int) $height );
+	printf( '<img src="%s" alt="%s" width="%d" height="%d"%s decoding="async">', esc_url( $base . $name ), esc_attr( $alt ), (int) $width, (int) $height, $first ? '' : ' loading="lazy"' );
 	echo '</picture>';
+}
+
+/** Photo de fond, sans information : ignorée par les lecteurs d'écran. */
+function nrt_photo( $name, $width, $height ) {
+	printf( '<img src="%s" alt="" width="%d" height="%d" decoding="async">', esc_url( get_template_directory_uri() . '/assets/img/' . $name ), (int) $width, (int) $height );
 }
 
 /** Image choisie par l'administrateur pour une section. Renvoie false si aucune. */

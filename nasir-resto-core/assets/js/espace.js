@@ -33,7 +33,7 @@
 	function dialog( title, content ) {
 		var box = $( 'box' );
 		function close() { box.close(); }
-		N.fill( box, el( 'h2', {}, title ), content( close ) );
+		N.fill( box, el( 'div', { 'class': 'box-head' }, el( 'h2', {}, title ), el( 'button', { type: 'button', 'class': 'btn-icon', 'aria-label': 'Fermer', onclick: close }, N.icon( 'close' ) ) ), content( close ) );
 		box.showModal();
 	}
 	$( 'box' ).addEventListener( 'click', function ( e ) { if ( e.target === $( 'box' ) ) { $( 'box' ).close(); } } );
@@ -113,7 +113,7 @@
 		var same = board.orders.filter( function ( x ) { return x.table === o.table && x.payment !== 'paid'; } );
 		dialog( 'Encaisser, ' + o.table, function ( close ) {
 			var checks = same.map( function ( x ) { var c = check( 'Commande ' + x.number + ', ' + N.money( x.total ), true ); c.order = x; c.input.addEventListener( 'change', total ); return c; } );
-			var sum = el( 'p', { 'class': 'num', style: { 'font-size': '1.75rem', 'font-weight': '800' } } );
+			var sum = el( 'p', { 'class': 'num sum-big' } );
 			function chosen() { return checks.filter( function ( c ) { return c.input.checked; } ).map( function ( c ) { return c.order; } ); }
 			function total() { sum.textContent = N.money( chosen().reduce( function ( n, x ) { return n + x.total; }, 0 ) ); }
 			total();
@@ -126,35 +126,38 @@
 						var ids = chosen().map( function ( x ) { return x.id; } );
 						if ( ! ids.length ) { return; }
 						act( b, function () { return call( 'orders/collect', { ids: ids, operator: op } ).then( function () { close(); toast( 'Paiement enregistré.' ); return load(); } ); } );
-					} }, opLabel( op ) );
+					} }, N.opMark( op ), opLabel( op ) );
+					b.dataset.op = op;
 					return b;
 				} ) ),
-				el( 'button', { type: 'button', 'class': 'btn btn-plain', onclick: close }, 'Fermer' ) );
+				null );
 		} );
 	}
 
+	var limits = { 'new': 5, kitchen: 25, ready: 5, served: 60 };
 	function ticket( o, kitchen ) {
 		var min = minutes( o ), step = next[ o.status ];
-		var late = min >= ( { 'new': 5, kitchen: 25, ready: 5, served: 60 } )[ o.status ];
+		var late = min >= limits[ o.status ];
 		var node = el( 'li', { 'class': 'ticket' + ( known && ! known[ o.id + o.status ] ? ' fresh' : '' ) },
+			el( 'span', { 'class': 'pace' + ( late ? ' late' : '' ), 'aria-hidden': 'true', style: { '--done': Math.min( 100, 6 + 94 * min / limits[ o.status ] ) + '%' } } ),
 			el( 'header', {},
 				el( 'div', {}, el( 'h3', {}, o.table ), el( 'small', {}, 'Commande ' + o.number + ( o.customer ? ', ' + o.customer : '' ) ) ),
-				el( 'span', { 'class': 'age num' + ( late ? ' late' : '' ) }, min + ' min' ) ),
+				el( 'span', { 'class': 'age num' + ( late ? ' late' : '' ) }, N.icon( 'clock' ), min + ' min' ) ),
 			el( 'ul', { 'class': 'food' }, o.lines.map( function ( l ) {
 				return el( 'li', {}, el( 'b', { 'class': 'num' }, l.qty + ' ×' ), el( 'span', {}, l.name, l.note ? [ el( 'br' ), el( 'mark', {}, l.note ) ] : null ) );
 			} ) ),
 			o.note ? el( 'p', {}, el( 'mark', {}, o.note ) ) : null );
 		if ( ! kitchen ) {
 			node.append( el( 'p', { 'class': 'money' }, el( 'span', { 'class': 'num' }, N.money( o.total ) ),
-				o.payment === 'paid' ? el( 'span', { 'class': 'ok' }, 'Payé, ' + opLabel( o.operator ) ) : el( 'span', { 'class': 'no' }, 'À payer' ) ) );
+				o.payment === 'paid' ? el( 'span', { 'class': 'ok' }, N.icon( 'check' ), 'Payé, ' + opLabel( o.operator ) ) : el( 'span', { 'class': 'no' }, 'À payer' ) ) );
 		}
 		if ( step ) {
-			var go = el( 'button', { type: 'button', 'class': 'btn btn-wide go', style: { '--to': 'var(--' + step[ 0 ] + ')', '--on-to': 'var(--on-' + step[ 0 ] + ')' }, onclick: function () { act( go, function () { return move( o, step[ 0 ] ); } ); } }, step[ 1 ] );
+			var go = el( 'button', { type: 'button', 'class': 'btn btn-wide go', style: { '--to': 'var(--' + step[ 0 ] + ')', '--on-to': 'var(--on-' + step[ 0 ] + ')' }, onclick: function () { act( go, function () { return move( o, step[ 0 ] ); } ); } }, N.icon( N.icons[ step[ 0 ] ] ), step[ 1 ] );
 			node.append( go );
 		}
 		if ( ! kitchen ) {
 			if ( o.status === 'served' ) {
-				node.append( el( 'button', { type: 'button', 'class': 'btn btn-wide', onclick: function () { collect( o ); } }, 'Encaisser' ) );
+				node.append( el( 'button', { type: 'button', 'class': 'btn btn-wide', onclick: function () { collect( o ); } }, N.icon( 'cash' ), 'Encaisser' ) );
 			} else {
 				node.append( el( 'footer', {},
 					el( 'button', { type: 'button', 'class': 'text danger', onclick: function () { cancelOrder( o ); } }, o.status === 'new' ? 'Refuser' : 'Annuler' ),
@@ -171,7 +174,7 @@
 				return function ( e ) { act( e.currentTarget, function () { return call( 'payments/' + p.id, { action: action } ).then( function () { toast( text ); return load(); } ); } ); };
 			}
 			var cash = p.route === 'cash';
-			return el( 'li', {},
+			return el( 'li', { 'data-op': p.operator }, N.opMark( p.operator ),
 				el( 'p', {}, el( 'strong', {}, p.table ), cash ? ' veut payer ' : ' dit avoir payé ', el( 'strong', { 'class': 'num' }, N.money( p.amount ) ), cash ? ' en espèces.' : ' par ' + p.label + '.',
 					el( 'br' ), el( 'small', {}, 'À ' + N.time( p.at ) + ( p.ref ? ', référence : ' + p.ref : '' ) + ( cash ? '' : '. Vérifiez votre application avant de confirmer.' ) ) ),
 				el( 'div', { 'class': 'row' },
@@ -180,11 +183,25 @@
 		} ) ) : null;
 	}
 
+	var stage = 'new';
 	function drawBoard() {
-		var cols = [ [ 'new', 'Nouvelles', 'Aucune nouvelle commande' ], [ 'kitchen', 'En cuisine', 'Rien en cuisine' ], [ 'ready', 'Prêtes à servir', 'Rien à servir' ], [ 'served', 'Servies, à encaisser', 'Tout est encaissé' ] ];
-		N.fill( view, el( 'h1', { 'class': 'sr' }, 'Commandes' ), claims(), el( 'div', { 'class': 'board' }, cols.map( function ( c ) {
+		var cols = [ [ 'new', 'Nouvelles', 'Aucune nouvelle commande', 'Reçues' ], [ 'kitchen', 'En cuisine', 'Rien en cuisine', 'Cuisine' ], [ 'ready', 'Prêtes à servir', 'Rien à servir', 'Prêtes' ], [ 'served', 'À encaisser', 'Tout est encaissé', 'Servies' ] ];
+		var due = by( 'served' ).filter( function ( o ) { return o.payment !== 'paid'; } ).reduce( function ( n, o ) { return n + o.total; }, 0 ), t = board.today;
+		N.fill( view, el( 'div', { 'class': 'board-head' }, el( 'h1', {}, 'Commandes' ), t ? el( 'dl', { 'class': 'today' },
+				el( 'div', {}, el( 'dt', {}, 'Aujourd’hui' ), el( 'dd', { 'class': 'num' }, t.orders + ( t.orders > 1 ? ' commandes' : ' commande' ) ) ),
+				el( 'div', {}, el( 'dt', {}, 'Encaissé' ), el( 'dd', { 'class': 'num' }, N.money( t.received ) ) ),
+				el( 'div', {}, el( 'dt', {}, 'À encaisser' ), el( 'dd', { 'class': 'num' }, N.money( due ) ) ),
+				t.cooking ? el( 'div', {}, el( 'dt', {}, 'En cuisine, en moyenne' ), el( 'dd', { 'class': 'num' }, t.cooking + ' min' ) ) : null ) : null ),
+			claims(),
+			// Sur téléphone, une étape à la fois.
+			el( 'div', { 'class': 'stages', role: 'group', 'aria-label': 'Étape affichée' }, cols.map( function ( c ) {
+				var b = el( 'button', { type: 'button', 'aria-pressed': String( c[ 0 ] === stage ), onclick: function () { stage = c[ 0 ]; drawBoard(); } }, el( 'b', { 'class': 'num' }, String( by( c[ 0 ] ).length ) ), c[ 3 ] );
+				N.paint( b, c[ 0 ] );
+				return b;
+			} ) ),
+			el( 'div', { 'class': 'board', 'data-stage': stage }, cols.map( function ( c ) {
 			var list = by( c[ 0 ] );
-			var col = el( 'section', { 'class': 'col' }, el( 'h2', {}, c[ 1 ], el( 'span', { 'class': 'num' }, String( list.length ) ) ),
+			var col = el( 'section', { 'class': 'col', 'data-stage': c[ 0 ] }, el( 'h2', {}, N.icon( N.icons[ c[ 0 ] ] ), c[ 1 ], el( 'span', { 'class': 'num' }, String( list.length ) ) ),
 				list.length ? el( 'ul', { 'class': 'tickets' }, list.map( function ( o ) { return ticket( o ); } ) ) : el( 'p', {}, c[ 2 ] ) );
 			N.paint( col, c[ 0 ] );
 			return col;
@@ -192,9 +209,9 @@
 	}
 	function drawKitchen() {
 		var list = by( 'kitchen' ).sort( function ( a, b ) { return a.at.kitchen - b.at.kitchen; } );
-		N.fill( view, el( 'h1', { 'class': 'sr' }, 'Cuisine' ), list.length
+		N.fill( view, el( 'div', { 'class': 'board-head' }, el( 'h1', {}, 'Cuisine' ), list.length ? el( 'p', { 'class': 'queue' }, list.length + ( list.length > 1 ? ' commandes à préparer, la plus ancienne en premier' : ' commande à préparer' ) ) : null ), list.length
 			? el( 'ul', { 'class': 'kitchen' }, list.map( function ( o ) { return ticket( o, true ); } ) )
-			: el( 'div', { 'class': 'blank' }, el( 'strong', {}, 'Rien à préparer' ), 'Les commandes envoyées en cuisine s’affichent ici, la plus ancienne en premier.' ) );
+			: el( 'div', { 'class': 'blank' }, N.icon( 'flame' ), el( 'strong', {}, 'Rien à préparer' ), 'Les commandes envoyées en cuisine s’affichent ici, la plus ancienne en premier.' ) );
 	}
 
 	function load() {
@@ -268,7 +285,7 @@
 			return call( 'images', data );
 		} );
 	}
-	function photo( id, url, max, label ) {
+	function photo( id, url, max, label, wide ) {
 		var state = { id: id || 0 }, frame = el( 'div' ), note = el( 'small', { 'class': 'hint' } );
 		var pick = el( 'input', { type: 'file', accept: 'image/*', 'class': 'sr', onchange: function () {
 			var file = pick.files[ 0 ];
@@ -277,9 +294,9 @@
 			state.busy = upload( file, max ).then( function ( d ) { state.id = d.id; show( d.url ); note.textContent = ''; }, function ( e ) { note.textContent = e.message; } );
 		} } );
 		var remove = el( 'button', { type: 'button', 'class': 'text', onclick: function () { state.id = 0; show( '' ); } }, 'Retirer' );
-		function show( src ) { N.fill( frame, src ? el( 'img', { src: src, alt: '' } ) : el( 'div', { 'class': 'none' } ) ); remove.hidden = ! src; }
+		function show( src ) { N.fill( frame, src ? el( 'img', { src: src, alt: '' } ) : el( 'div', { 'class': 'none' }, N.icon( 'camera' ) ) ); remove.hidden = ! src; }
 		show( url );
-		state.node = el( 'div', { 'class': 'photo' }, frame, el( 'div', {}, el( 'label', { 'class': 'btn btn-line small' }, pick, label || 'Choisir une photo' ), remove, el( 'div', {}, note ) ) );
+		state.node = el( 'div', { 'class': 'photo' + ( wide ? ' wide' : '' ) }, frame, el( 'div', {}, el( 'label', { 'class': 'btn btn-line small' }, pick, label || 'Choisir une photo' ), remove, el( 'div', {}, note ) ) );
 		return state;
 	}
 
@@ -290,8 +307,8 @@
 		return ids;
 	}
 	function arrows( list, i, type, name, reload ) {
-		return [ [ -1, '↑', 'Monter ' ], [ 1, '↓', 'Descendre ' ] ].map( function ( a ) {
-			return el( 'button', { type: 'button', 'class': 'move', 'aria-label': a[ 2 ] + name, disabled: i + a[ 0 ] < 0 || i + a[ 0 ] >= list.length, onclick: function () { call( 'reorder', { type: type, ids: moved( list, i, a[ 0 ] ) } ).then( reload, oops ); } }, a[ 1 ] );
+		return [ [ -1, 'up', 'Monter ' ], [ 1, 'down', 'Descendre ' ] ].map( function ( a ) {
+			return el( 'button', { type: 'button', 'class': 'btn-icon move', 'aria-label': a[ 2 ] + name, disabled: i + a[ 0 ] < 0 || i + a[ 0 ] >= list.length, onclick: function () { call( 'reorder', { type: type, ids: moved( list, i, a[ 0 ] ) } ).then( reload, oops ); } }, N.icon( a[ 1 ] ) );
 		} );
 	}
 
@@ -312,11 +329,11 @@
 			var desc = input( item && item.description, { maxlength: '400', rows: '3', placeholder: 'Ingrédients, accompagnement, contenance…' } );
 			var cat = el( 'select', { 'class': 'input' }, cats.map( function ( c ) { return el( 'option', { value: String( c.id ) }, c.name ); } ) );
 			cat.value = String( item ? item.category_id : catId );
-			var pic = photo( item && item.image_id, item && item.image, 1200 );
+			var pic = photo( item && item.image_id, item && item.image, 1200 ), star = check( 'Mettre en avant en haut du menu (il faut une photo)', item && item.featured );
 			return el( 'div', { 'class': 'form' },
-				form( [ field( 'Nom du plat', name ), el( 'div', { 'class': 'two' }, field( 'Prix en FCFA', price ), field( 'Catégorie', cat ) ), field( 'Description', desc ), pic.node ], 'Enregistrer le plat', function () {
+				form( [ field( 'Nom du plat', name ), el( 'div', { 'class': 'two' }, field( 'Prix en FCFA', price ), field( 'Catégorie', cat ) ), field( 'Description', desc ), pic.node, star.node ], 'Enregistrer le plat', function () {
 					return Promise.resolve( pic.busy ).then( function () {
-						return call( 'items', { id: item ? item.id : 0, name: name.value, price: price.value, description: desc.value, category_id: Number( cat.value ), image_id: pic.id } );
+						return call( 'items', { id: item ? item.id : 0, name: name.value, price: price.value, description: desc.value, category_id: Number( cat.value ), image_id: pic.id, featured: star.input.checked } );
 					} ).then( function () { close(); toast( 'Plat enregistré. Le menu des clients est à jour.' ); return drawMenu(); } );
 				}, close ),
 				item ? el( 'button', { type: 'button', 'class': 'text danger', onclick: function () {
@@ -325,27 +342,42 @@
 				} }, 'Supprimer le plat' ) : null );
 		} );
 	}
+	function plain( t ) { return t.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /œ/g, 'oe' ).toLowerCase(); }
+	var wanted = '';
+	function filterMenu() {
+		var hits = 0;
+		view.querySelectorAll( '.cat' ).forEach( function ( s ) {
+			var some = ! wanted;
+			s.querySelectorAll( '.dish-row' ).forEach( function ( li ) { li.hidden = li.dataset.find.indexOf( plain( wanted.trim() ) ) < 0; if ( ! li.hidden ) { some = true; } } );
+			s.hidden = ! some;
+			hits += some;
+		} );
+		if ( $( 'no-dish' ) ) { $( 'no-dish' ).hidden = hits > 0 || ! wanted; }
+	}
 	function drawMenu() {
 		return call( 'menu' ).then( function ( cats ) {
 			if ( page !== 'menu' ) { return; }
+			var find = input( wanted, { type: 'search', placeholder: 'Chercher un plat', 'aria-label': 'Chercher un plat', 'class': 'input find', oninput: function () { wanted = find.value; filterMenu(); } } );
 			N.fill( view, el( 'div', { 'class': 'page' },
-				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Menu' ), el( 'button', { type: 'button', 'class': 'btn', onclick: function () { editCategory(); } }, 'Ajouter une catégorie' ) ),
-				cats.length ? null : el( 'div', { 'class': 'blank' }, el( 'strong', {}, 'Votre menu est vide' ), 'Commencez par une catégorie, par exemple « Plats », puis ajoutez vos plats dedans.' ),
+				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Menu' ), el( 'div', { 'class': 'row' }, find, el( 'button', { type: 'button', 'class': 'btn', onclick: function () { editCategory(); } }, N.icon( 'plus' ), 'Ajouter une catégorie' ) ) ),
+				el( 'p', { id: 'no-dish', 'class': 'blank', role: 'status', hidden: true }, 'Aucun plat ne correspond.' ),
+				cats.length ? null : el( 'div', { 'class': 'blank' }, N.icon( 'menu' ), el( 'strong', {}, 'Votre menu est vide' ), 'Commencez par une catégorie, par exemple « Plats », puis ajoutez vos plats dedans.' ),
 				cats.map( function ( c, i ) {
-					return el( 'section', { 'class': 'panel' },
+					return el( 'section', { 'class': 'panel cat' },
 						el( 'div', { 'class': 'panel-head' }, el( 'h2', {}, c.name ), el( 'div', { 'class': 'row' }, arrows( cats, i, 'categories', c.name, drawMenu ),
 							el( 'button', { type: 'button', 'class': 'text', onclick: function () { editCategory( c ); } }, 'Renommer' ),
-							el( 'button', { type: 'button', 'class': 'btn small', onclick: function () { editItem( null, cats, c.id ); } }, 'Ajouter un plat' ) ) ),
-						el( 'ul', {}, c.items.map( function ( it, k ) {
-							return el( 'li', { 'class': 'dish-row' + ( it.available ? '' : ' off' ) },
-								it.image ? el( 'img', { 'class': 'pic', src: it.image, alt: '', loading: 'lazy' } ) : el( 'span', { 'class': 'pic' } ),
-								el( 'div', {}, el( 'strong', {}, it.name ), el( 'span', { 'class': 'num' }, N.money( it.price ) ) ),
+							el( 'button', { type: 'button', 'class': 'btn small', onclick: function () { editItem( null, cats, c.id ); } }, N.icon( 'plus' ), 'Ajouter un plat' ) ) ),
+						c.items.length ? el( 'ul', { 'class': 'dish-list' }, c.items.map( function ( it, k ) {
+							return el( 'li', { 'class': 'dish-row' + ( it.available ? '' : ' off' ), 'data-find': plain( it.name ) },
+								it.image ? el( 'img', { 'class': 'pic', src: it.image, alt: '', loading: 'lazy' } ) : el( 'span', { 'class': 'pic' }, N.icon( 'camera' ) ),
+								el( 'div', { 'class': 'dish-what' }, el( 'strong', {}, it.name ), el( 'span', { 'class': 'num' }, N.money( it.price ) ), it.featured ? el( 'span', { 'class': 'starred' }, N.icon( 'star' ), 'En avant' ) : null ),
+								toggle( it.available, [ 'Disponible', 'Épuisé' ], function () { call( 'items', { id: it.id, available: ! it.available } ).then( drawMenu, oops ); } ),
 								el( 'div', { 'class': 'row' },
-									toggle( it.available, [ 'Disponible', 'Épuisé' ], function () { call( 'items', { id: it.id, available: ! it.available } ).then( drawMenu, oops ); } ),
 									arrows( c.items, k, 'items', it.name, drawMenu ),
-									el( 'button', { type: 'button', 'class': 'btn btn-line small', onclick: function () { editItem( it, cats ); } }, 'Modifier' ) ) );
-						} ) ) );
+									el( 'button', { type: 'button', 'class': 'btn btn-line small', 'aria-label': 'Modifier ' + it.name, onclick: function () { editItem( it, cats ); } }, N.icon( 'edit' ), 'Modifier' ) ) );
+						} ) ) : el( 'p', { 'class': 'hint' }, 'Aucun plat dans cette catégorie.' ) );
 				} ) ) );
+			filterMenu();
 		} ).catch( oops );
 	}
 
@@ -366,43 +398,90 @@
 		g.fillText( table.name, c.width / 2, c.width + 40, c.width - 80 );
 		el( 'a', { href: c.toDataURL( 'image/png' ), download: 'QR ' + table.name + '.png' } ).click();
 	}
+	function tableQr( table ) {
+		var qr = window.qrcode( 0, 'Q' ), box = el( 'div', { 'class': 'mini-qr', 'aria-hidden': 'true' } );
+		qr.addData( table.url );
+		qr.make();
+		box.innerHTML = qr.createSvgTag( { cellSize: 4, margin: 0, scalable: true } );
+		return box;
+	}
+	function tableBox( t, send ) {
+		dialog( t.name, function ( close ) {
+			function item( icon, text, run, css ) { return el( 'button', { type: 'button', 'class': 'btn btn-line' + ( css || '' ), onclick: function () { close(); run(); } }, N.icon( icon ), text ); }
+			return el( 'div', { 'class': 'picks' },
+				el( 'a', { 'class': 'btn btn-line', href: t.url, target: '_blank' }, N.icon( 'eye' ), 'Voir le menu du client' ),
+				item( 'save', 'Télécharger l’image du QR code', function () { savePng( t ); } ),
+				item( 'edit', 'Renommer', function () {
+					dialog( 'Renommer', function ( done ) {
+						var name = input( t.name, { maxlength: '60', required: true } );
+						return form( [ field( 'Nom de la table', name, 'Exemple : Terrasse 3. Le QR code reste le même, réimprimez la carte pour afficher le nouveau nom.' ) ], 'Enregistrer', function () { return call( 'tables', { action: 'rename', id: t.id, name: name.value } ).then( function () { done(); return drawTables(); } ); }, done );
+					} );
+				} ),
+				item( 'qr', 'Changer le QR code', function () { confirmBox( 'Changer le QR code de ' + t.name + ' ?', 'Utile si des commandes arrivent sans client à la table. L’ancienne carte ne fonctionnera plus : il faudra imprimer la nouvelle.', 'Changer le QR code', function () { send( { action: 'renew', id: t.id } ); } ); } ),
+				item( 'close', 'Supprimer la table', function () { confirmBox( 'Supprimer ' + t.name + ' ?', 'Son QR code imprimé ne fonctionnera plus. Les commandes passées restent dans la caisse.', 'Supprimer', function () { send( { action: 'delete', id: t.id } ); } ); }, ' danger' ) );
+		} );
+	}
 	function drawTables() {
 		return call( 'tables' ).then( function ( list ) {
 			if ( page !== 'tables' ) { return; }
 			var count = input( 1, { type: 'number', min: '1', max: '100', 'class': 'input count', 'aria-label': 'Nombre de tables à ajouter' } );
 			function send( body ) { return call( 'tables', body ).then( drawTables, oops ); }
 			N.fill( view, el( 'div', { 'class': 'page' },
-				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Tables et QR codes' ), list.length ? el( 'a', { 'class': 'btn', href: C.print, target: '_blank' }, 'Imprimer tous les QR codes' ) : null ),
-				el( 'form', { 'class': 'panel row', onsubmit: function ( e ) { e.preventDefault(); send( { action: 'add', count: Number( count.value ) } ); } }, el( 'strong', {}, 'Nombre de tables à ajouter' ), count, el( 'button', { 'class': 'btn btn-line small' }, 'Ajouter' ) ),
-				list.length ? el( 'ul', { 'class': 'panel' }, list.map( function ( t ) {
-					return el( 'li', { 'class': 'table-row' }, el( 'strong', {}, t.name ),
-						el( 'a', { 'class': 'btn btn-line small', href: C.print + ( C.print.indexOf( '?' ) > -1 ? '&' : '?' ) + 'table=' + t.id, target: '_blank' }, 'Imprimer' ),
-						el( 'button', { type: 'button', 'class': 'btn btn-line small', onclick: function () { savePng( t ); } }, 'Image du QR' ),
-						el( 'a', { 'class': 'text', href: t.url, target: '_blank', style: { display: 'inline-flex', 'align-items': 'center' } }, 'Voir' ),
-						el( 'button', { type: 'button', 'class': 'text', onclick: function () {
-							dialog( 'Renommer', function ( close ) {
-								var name = input( t.name, { maxlength: '60', required: true } );
-								return form( [ field( 'Nom de la table', name, 'Exemple : Terrasse 3. Le QR code reste le même, réimprimez la carte pour afficher le nouveau nom.' ) ], 'Enregistrer', function () { return call( 'tables', { action: 'rename', id: t.id, name: name.value } ).then( function () { close(); return drawTables(); } ); }, close );
-							} );
-						} }, 'Renommer' ),
-						el( 'button', { type: 'button', 'class': 'text', onclick: function () { confirmBox( 'Changer le QR code de ' + t.name + ' ?', 'Utile si des commandes arrivent sans client à la table. L’ancienne carte ne fonctionnera plus : il faudra imprimer la nouvelle.', 'Changer le QR code', function () { send( { action: 'renew', id: t.id } ); } ); } }, 'Changer le code' ),
-						el( 'button', { type: 'button', 'class': 'text danger', onclick: function () { confirmBox( 'Supprimer ' + t.name + ' ?', 'Son QR code imprimé ne fonctionnera plus. Les commandes passées restent dans la caisse.', 'Supprimer', function () { send( { action: 'delete', id: t.id } ); } ); } }, 'Supprimer' ) );
-				} ) ) : el( 'div', { 'class': 'blank' }, el( 'strong', {}, 'Aucune table' ), 'Indiquez combien de tables vous avez. Chacune reçoit son QR code.' ) ) );
+				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Tables et QR codes' ), list.length ? el( 'a', { 'class': 'btn', href: C.print, target: '_blank' }, N.icon( 'print' ), 'Imprimer tous les QR codes' ) : null ),
+				list.length ? el( 'ul', { 'class': 'tables' }, list.map( function ( t ) {
+					var open = board.orders.filter( function ( o ) { return o.table === t.name; } ).sort( function ( a, b ) { return N.steps.indexOf( a.status ) - N.steps.indexOf( b.status ); } )[ 0 ];
+					var state = el( 'span', { 'class': 'state' + ( open ? '' : ' free' ) }, open ? N.words[ open.status ] : 'Libre' );
+					if ( open ) { N.paint( state, open.status ); }
+					return el( 'li', {}, el( 'div', { 'class': 'table-top' }, el( 'h2', {}, t.name ), state ), tableQr( t ),
+						el( 'div', { 'class': 'table-acts' },
+							el( 'a', { 'class': 'btn btn-plain small', href: C.print + ( C.print.indexOf( '?' ) > -1 ? '&' : '?' ) + 'table=' + t.id, target: '_blank', 'aria-label': 'Imprimer le QR code de ' + t.name }, N.icon( 'print' ), 'Imprimer' ),
+							el( 'button', { type: 'button', 'class': 'btn-icon', 'aria-label': 'Autres actions pour ' + t.name, onclick: function () { tableBox( t, send ); } }, N.icon( 'more' ) ) ) );
+				} ) ) : el( 'div', { 'class': 'blank' }, N.icon( 'qr' ), el( 'strong', {}, 'Aucune table' ), 'Indiquez combien de tables vous avez. Chacune reçoit son QR code.' ),
+				el( 'form', { 'class': 'panel row add-tables', onsubmit: function ( e ) { e.preventDefault(); send( { action: 'add', count: Number( count.value ) } ); } }, el( 'strong', {}, 'Nombre de tables à ajouter' ), count, el( 'button', { 'class': 'btn' }, N.icon( 'plus' ), 'Ajouter' ) ) ) );
 		} ).catch( oops );
 	}
 
 	/* ---------- Caisse ---------- */
+	/** Barres horizontales : [ nom, valeur, texte ]. */
+	function bars( rows ) {
+		var max = Math.max.apply( null, rows.map( function ( r ) { return r[ 1 ]; } ) ) || 1;
+		return el( 'dl', { 'class': 'bars' }, rows.map( function ( r ) {
+			return el( 'div', {}, el( 'dt', {}, r[ 0 ] ), el( 'dd', { 'class': 'num' }, r[ 2 ] ), el( 'i', { 'aria-hidden': 'true', style: { width: 100 * r[ 1 ] / max + '%' } } ) );
+		} ) );
+	}
+	function best( orders ) {
+		var n = {};
+		orders.forEach( function ( o ) { o.lines.forEach( function ( l ) { n[ l.name ] = ( n[ l.name ] || 0 ) + l.qty; } ); } );
+		return Object.keys( n ).sort( function ( a, b ) { return n[ b ] - n[ a ]; } ).slice( 0, 5 ).map( function ( k ) { return [ k, n[ k ], String( n[ k ] ) ]; } );
+	}
+	/** Une colonne par heure ; le détail s'affiche au survol, au focus et au toucher. */
+	function hours( orders ) {
+		var n = {}, list = [], h;
+		orders.forEach( function ( o ) { h = new Date( o.at[ 'new' ] * 1000 ).getHours(); n[ h ] = ( n[ h ] || 0 ) + 1; } );
+		var keys = Object.keys( n ).map( Number ), from = Math.min.apply( null, keys ), to = Math.max.apply( null, keys ), max = 0;
+		while ( to - from < 7 ) { if ( from > 0 ) { from--; } if ( to < 23 ) { to++; } }
+		for ( h = from; h <= to; h++ ) { list.push( h ); max = Math.max( max, n[ h ] || 0 ); }
+		var top = list.filter( function ( x ) { return n[ x ] === max; } )[ 0 ];
+		return el( 'ul', { 'class': 'hours' }, list.map( function ( x ) {
+			var c = n[ x ] || 0, text = c + ( c > 1 ? ' commandes' : ' commande' );
+			return el( 'li', { tabindex: '0', 'aria-label': x + ' h : ' + text, 'data-tip': text }, el( 'span', { 'class': 'col-bar' }, x === top ? el( 'b', { 'class': 'num' }, String( c ) ) : null, el( 'i', { style: { height: 100 * c / max + '%' } } ) ), el( 'small', {}, x + ' h' ) );
+		} ) );
+	}
 	function drawDay( date ) {
 		return call( 'day' + ( date ? '?date=' + date : '' ) ).then( function ( d ) {
 			if ( page !== 'caisse' ) { return; }
 			var total = d.received.reduce( function ( n, r ) { return n + r.amount; }, 0 );
+			var sold = d.orders.filter( function ( o ) { return o.status !== 'cancelled'; } );
 			var due = d.orders.filter( function ( o ) { return o.status !== 'cancelled' && o.payment !== 'paid'; } ).reduce( function ( n, o ) { return n + o.total; }, 0 );
 			var pick = input( d.date, { type: 'date', max: d.today, 'aria-label': 'Jour', onchange: function () { drawDay( pick.value ); } } );
 			N.fill( view, el( 'div', { 'class': 'page' },
 				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Caisse' ), el( 'div', {}, pick ) ),
-				el( 'section', { 'class': 'panel till' },
-					el( 'div', {}, el( 'p', {}, 'Encaissé' ), el( 'p', { 'class': 'big num' }, N.money( total ) ), due ? el( 'p', { 'class': 'hint', style: { 'margin-top': '.6rem' } }, 'Reste à encaisser : ' + N.money( due ) ) : null ),
-					d.received.length ? el( 'dl', {}, d.received.map( function ( r ) { return el( 'div', {}, el( 'dt', {}, r.label ), el( 'dd', { 'class': 'num' }, N.money( r.amount ) ) ); } ) ) : el( 'p', { 'class': 'hint' }, 'Aucun paiement ce jour.' ) ),
+				el( 'section', { 'class': 'till' },
+					el( 'div', { 'class': 'till-sum' }, el( 'h2', {}, 'Encaissé' ), el( 'p', { 'class': 'big num' }, N.money( total ) ), el( 'p', {}, sold.length + ( sold.length > 1 ? ' commandes' : ' commande' ) + ( due ? ', ' + N.money( due ) + ' pas encore payés' : '' ) ) ),
+					el( 'div', { 'class': 'panel' }, el( 'h2', {}, 'Moyens de paiement' ), d.received.length ? bars( d.received.map( function ( r ) { return [ r.label, r.amount, N.money( r.amount ) ]; } ) ) : el( 'p', { 'class': 'hint' }, 'Aucun paiement ce jour.' ) ) ),
+				sold.length ? el( 'div', { 'class': 'charts' },
+					el( 'section', { 'class': 'panel' }, el( 'h2', {}, 'Commandes par heure' ), hours( sold ) ),
+					el( 'section', { 'class': 'panel' }, el( 'h2', {}, 'Les plus commandés' ), bars( best( sold ) ) ) ) : null,
 				d.duplicates.length ? el( 'section', { 'class': 'alert' }, d.duplicates.map( function ( x ) { return el( 'p', {}, x.table + ' a payé deux fois : ' + N.money( x.amount ) + ' à rembourser (' + x.label + ( x.ref ? ', ' + x.ref : '' ) + ').' ); } ) ) : null,
 				d.orders.length ? el( 'section', { 'class': 'panel table-wrap' }, el( 'table', { 'class': 'day' },
 					el( 'thead', {}, el( 'tr', {}, el( 'th', {}, 'N°' ), el( 'th', {}, 'Heure' ), el( 'th', {}, 'Table' ), el( 'th', {}, 'Commande' ), el( 'th', {}, 'Étape' ), el( 'th', { 'class': 'right' }, 'Total' ) ) ),
@@ -413,7 +492,7 @@
 							el( 'td', {}, o.lines.map( function ( l ) { return l.qty + ' × ' + l.name; } ).join( ', ' ) ),
 							el( 'td', {}, dot ),
 							el( 'td', { 'class': 'right' }, el( 'span', { 'class': 'num' }, N.money( o.total ) ), el( 'br' ), el( 'small', { 'class': 'hint' }, o.payment === 'paid' ? ( o.status === 'cancelled' ? 'À rembourser' : opLabel( o.operator ) ) : ( o.status === 'cancelled' ? '' : 'À payer' ) ) ) );
-					} ) ) ) ) : el( 'div', { 'class': 'blank' }, el( 'strong', {}, 'Aucune commande ce jour' ) ) ) );
+					} ) ) ) ) : el( 'div', { 'class': 'blank' }, N.icon( 'till' ), el( 'strong', {}, 'Aucune commande ce jour' ) ) ) );
 		} ).catch( oops );
 	}
 
@@ -427,7 +506,7 @@
 			var welcome = input( s.welcome, { maxlength: '160', placeholder: 'Plat du jour : thiof grillé' } );
 			var color = el( 'input', { type: 'color', 'class': 'swatch' } );
 			color.value = s.color.toLowerCase();
-			var logo = photo( s.logo_id, s.logo, 600, 'Choisir un logo' );
+			var logo = photo( s.logo_id, s.logo, 600, 'Choisir un logo' ), cover = photo( s.cover_id, s.cover, 1600, 'Choisir une photo', true );
 
 			var cash = check( 'Espèces, encaissées à table', s.cash );
 			var ops = [ 'wave', 'orange', 'free' ].map( function ( op ) {
@@ -444,13 +523,14 @@
 
 			var cur = input( '', { type: 'password', autocomplete: 'current-password', required: true } ), fresh = input( '', { type: 'password', autocomplete: 'new-password', minlength: '8', required: true } );
 
-			N.fill( view, el( 'div', { 'class': 'page' }, el( 'h1', { 'class': 'sr' }, 'Réglages' ),
+			N.fill( view, el( 'div', { 'class': 'page' }, el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Réglages' ) ),
 				el( 'section', { 'class': 'panel' }, el( 'h2', {}, 'Votre restaurant' ), form( [
 					el( 'div', { 'class': 'two' }, field( 'Nom', name ), field( 'Téléphone', phone ) ), field( 'Adresse', address ),
 					field( 'Message en haut du menu (facultatif)', welcome ),
+					el( 'div', { 'class': 'field' }, el( 'span', {}, 'Photo en haut du menu (facultatif)' ), cover.node ),
 					el( 'div', { 'class': 'two' }, el( 'div', { 'class': 'field' }, el( 'span', {}, 'Logo' ), logo.node ), field( 'Couleur du menu et des QR codes', color ) )
 				], 'Enregistrer', function () {
-					return Promise.resolve( logo.busy ).then( function () { return save( { name: name.value, phone: phone.value, address: address.value, welcome: welcome.value, color: color.value, logo_id: logo.id }, 'Réglages enregistrés.' ); } );
+					return Promise.all( [ logo.busy, cover.busy ] ).then( function () { return save( { name: name.value, phone: phone.value, address: address.value, welcome: welcome.value, color: color.value, logo_id: logo.id, cover_id: cover.id }, 'Réglages enregistrés.' ); } );
 				} ) ),
 
 				el( 'section', { 'class': 'panel' }, el( 'h2', {}, 'Moyens de paiement' ), form( [
@@ -479,8 +559,9 @@
 		var to = location.hash.slice( 1 );
 		page = pages[ to ] ? to : 'commandes';
 		document.querySelectorAll( '#nav a' ).forEach( function ( a ) {
-			if ( a.hash === '#' + page ) { a.setAttribute( 'aria-current', 'page' ); a.scrollIntoView( { inline: 'center', block: 'nearest' } ); } else { a.removeAttribute( 'aria-current' ); }
+			if ( a.hash === '#' + page ) { a.setAttribute( 'aria-current', 'page' ); } else { a.removeAttribute( 'aria-current' ); }
 		} );
+		document.body.dataset.page = page;
 		if ( $( 'box' ).open ) { $( 'box' ).close(); }
 		$( 'toast' ).classList.remove( 'on' );
 		N.fill( view );

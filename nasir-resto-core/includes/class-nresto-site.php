@@ -31,28 +31,46 @@ class NResto_Site {
 	public static function sections() {
 		return array(
 			'accueil'    => array(
-				'label'  => 'Accueil : titre et simulateur',
+				'label'  => 'Accueil',
 				'title'  => 'Vos clients commandent depuis leur table',
 				'text'   => 'Ils scannent le QR code, choisissent leurs plats et suivent leur commande jusqu’au service. Vous recevez tout sur un seul écran.',
 				'button' => 'Demander une démonstration',
+				'image'  => 0,
 			),
 			'client'     => array(
 				'label'  => 'Le téléphone du client',
 				'title'  => 'Tout se passe sur le téléphone du client',
 				'text'   => 'Le menu s’ouvre dans le navigateur. Il n’y a pas d’application à installer.',
-				'points' => "Il choisit | Les plats, les prix et les photos sont à jour. Il peut préciser « sans piment » ou « bien cuit ».\nIl suit | Reçue, en cuisine, prête, servie : son écran change de couleur à chaque étape.\nIl paie | Par mobile money ou en espèces, tout de suite ou à la fin du repas.",
+				'points' => "Il choisit en photo | Il voit vos plats, vos prix et ceux que vous conseillez. Il peut aussi chercher un plat par son nom.\nIl précise | « Sans piment », « bien cuit » : la cuisine lit sa demande sous le nom du plat.\nIl suit sa commande | Reçue, en cuisine, prête, servie. Son écran change de couleur à chaque étape.\nIl paie | Par mobile money ou en espèces, tout de suite ou à la fin du repas.",
+			),
+			'simulateur' => array(
+				'label' => 'Le simulateur',
+				'title' => 'Faites avancer une commande',
+				'text'  => 'Vous êtes au comptoir. Appuyez sur le bouton du ticket et regardez le téléphone du client.',
 			),
 			'gerant'     => array(
 				'label'  => 'L’écran du restaurant',
 				'title'  => 'Le restaurant voit toutes ses tables sur un écran',
-				'text'   => 'Une tablette au comptoir suffit. Ajoutez un second écran en cuisine si vous voulez.',
-				'points' => "Une sonnerie à chaque commande | La table, les plats et les précisions du client s’affichent aussitôt.\nUn bouton par étape | Envoyer en cuisine, commande prête, servie à table. Le client le voit en même temps.\nLa caisse du jour | Le total encaissé, en espèces et par mobile money.",
+				'text'   => 'Une tablette au comptoir suffit.',
+				'points' => "Une sonnerie à chaque commande | La table, les plats et les précisions du client s’affichent aussitôt.\nUn bouton par étape | Envoyer en cuisine, commande prête, servie à table. Le client le voit en même temps.\nLe temps d’attente sur chaque ticket | Il passe au rouge quand une table attend trop longtemps.",
 				'image'  => 0,
+			),
+			'cuisine'    => array(
+				'label' => 'L’écran de la cuisine',
+				'title' => 'La cuisine sait quoi préparer d’abord',
+				'text'  => 'Sur un second écran, la commande la plus ancienne passe en premier. Les plats sont écrits en grand, avec les précisions du client.',
+				'image' => 0,
 			),
 			'carte'      => array(
 				'label' => 'Le menu et les prix',
 				'title' => 'Un prix change, le menu est à jour tout de suite',
-				'text'  => 'Le gérant modifie lui-même ses plats, ses prix et ses photos. Quand un plat est fini, il le marque « Épuisé » et personne ne peut plus le commander. Les QR codes posés sur les tables restent les mêmes.',
+				'text'  => 'Le gérant modifie lui-même ses plats, ses prix et ses photos. Quand un plat est fini, il le marque « Épuisé » et personne ne peut plus le commander.',
+				'image' => 0,
+			),
+			'tables'     => array(
+				'label' => 'Les cartes QR à imprimer',
+				'title' => 'Imprimez une carte par table',
+				'text'  => 'Les cartes sont aux couleurs du restaurant, quatre par feuille A4. Vous pouvez changer le menu et les prix sans les réimprimer.',
 				'image' => 0,
 			),
 			'paiement'   => array(
@@ -60,6 +78,12 @@ class NResto_Site {
 				'title'  => 'Chaque restaurant encaisse sur son propre compte',
 				'text'   => 'Le client paie depuis la page où il suit sa commande. Le restaurant choisit les moyens qu’il accepte.',
 				'points' => "Sur le numéro du restaurant | Wave, Orange Money et Mixx by Yas. Le client paie, le gérant vérifie et confirme. Aucun compte à ouvrir.\nAvec confirmation automatique | Avec un compte Wave Business ou PayTech, la commande passe à « payée » sans intervention.\nEn espèces | Le client prévient depuis son téléphone et un serveur vient encaisser.",
+			),
+			'caisse'     => array(
+				'label' => 'La caisse du jour',
+				'title' => 'La caisse du jour se remplit toute seule',
+				'text'  => 'Le gérant voit le total encaissé par moyen de paiement, les heures les plus chargées et les plats les plus commandés.',
+				'image' => 0,
 			),
 			'essai'      => array(
 				'label'  => 'La table de démonstration',

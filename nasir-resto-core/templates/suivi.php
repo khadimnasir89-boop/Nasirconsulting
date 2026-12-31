@@ -16,7 +16,7 @@ require NResto_View::path( 'tete' );
 	<section class="beacon" id="beacon" aria-live="polite">
 		<div class="wipe"></div>
 		<div class="beacon-top"><span><?php echo esc_html( $restaurant->name ); ?></span><span class="table-sign"><?php echo esc_html( $order->table_name ); ?></span></div>
-		<div class="beacon-main"><h1 id="state-word"></h1><p id="state-text"></p></div>
+		<div class="beacon-main"><div class="dial" id="dial" aria-hidden="true"></div><div><h1 id="state-word"></h1><p id="state-text"></p></div></div>
 		<ol class="steps" id="steps"></ol>
 	</section>
 	<div class="tabs" id="tabs" hidden></div>

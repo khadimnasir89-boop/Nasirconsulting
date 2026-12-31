@@ -115,3 +115,8 @@ function nresto_image( $attachment_id, $size = 'medium' ) {
 	$url = $attachment_id ? wp_get_attachment_image_url( (int) $attachment_id, $size ) : '';
 	return $url ? $url : '';
 }
+
+/** Icône du jeu templates/icones.php. */
+function nresto_icon( $name ) {
+	return '<svg class="i" aria-hidden="true"><use href="#i-' . esc_attr( $name ) . '"/></svg>';
+}

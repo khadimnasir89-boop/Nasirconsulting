@@ -247,6 +247,19 @@ class NResto_Orders {
 		return self::views( $rows, true );
 	}
 
+	/** Chiffres du jour affichés au-dessus des commandes. */
+	public static function today( $restaurant_id ) {
+		global $wpdb;
+		list( $start, $end ) = nresto_day_bounds( wp_date( 'Y-m-d' ) );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS n, AVG( TIMESTAMPDIFF( SECOND, kitchen_at, ready_at ) ) AS cooking FROM ' . nresto_db( 'orders' ) . " WHERE restaurant_id = %d AND status <> 'cancelled' AND created_at >= %s AND created_at < %s", $restaurant_id, $start, $end ) ); // phpcs:ignore
+		$sum = $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(amount) FROM ' . nresto_db( 'payments' ) . " WHERE restaurant_id = %d AND status = 'paid' AND paid_at >= %s AND paid_at < %s", $restaurant_id, $start, $end ) ); // phpcs:ignore
+		return array(
+			'orders'   => $row ? (int) $row->n : 0,
+			'cooking'  => $row && null !== $row->cooking ? max( 1, (int) round( $row->cooking / 60 ) ) : null,
+			'received' => (int) $sum,
+		);
+	}
+
 	/** Commandes et chiffres d'une journée. */
 	public static function day( $restaurant_id, $day ) {
 		global $wpdb;

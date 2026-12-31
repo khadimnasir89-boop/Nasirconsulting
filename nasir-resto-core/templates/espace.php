@@ -14,24 +14,34 @@ $nresto_is_admin    = current_user_can( 'manage_options' );
 $nresto_leave       = $nresto_is_admin ? admin_url( 'admin.php?page=nresto' ) : html_entity_decode( wp_logout_url( NResto_Router::url( 'espace' ) ), ENT_QUOTES );
 $nresto_leave_label = $nresto_is_admin ? 'Tous les restaurants' : 'Se déconnecter';
 ?>
-<header class="bar">
+<div class="app">
+<header class="side">
 	<strong class="who" id="who"><?php echo esc_html( $restaurant->name ); ?></strong>
 	<nav id="nav" aria-label="Espace restaurant">
-		<a href="#commandes">Commandes <b id="nav-new" hidden></b></a>
-		<a href="#cuisine">Cuisine <b id="nav-kitchen" hidden></b></a>
-		<a href="#menu">Menu</a>
-		<a href="#tables">Tables et QR</a>
-		<a href="#caisse">Caisse</a>
-		<a href="#reglages">Réglages</a>
+		<?php
+		foreach ( array(
+			'commandes' => array( 'orders', 'Commandes', 'nav-new' ),
+			'cuisine'   => array( 'flame', 'Cuisine', 'nav-kitchen' ),
+			'menu'      => array( 'menu', 'Menu', '' ),
+			'tables'    => array( 'qr', 'Tables', '' ),
+			'caisse'    => array( 'till', 'Caisse', '' ),
+			'reglages'  => array( 'gear', 'Réglages', '' ),
+		) as $nresto_page => $nresto_n ) :
+			?>
+		<a href="#<?php echo esc_attr( $nresto_page ); ?>"><?php echo nresto_icon( $nresto_n[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $nresto_n[1] ); ?></span><?php if ( $nresto_n[2] ) : ?><b id="<?php echo esc_attr( $nresto_n[2] ); ?>" hidden></b><?php endif; ?></a>
+		<?php endforeach; ?>
 	</nav>
-	<div class="bar-end">
+	<div class="side-end">
 		<button type="button" class="switch" id="open" role="switch" aria-checked="true"><i></i><span></span></button>
-		<a href="<?php echo esc_url( $nresto_leave ); ?>"><?php echo esc_html( $nresto_leave_label ); ?></a>
+		<a class="exit" href="<?php echo esc_url( $nresto_leave ); ?>"><?php echo nresto_icon( 'exit' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $nresto_leave_label ); ?></span></a>
 	</div>
 </header>
+<div class="stage">
 <p class="strip strip-off" id="offline" role="status" hidden>Connexion perdue. Les nouvelles commandes n’arrivent plus sur cet écran. Vérifiez le Wi-Fi.</p>
-<button type="button" class="strip strip-sound" id="sound" hidden>Appuyez ici pour entendre les nouvelles commandes</button>
+<button type="button" class="strip strip-sound" id="sound" hidden><?php echo nresto_icon( 'sound' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>Appuyez ici pour entendre les nouvelles commandes</button>
 <main id="view" tabindex="-1"></main>
+</div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <dialog class="box" id="box"></dialog>
 <script>window.NRESTO=<?php

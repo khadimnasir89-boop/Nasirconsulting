@@ -22,3 +22,4 @@ $color = isset( $color ) ? nresto_color( $color ) : '#2D3A8C';
 <style>:root{--brand:<?php echo esc_attr( $color ); ?>;--on-brand:<?php echo esc_attr( nresto_text_on( $color ) ); ?>}</style>
 </head>
 <body class="<?php echo esc_attr( isset( $body_class ) ? $body_class : '' ); ?>">
+<?php require NResto_View::path( 'icones' ); ?>

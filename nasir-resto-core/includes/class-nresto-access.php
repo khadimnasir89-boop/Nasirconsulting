@@ -123,6 +123,7 @@ class NResto_Access {
 		if ( is_wp_error( $user ) ) {
 			return 'E-mail ou mot de passe incorrect.';
 		}
+		delete_transient( 'nresto_rl_' . md5( $bucket ) ); // Seuls les échecs comptent.
 		wp_set_current_user( $user->ID );
 		return true;
 	}

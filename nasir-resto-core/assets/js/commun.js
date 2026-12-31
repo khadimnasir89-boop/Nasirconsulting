@@ -31,6 +31,19 @@
 	};
 	N.$ = function ( id ) { return document.getElementById( id ); };
 
+	/** Icône du jeu templates/icones.php. */
+	N.icon = function ( name ) {
+		var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS( ns, 'svg' ), use = document.createElementNS( ns, 'use' );
+		svg.setAttribute( 'class', 'i' );
+		svg.setAttribute( 'aria-hidden', 'true' );
+		use.setAttribute( 'href', '#i-' + name );
+		svg.append( use );
+		return svg;
+	};
+	N.icons = { 'new': 'orders', kitchen: 'flame', ready: 'bell', served: 'plate', cancelled: 'close' };
+
+	N.opMark = function ( op ) { return N.el( 'span', { 'class': 'op' }, N.icon( op === 'cash' ? 'cash' : op === 'card' ? 'card' : 'phone' ) ); };
+
 	N.money = function ( n ) {
 		return String( n ).replace( /\B(?=(\d{3})+(?!\d))/g, '\u00a0' ) + '\u00a0FCFA';
 	};

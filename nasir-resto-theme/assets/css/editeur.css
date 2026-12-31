@@ -6,5 +6,5 @@
 	font-stretch: 62% 125%;
 }
 body { font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif; color: #161a33; }
-h1, h2, h3, h4 { font-weight: 800; font-stretch: 112%; line-height: 1.1; }
+h1, h2, h3, h4 { font-weight: 850; font-stretch: 114%; line-height: 1.05; letter-spacing: -.022em; }
 a { color: inherit; }

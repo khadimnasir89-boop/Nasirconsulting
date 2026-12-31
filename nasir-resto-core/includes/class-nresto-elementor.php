@@ -24,7 +24,7 @@ class NResto_Elementor {
 		}
 		require_once NRESTO_PATH . 'widgets/class-nresto-widget-section.php';
 		require_once NRESTO_PATH . 'widgets/widgets.php';
-		foreach ( array( 'Accueil', 'Client', 'Gerant', 'Carte', 'Paiement', 'Essai', 'Questions', 'Contact' ) as $name ) {
+		foreach ( array( 'Accueil', 'Client', 'Simulateur', 'Gerant', 'Cuisine', 'Carte', 'Tables', 'Paiement', 'Caisse', 'Essai', 'Questions', 'Contact' ) as $name ) {
 			$class = 'NResto_Widget_' . $name;
 			$manager->register( new $class() );
 		}

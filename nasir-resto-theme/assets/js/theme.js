@@ -64,6 +64,32 @@
 		seen.observe( sim );
 	}
 
+	/* Le téléphone du client : sur grand écran, il reste en place et change d'écran avec l'étape lue. Sans script, chaque étape garde son téléphone. */
+	function film( box ) {
+		var steps = [].slice.call( box.querySelectorAll( 'li[data-state]' ) );
+		if ( box.dataset.film || ! steps.length || ! ( 'IntersectionObserver' in window ) ) { return; }
+		box.dataset.film = '1';
+		var stage = document.createElement( 'div' ), phone = document.createElement( 'div' );
+		stage.className = 'film-stage';
+		phone.className = 'phone';
+		steps.forEach( function ( li ) { phone.appendChild( li.querySelector( 'picture' ).cloneNode( true ) ); } );
+		stage.appendChild( phone );
+		box.appendChild( stage );
+		function go( at ) {
+			stage.dataset.state = steps[ at ].dataset.state;
+			steps.forEach( function ( li, i ) {
+				li.classList.toggle( 'now', i === at );
+				phone.children[ i ].classList.toggle( 'now', i === at );
+			} );
+		}
+		go( 0 );
+		box.classList.add( 'on' );
+		var seen = new IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( e ) { if ( e.isIntersecting ) { go( steps.indexOf( e.target ) ); } } );
+		}, { rootMargin: '-50% 0px -50% 0px' } );
+		steps.forEach( function ( li ) { seen.observe( li ); } );
+	}
+
 	/* QR code de la table de démonstration, généré par l'extension Core. */
 	function draw( box ) {
 		if ( box.firstChild || typeof window.qrcode !== 'function' ) { return; }
@@ -75,6 +101,7 @@
 
 	function start( root ) {
 		root.querySelectorAll( '.sim' ).forEach( hint );
+		root.querySelectorAll( '.film' ).forEach( film );
 		root.querySelectorAll( '[data-qr]' ).forEach( draw );
 	}
 	if ( document.readyState === 'loading' ) {

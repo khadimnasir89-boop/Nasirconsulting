@@ -24,6 +24,25 @@
 			cancelled: 'Le restaurant a annulé la commande n° ' + o.number + '.' + ( o.reason ? ' Motif : ' + o.reason.replace( /[.\s]+$/, '' ) + '.' : '' ) + ( o.payment === 'paid' ? ' Demandez votre remboursement au restaurant.' : '' )
 		}[ o.status ];
 	}
+	/* Quatre quarts de cercle, remplis au fil des étapes, et l'icône de l'étape au centre. */
+	var dialed = '';
+	function drawDial( state, i ) {
+		if ( dialed === state ) { return; }
+		dialed = state;
+		var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS( ns, 'svg' ), len = 2 * Math.PI * 54, part = len / 4;
+		svg.setAttribute( 'viewBox', '0 0 120 120' );
+		N.steps.forEach( function ( s, k ) {
+			var c = document.createElementNS( ns, 'circle' );
+			c.setAttribute( 'cx', '60' );
+			c.setAttribute( 'cy', '60' );
+			c.setAttribute( 'r', '54' );
+			c.setAttribute( 'stroke-dasharray', ( part - 14 ) + ' ' + ( len - part + 14 ) );
+			c.setAttribute( 'stroke-dashoffset', String( -k * part - 7 ) );
+			c.setAttribute( 'class', k < i || ( k === i && k === 3 ) ? 'full' : k === i ? 'now' : '' );
+			svg.append( c );
+		} );
+		N.fill( $( 'dial' ), svg, N.icon( N.icons[ state ] ) );
+	}
 	var shown = {};
 	function drawBeacon( animate ) {
 		var o = order( current ), box = $( 'beacon' );
@@ -41,6 +60,7 @@
 		if ( $( 'state-word' ).textContent !== word ) { $( 'state-word' ).textContent = word; }
 		if ( $( 'state-text' ).textContent !== text ) { $( 'state-text' ).textContent = text; }
 		var i = N.steps.indexOf( o.status );
+		drawDial( o.status, i );
 		$( 'steps' ).hidden = i < 0;
 		N.fill( $( 'steps' ), N.steps.map( function ( s, k ) {
 			return el( 'li', { 'class': k < i || ( k === i && k === 3 ) ? 'done' : k === i ? 'now' : '', 'aria-current': k === i ? 'step' : null },
@@ -116,17 +136,13 @@
 			var paid = orders.filter( function ( o ) { return o.payment === 'paid' && o.status !== 'cancelled'; } );
 			box.hidden = ! paid.length;
 			if ( paid.length ) {
-				var tick = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
-				tick.setAttribute( 'viewBox', '0 0 32 32' );
-				tick.setAttribute( 'aria-hidden', 'true' );
-				tick.innerHTML = '<circle cx="16" cy="16" r="16" fill="currentColor"/><path d="M9 16.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
-				N.fill( box, el( 'div', { 'class': 'paid' }, tick, el( 'p', {}, 'Payé, ' + N.money( sum( paid ) ) + '. Merci !' ) ) );
+				N.fill( box, el( 'div', { 'class': 'paid' }, el( 'span', { 'class': 'mark' }, N.icon( 'check' ) ), el( 'p', {}, 'Payé, ' + N.money( sum( paid ) ) + '. Merci !' ) ) );
 			}
 			return;
 		}
 		var alertBox = problem ? el( 'p', { 'class': 'alert', role: 'alert' }, problem ) : null;
 		var waiting = list.every( function ( o ) { return o.payment === 'pending'; } ) ? list[ 0 ] : null;
-		var title = el( 'h2', {}, 'À payer : ', el( 'span', { 'class': 'num' }, N.money( amount ) ) );
+		var title = el( 'h2', { 'class': 'due' }, 'À payer ', el( 'span', { 'class': 'num' }, N.money( amount ) ) );
 
 		if ( waiting && ! choice ) {
 			N.fill( box, title, alertBox,
@@ -155,7 +171,9 @@
 					back = null;
 					problem = '';
 					if ( o.route === 'manual' ) { choice = o.id; drawPay(); } else { pay( o.id ); }
-				} }, o.label, o.id === 'cash' ? el( 'span', {}, 'un serveur vient' ) : null );
+				} },
+					N.opMark( o.id ),
+					el( 'span', {}, o.label, o.id === 'cash' ? el( 'small', {}, 'Un serveur vient' ) : null ) );
 			} ) ) );
 	}
 

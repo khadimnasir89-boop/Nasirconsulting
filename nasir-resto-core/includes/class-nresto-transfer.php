@@ -18,7 +18,7 @@ class NResto_Transfer {
 		foreach ( NResto_Menu::full( $restaurant->id ) as $category ) {
 			$items = array();
 			foreach ( $category['items'] as $item ) {
-				$items[] = array( 'name' => $item['name'], 'description' => $item['description'], 'price' => $item['price'], 'available' => $item['available'] );
+				$items[] = array( 'name' => $item['name'], 'description' => $item['description'], 'price' => $item['price'], 'available' => $item['available'], 'featured' => $item['featured'] );
 			}
 			$categories[] = array( 'name' => $category['name'], 'items' => $items );
 		}
@@ -80,6 +80,7 @@ class NResto_Transfer {
 						'description' => isset( $item['description'] ) ? $item['description'] : '',
 						'price'       => $item['price'],
 						'available'   => ! isset( $item['available'] ) || $item['available'],
+						'featured'    => ! empty( $item['featured'] ),
 					)
 				);
 			}

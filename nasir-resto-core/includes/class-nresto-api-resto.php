@@ -63,6 +63,7 @@ class NResto_Api_Resto {
 				'orders'   => NResto_Orders::board( self::$r->id ),
 				'payments' => NResto_Payments::waiting( self::$r->id ),
 				'open'     => self::$r->is_open,
+				'today'    => NResto_Orders::today( self::$r->id ),
 				'now'      => time(),
 			)
 		);
@@ -230,6 +231,13 @@ class NResto_Api_Resto {
 		}
 		if ( isset( $data['welcome'] ) ) {
 			$s['welcome'] = nresto_text( $data['welcome'], 160 );
+		}
+		if ( isset( $data['cover_id'] ) ) {
+			$cover = (int) $data['cover_id'];
+			if ( $cover && ! NResto_Menu::owns_image( self::$r->id, $cover ) ) {
+				return new WP_Error( 'nresto_image', 'Cette image n’est pas disponible.', array( 'status' => 400 ) );
+			}
+			$s['cover_id'] = $cover;
 		}
 		if ( isset( $data['cash'] ) ) {
 			$s['cash'] = (bool) $data['cash'];

@@ -40,11 +40,12 @@ class NResto_Restaurants {
 	private static function with_defaults( $settings ) {
 		$settings = is_array( $settings ) ? $settings : array();
 		$out      = array(
-			'welcome' => isset( $settings['welcome'] ) ? (string) $settings['welcome'] : '',
-			'cash'    => isset( $settings['cash'] ) ? (bool) $settings['cash'] : true,
-			'manual'  => array(),
-			'wave'    => array_merge( array( 'on' => false, 'key' => '' ), isset( $settings['wave'] ) ? (array) $settings['wave'] : array() ),
-			'paytech' => array_merge( array( 'on' => false, 'key' => '', 'secret' => '', 'test' => false ), isset( $settings['paytech'] ) ? (array) $settings['paytech'] : array() ),
+			'welcome'  => isset( $settings['welcome'] ) ? (string) $settings['welcome'] : '',
+			'cover_id' => isset( $settings['cover_id'] ) ? (int) $settings['cover_id'] : 0,
+			'cash'     => isset( $settings['cash'] ) ? (bool) $settings['cash'] : true,
+			'manual'   => array(),
+			'wave'     => array_merge( array( 'on' => false, 'key' => '' ), isset( $settings['wave'] ) ? (array) $settings['wave'] : array() ),
+			'paytech'  => array_merge( array( 'on' => false, 'key' => '', 'secret' => '', 'test' => false ), isset( $settings['paytech'] ) ? (array) $settings['paytech'] : array() ),
 		);
 		foreach ( array_keys( self::OPERATORS ) as $op ) {
 			$out['manual'][ $op ] = array_merge(
@@ -147,6 +148,8 @@ class NResto_Restaurants {
 			'logo'     => nresto_image( $r->logo_id ),
 			'is_open'  => $r->is_open,
 			'welcome'  => $s['welcome'],
+			'cover_id' => $s['cover_id'],
+			'cover'    => nresto_image( $s['cover_id'], 'large' ),
 			'cash'     => $s['cash'],
 			'manual'   => $s['manual'],
 			'wave'     => array(

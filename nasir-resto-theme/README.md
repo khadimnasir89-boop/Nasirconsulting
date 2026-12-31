@@ -28,3 +28,4 @@ Tant que la page choisie comme accueil est vide, le thème affiche ses propres s
 - `nasir-resto/connexion.php` et `nasir-resto/sections/` : pages et sections du Core dessinées par le thème.
 - Avec Elementor Pro, l'en-tête, le pied de page, les articles et les archives peuvent être remplacés.
 - Police Archivo, licence OFL (`assets/fonts/`).
+- `assets/img/` : captures de l'application avec un restaurant fictif. Les photos de plats ont été créées par IA (modèle Z-Image-Turbo, licence Apache 2.0) ; la photo d'accueil se remplace dans **Restaurants > Textes et contact > Accueil**.

@@ -7,13 +7,13 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <section class="sec paiement" id="paiement">
 	<div class="wrap">
-		<header class="sec-head">
+		<div class="sec-head">
 			<h2><?php echo esc_html( $s['title'] ); ?></h2>
 			<?php if ( $s['text'] ) : ?><p class="lead"><?php echo esc_html( $s['text'] ); ?></p><?php endif; ?>
-		</header>
+		</div>
 		<div class="pay">
 			<div class="pay-card">
-				<p>À payer : 10&nbsp;500&nbsp;FCFA</p>
+				<p><span>À payer</span><span>10&nbsp;500&nbsp;FCFA</span></p>
 				<ul>
 					<li class="op-wave">Wave</li>
 					<li class="op-orange">Orange Money</li>

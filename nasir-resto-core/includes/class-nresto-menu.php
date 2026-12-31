@@ -34,7 +34,9 @@ class NResto_Menu {
 			'price'       => (int) $item->price,
 			'image_id'    => (int) $item->image_id,
 			'image'       => nresto_image( $item->image_id ),
+			'photo'       => nresto_image( $item->image_id, 'large' ),
 			'available'   => (bool) $item->available,
+			'featured'    => ! empty( $item->featured ),
 		);
 	}
 
@@ -109,6 +111,9 @@ class NResto_Menu {
 		}
 		if ( isset( $data['available'] ) ) {
 			$columns['available'] = $data['available'] ? 1 : 0;
+		}
+		if ( isset( $data['featured'] ) ) {
+			$columns['featured'] = $data['featured'] ? 1 : 0;
 		}
 		if ( isset( $data['image_id'] ) ) {
 			$image = (int) $data['image_id'];

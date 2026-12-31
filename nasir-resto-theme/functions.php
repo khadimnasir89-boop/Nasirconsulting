@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NRT_VERSION', '1.0.0' );
+define( 'NRT_VERSION', '1.1.0' );
 
 require_once get_template_directory() . '/inc/aides.php';
 require_once get_template_directory() . '/inc/elementor.php';
@@ -64,6 +64,9 @@ function nrt_assets() {
 add_action( 'wp_head', 'nrt_preload', 2 );
 function nrt_preload() {
 	echo '<link rel="preload" href="' . esc_url( get_template_directory_uri() . '/assets/fonts/archivo.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	if ( is_front_page() && nrt_home_is_default() && ! NResto_Site::get( 'accueil', 'image' ) ) {
+		echo '<link rel="preload" href="' . esc_url( get_template_directory_uri() . '/assets/img/table.webp' ) . '" as="image">' . "\n";
+	}
 }
 
 add_filter( 'excerpt_length', 'nrt_excerpt_length' );

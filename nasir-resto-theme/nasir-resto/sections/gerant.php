@@ -7,14 +7,14 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <section class="sec gerant" id="gerant">
 	<div class="wrap">
-		<header class="sec-head">
+		<div class="sec-head">
 			<h2><?php echo esc_html( $s['title'] ); ?></h2>
 			<?php if ( $s['text'] ) : ?><p class="lead"><?php echo esc_html( $s['text'] ); ?></p><?php endif; ?>
-		</header>
+		</div>
 		<div class="shot">
 			<?php
 			if ( ! nrt_section_image( $s['image'] ) ) {
-				nrt_shot( 'gerant-commandes.webp', 'L’écran des commandes : quatre colonnes, nouvelles, en cuisine, prêtes à servir et servies', 1366, 768, array( 'gerant-commandes-tel.webp', 390, 560 ) );
+				nrt_shot( 'gerant-commandes.webp', 'L’écran des commandes : quatre colonnes, nouvelles, en cuisine, prêtes à servir et à encaisser', 1366, 820, array( 'gerant-commandes-tel.webp', 390, 760 ) );
 			}
 			?>
 		</div>

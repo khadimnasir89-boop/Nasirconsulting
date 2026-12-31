@@ -13,7 +13,7 @@
 			var o = open[ open.length - 1 ];
 			if ( ! o ) { return; }
 			var a = el( 'a', { 'class': 'running', href: C.track.replace( 'JETON', o.token ) },
-				el( 'span', {}, 'Commande n° ' + o.number + ' : ' + N.words[ o.status ].toLowerCase() ), el( 'span', {}, 'Suivre' ) );
+				N.icon( N.icons[ o.status ] ), el( 'span', {}, 'Commande n° ' + o.number + ' : ' + N.words[ o.status ].toLowerCase() ), el( 'span', { 'class': 'follow' }, 'Suivre' ), N.icon( 'next' ) );
 			N.paint( a, o.status );
 			$( 'running' ).append( a );
 		} ).catch( function () {} );
@@ -30,11 +30,43 @@
 					if ( on ) { a.setAttribute( 'aria-current', 'true' ); a.parentNode.scrollTo( { left: a.offsetLeft - 60, behavior: 'smooth' } ); } else { a.removeAttribute( 'aria-current' ); }
 				} );
 			} );
-		}, { rootMargin: '-60px 0px -75% 0px' } );
+		}, { rootMargin: '-76px 0px -70% 0px' } );
 		document.querySelectorAll( '.dishes section' ).forEach( function ( s ) { spy.observe( s ); } );
 	}
 
 	if ( ! $( 'sheet' ) ) { return; }
+
+	/* Recherche dans le menu, sans tenir compte des accents. */
+	function plain( t ) { return t.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /œ/g, 'oe' ).toLowerCase(); }
+	function search( text ) {
+		var words = plain( text ).split( /\s+/ ).filter( Boolean ), hits = 0;
+		document.querySelectorAll( '.dishes section' ).forEach( function ( s ) {
+			var some = false;
+			s.querySelectorAll( '.dish' ).forEach( function ( li ) {
+				var i = items[ li.dataset.id ], t = plain( i.name + ' ' + i.desc );
+				li.hidden = ! words.every( function ( w ) { return t.indexOf( w ) > -1; } );
+				if ( ! li.hidden ) { some = true; hits++; }
+			} );
+			s.hidden = ! some;
+		} );
+		$( 'nothing' ).hidden = hits > 0;
+		if ( $( 'stars' ) ) { $( 'stars' ).hidden = words.length > 0; }
+	}
+	if ( $( 'search-open' ) ) {
+		var toggle = function ( on ) {
+			$( 'search-box' ).hidden = ! on;
+			$( 'search-open' ).setAttribute( 'aria-expanded', String( on ) );
+			if ( on ) { $( 'search' ).focus(); } else { $( 'search' ).value = ''; search( '' ); $( 'search-open' ).focus(); }
+		};
+		$( 'search-open' ).addEventListener( 'click', function () { toggle( true ); } );
+		$( 'search-close' ).addEventListener( 'click', function () { toggle( false ); } );
+		$( 'search' ).addEventListener( 'keydown', function ( e ) { if ( e.key === 'Escape' ) { toggle( false ); } } );
+		$( 'search' ).addEventListener( 'input', function () {
+			search( this.value );
+			var top = document.querySelector( '.dishes' ).getBoundingClientRect().top + scrollY - 76;
+			if ( scrollY > top ) { scrollTo( 0, top ); }
+		} );
+	}
 
 	/* Panier gardé dans le téléphone : un rechargement ne le perd pas. */
 	var cart = N.store.get( cartKey ) || {};
@@ -56,12 +88,11 @@
 		save();
 		draw();
 	}
-	function stepper( id ) {
-		var n = cart.lines[ id ].qty, name = items[ id ].name;
+	function stepper( name, n, by ) {
 		return el( 'div', { 'class': 'qty', 'data-n': String( n ) },
-			el( 'button', { type: 'button', 'aria-label': 'Retirer un ' + name, onclick: function () { change( id, -1 ); } }, '−' ),
+			el( 'button', { type: 'button', 'class': 'less', 'aria-label': 'Retirer un ' + name, onclick: function () { by( -1 ); } }, N.icon( 'minus' ) ),
 			el( 'output', {}, String( n ) ),
-			el( 'button', { type: 'button', 'aria-label': 'Ajouter un ' + name, onclick: function () { change( id, 1 ); } }, '+' ) );
+			el( 'button', { type: 'button', 'class': 'more', 'aria-label': 'Ajouter un ' + name, onclick: function () { by( 1 ); } }, N.icon( 'plus' ) ) );
 	}
 	function draw() {
 		document.querySelectorAll( '.dish' ).forEach( function ( li ) {
@@ -80,9 +111,15 @@
 			var note = el( 'input', { 'class': 'input', maxlength: '190', 'aria-label': 'Précision pour ' + item.name, placeholder: 'Sans piment, bien cuit…', oninput: function () { line.note = note.value; save(); } } );
 			note.value = line.note;
 			var add = el( 'button', { type: 'button', 'class': 'add-note', onclick: function () { add.replaceWith( note ); note.focus(); } }, 'Ajouter une précision' );
-			return el( 'li', {},
+			return el( 'li', { 'data-line': id },
+				item.image ? el( 'img', { src: item.image, alt: '' } ) : el( 'span', { 'class': 'no-pic' }, N.icon( 'plate' ) ),
 				el( 'div', {}, el( 'strong', {}, item.name ), el( 'span', { 'class': 'num' }, N.money( item.price * line.qty ) ) ),
-				stepper( id ),
+				stepper( item.name, line.qty, function ( by ) {
+					change( id, by );
+					// La liste vient d'être redessinée : on rend le focus au même bouton.
+					var again = document.querySelector( '[data-line="' + id + '"] ' + ( by > 0 ? '.more' : '.less' ) );
+					if ( again ) { again.focus(); }
+				} ),
 				line.note ? note : add );
 		} ) );
 	}
@@ -91,6 +128,42 @@
 		q.querySelector( '.less' ).addEventListener( 'click', function () { change( id, -1 ); } );
 		q.querySelector( '.more' ).addEventListener( 'click', function () { change( id, 1 ); } );
 	} );
+
+	/* Fiche d'un plat : grande photo, quantité et précision avant l'ajout. */
+	function openDish( id ) {
+		var item = items[ id ], n = 1, line = cart.lines[ id ], can = C.open && item.ok;
+		var note = el( 'input', { 'class': 'input', maxlength: '190', placeholder: 'Sans piment, bien cuit…' } );
+		note.value = line ? line.note : '';
+		var count = el( 'div', {} ), add = el( 'button', { type: 'button', 'class': 'btn btn-wide', onclick: function () {
+			change( id, n );
+			if ( cart.lines[ id ] ) { cart.lines[ id ].note = note.value.trim(); save(); draw(); }
+			$( 'dish-sheet' ).close();
+			var b = document.querySelector( '.basket' );
+			b.classList.remove( 'bump' );
+			void b.offsetWidth;
+			b.classList.add( 'bump' );
+		} } );
+		function show( by ) {
+			n = Math.max( 1, Math.min( 50, n + ( by || 0 ) ) );
+			N.fill( count, stepper( item.name, n, show ) );
+			N.fill( add, 'Ajouter', el( 'span', { 'class': 'num' }, N.money( n * item.price ) ) );
+			if ( by ) { count.querySelector( by > 0 ? '.more' : '.less' ).focus(); }
+		}
+		N.fill( $( 'dish-body' ),
+			item.photo ? el( 'img', { 'class': 'dish-photo', src: item.photo, alt: '' } ) : null,
+			el( 'div', { 'class': 'dish-text' },
+				el( 'h2', { id: 'dish-title' }, item.name ),
+				el( 'p', { 'class': 'price num' }, N.money( item.price ) ),
+				item.desc ? el( 'p', { 'class': 'desc' }, item.desc ) : null,
+				can ? el( 'label', { 'class': 'field' }, el( 'span', {}, 'Une précision pour la cuisine ? (facultatif)' ), note ) : null ),
+			can ? el( 'div', { 'class': 'dish-add' }, count, add ) : el( 'p', { 'class': 'dish-off' }, item.ok ? 'Le restaurant ne prend pas de commande pour le moment.' : 'Ce plat est épuisé aujourd’hui.' ) );
+		if ( can ) { show(); }
+		$( 'dish-sheet' ).showModal();
+		$( 'dish-sheet' ).scrollTop = 0;
+	}
+	document.querySelectorAll( '[data-open]' ).forEach( function ( b ) { b.addEventListener( 'click', function () { openDish( b.dataset.open ); } ); } );
+	$( 'dish-close' ).addEventListener( 'click', function () { $( 'dish-sheet' ).close(); } );
+	$( 'dish-sheet' ).addEventListener( 'click', function ( e ) { if ( e.target === $( 'dish-sheet' ) ) { $( 'dish-sheet' ).close(); } } );
 
 	$( 'open-basket' ).addEventListener( 'click', function () { $( 'sheet' ).showModal(); } );
 	$( 'close-sheet' ).addEventListener( 'click', function () { $( 'sheet' ).close(); } );
@@ -143,6 +216,8 @@
 					items[ id ].price = err.data.prices[ id ];
 					var p = document.querySelector( '.dish[data-id="' + id + '"] .price' );
 					if ( p ) { p.textContent = N.money( items[ id ].price ); }
+					var s = document.querySelector( '.star[data-open="' + id + '"] .star-price' );
+					if ( s ) { s.textContent = N.money( items[ id ].price ); }
 				} );
 				save();
 			}

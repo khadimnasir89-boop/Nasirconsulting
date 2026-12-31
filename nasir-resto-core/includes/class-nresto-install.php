@@ -85,6 +85,7 @@ class NResto_Install {
 			price int(10) unsigned NOT NULL DEFAULT 0,
 			image_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			available tinyint(1) NOT NULL DEFAULT 1,
+			featured tinyint(1) NOT NULL DEFAULT 0,
 			position int(11) NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			KEY restaurant_id (restaurant_id)

@@ -44,3 +44,23 @@ class NResto_Widget_Contact extends NResto_Widget_Section {
 	const SECTION = 'contact';
 	const ICON    = 'eicon-mail';
 }
+
+class NResto_Widget_Simulateur extends NResto_Widget_Section {
+	const SECTION = 'simulateur';
+	const ICON    = 'eicon-play';
+}
+
+class NResto_Widget_Cuisine extends NResto_Widget_Section {
+	const SECTION = 'cuisine';
+	const ICON    = 'eicon-clock-o';
+}
+
+class NResto_Widget_Tables extends NResto_Widget_Section {
+	const SECTION = 'tables';
+	const ICON    = 'eicon-gallery-grid';
+}
+
+class NResto_Widget_Caisse extends NResto_Widget_Section {
+	const SECTION = 'caisse';
+	const ICON    = 'eicon-counter';
+}
