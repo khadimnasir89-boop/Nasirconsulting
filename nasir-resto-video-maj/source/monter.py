@@ -37,7 +37,9 @@ def source(f):
     if 1035 <= f < 1125: return 1040+(f-1035)*79/89
     if 1125 <= f < 1200: return f-3
     return f
+CUR = [0]
 def quad(n, f, k):
+    if n == 'studio': f = max(f, 300) if CUR[0] >= 300 else min(f, 299)  # changement de cadre à 300
     a, b = SHOTS[n]; f0 = max(a, min(b-1, math.floor(f))); f1 = max(a, min(b-1, f0+1)); 
     if n == 'tabs':
         for c in TAB_CUTS:
@@ -51,7 +53,7 @@ def rr(w, h, r):
     return m
 def poser(img, n, f, k, src, rad, mode, bord=0, calc=None):
     """remplace la face k par sa version nette ; garde reflets et lumière calculés en 3D"""
-    Q = quad(n, f, k)
+    CUR[0] = f; Q = quad(n, f, k)
     if Q is None: return img
     lo, hi = np.floor(Q.min(0)-26).astype(int), np.ceil(Q.max(0)+26).astype(int); lo = np.maximum(lo, 0); hi = np.minimum(hi, [W, H])
     if (hi-lo).min() < 8: return img
@@ -167,8 +169,8 @@ def textes(img, f):
         if V: img = T('On mange', X, 1290, 112, f, 34, 164, ombre=.55); img = T('d’abord avec', X, 1398, 112, f, 40, 164, ombre=.55); img = T('les yeux.', X, 1506, 112, f, 74, 164, ombre=.55)
         else: img = T('On mange d’abord', X, 850, 112, f, 34, 164, ombre=.55); img = T('avec les yeux.', X, 966, 112, f, 68, 164, ombre=.55)
     elif f < 300:
-        if V: img = T('Nasir Resto', X, 350, 124, f, 196, 286); img = T('Nouvelle version', X, 432, 68, f, 212, 286, font='t')
-        else: img = T('Nasir Resto', X, 540, 136, f, 196, 286); img = T('Nouvelle version', X+4, 632, 66, f, 212, 286, font='t')
+        if V: img = T('Nasir Resto', X, 350, 124, f, 196, 286); img = T('La commande à table', X, 432, 68, f, 212, 286, font='t')
+        else: img = T('Nasir Resto', X, 540, 136, f, 196, 286); img = T('La commande à table', X+4, 632, 66, f, 212, 286, font='t')
     elif f < 480:
         if V: img = voile(img); img = T('Le menu,', X, 320, 94, f, 304, 352); img = T('en photos.', X, 418, 94, f, 308, 352); img = T('Commandé', X, 320, 94, f, 362, 466); img = T('en trois gestes.', X, 418, 94, f, 368, 466); 
         else: img = T('Le menu,', X, 250, 104, f, 304, 352); img = T('en photos.', X, 356, 104, f, 308, 352); img = T('Commandé', X, 250, 104, f, 362, 466); img = T('en trois gestes.', X, 356, 104, f, 368, 466)
@@ -188,12 +190,12 @@ def textes(img, f):
                 for i, l in enumerate(l2): img = T(l, X, 554+82*i, 74, f, a+8+4*i, b)
     elif 1200 <= f < 1330:
         # le titre passe du blanc à l'encre là où le mur blanc arrive
-        a_ = ('Tout a changé.', X, 380, 98, f, 1204, 1248) if V else ('Tout a changé.', X, 225, 124, f, 1204, 1248)
+        a_ = ('Tout part d’ici.', X, 380, 98, f, 1204, 1248) if V else ('Tout part d’ici.', X, 225, 124, f, 1204, 1248)
         k = np.clip((cv2.GaussianBlur(img.min(2), (0, 0), 6)-.45)/.25, 0, 1)[..., None] if f > 1236 else 0
         k = k*(yy[..., None] < 440) if f > 1236 else 0
         o_ = texte(img.copy(), *a_, BL, ombre=.35); img = o_ if f <= 1236 else o_*(1-k)+texte(img.copy(), *a_, INK)*k
-        if V: img = T('Sauf vos', X, 340, 104, f, 1262, 1312, INK); img = T('QR codes.', X, 446, 104, f, 1268, 1312, BLEU)
-        else: img = T('Sauf vos QR codes.', W/2, 205, 112, f, 1262, 1312, INK, centre=True)
+        if V: img = T('Un QR code', X, 340, 104, f, 1262, 1312, INK); img = T('par table.', X, 446, 104, f, 1268, 1312, BLEU)
+        else: img = T('Un QR code par table.', W/2, 205, 112, f, 1262, 1312, INK, centre=True)
     return img
 # ---------- fin ----------
 LOGO = cv2.imread(R+'/logo_nc.png', -1); COUL = ['#2D3A8C', '#CF3329', '#FFC21A', '#13774C']
@@ -201,7 +203,7 @@ def rgb(h): return tuple(int(h[i:i+2], 16)/255 for i in (1, 3, 5))
 def fin(f):
     img = np.ones((H, W, 3), np.float32)*np.array([.985, .975, .97], np.float32); t = f-1320; X = 80 if V else 190; y = 640 if V else 372; sz = 124 if V else 190
     img = texte(img, 'Nasir Resto', X, y, sz, f, 1324, 9999, INK); lw = mots('Nasir Resto', sz, 'g')[1]
-    img = texte(img, 'Votre restaurant, nouvelle version', X+4, y+(92 if V else 104), 48 if V else 60, f, 1332, 9999, BLEU, 't', 2) 
+    img = texte(img, 'Scannez, commandez, payez.', X+4, y+(92 if V else 104), 48 if V else 60, f, 1332, 9999, BLEU, 't', 2) 
     g = 16; w = (lw-3*g)/4; yb = y+(150 if V else 168)
     for i, c in enumerate(COUL):  # les quatre étapes de la commande
         e = out((f-1342-i*5)/14, 4); x0 = X+4+i*(w+g)
