@@ -17,14 +17,20 @@ class NResto_Admin {
 	}
 
 	public static function menu() {
-		$hook = add_menu_page( 'Restaurants', 'Restaurants', 'manage_options', 'nresto', array( __CLASS__, 'page' ), 'dashicons-food', 26 );
+		$hook = add_menu_page( 'Restaurants', 'TerangaScan', 'manage_options', 'nresto', array( __CLASS__, 'page' ), self::icon(), 26 );
 		add_action( 'load-' . $hook, array( __CLASS__, 'handle' ) );
-		add_submenu_page( 'nresto', 'Restaurants', 'Tous les restaurants', 'manage_options', 'nresto', array( __CLASS__, 'page' ) );
-		add_submenu_page( 'nresto', 'Textes et contact', 'Textes et contact', 'manage_options', 'customize.php?autofocus[panel]=' . NResto_Customizer::PANEL );
+		add_submenu_page( 'nresto', 'Restaurants', 'Restaurants', 'manage_options', 'nresto', array( __CLASS__, 'page' ) );
+		NResto_Site_Admin::menu();
+	}
+
+	/** Symbole TerangaScan, recoloré par WordPress selon les couleurs de l'administration. */
+	private static function icon() {
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 116 116"><path fill="black" fill-rule="evenodd" d="M20.5 0H87A13 13 0 0 1 100 13V28A13 13 0 0 1 87 41H74A33 33 0 0 0 41 74V87A13 13 0 0 1 28 100H13A13 13 0 0 1 0 87V20.5A20.5 20.5 0 0 1 20.5 0ZM16.25 12.25H24.75A4 4 0 0 1 28.75 16.25V24.75A4 4 0 0 1 24.75 28.75H16.25A4 4 0 0 1 12.25 24.75V16.25A4 4 0 0 1 16.25 12.25ZM75.25 12.25H83.75A4 4 0 0 1 87.75 16.25V24.75A4 4 0 0 1 83.75 28.75H75.25A4 4 0 0 1 71.25 24.75V16.25A4 4 0 0 1 75.25 12.25ZM16.25 71.25H24.75A4 4 0 0 1 28.75 75.25V83.75A4 4 0 0 1 24.75 87.75H16.25A4 4 0 0 1 12.25 83.75V75.25A4 4 0 0 1 16.25 71.25Z"/><circle cx="74" cy="74" r="26" fill="black"/></svg>';
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- format demandé par add_menu_page.
 	}
 
 	public static function links( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=nresto' ) ) . '">Restaurants</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=nresto' ) ) . '">Restaurants</a>', '<a href="' . esc_url( admin_url( 'admin.php?page=nresto-accueil' ) ) . '">Site</a>' );
 		return $links;
 	}
 

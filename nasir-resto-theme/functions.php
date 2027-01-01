@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NRT_VERSION', '1.2.0' );
+define( 'NRT_VERSION', '1.3.0' );
 
 require_once get_template_directory() . '/inc/aides.php';
 require_once get_template_directory() . '/inc/elementor.php';
@@ -49,6 +49,24 @@ function nrt_widgets() {
 add_action( 'after_setup_theme', 'nrt_content_width', 0 );
 function nrt_content_width() {
 	$GLOBALS['content_width'] = 720;
+}
+
+/** Réponses aux questions du Core : ce que montre l'accueil, les liens de départ et les images d'origine. */
+add_filter( 'nresto_home_sections', 'nrt_home_is_default' );
+add_filter( 'nresto_default_menu', 'nrt_default_links' );
+add_filter( 'nresto_default_image', 'nrt_default_image', 10, 3 );
+function nrt_default_image( $url, $section, $field ) {
+	$all = array(
+		'accueil'     => array( 'image' => 'table.webp', 'screen' => 'client-menu.webp' ),
+		'client'      => array( 'screen_1' => 'client-plats.webp', 'screen_2' => 'client-fiche.webp', 'screen_3' => 'client-suivi.webp', 'screen_4' => 'client-paiement.webp' ),
+		'gerant'      => array( 'image' => 'gerant-commandes.webp' ),
+		'cuisine'     => array( 'image' => 'gerant-cuisine.webp' ),
+		'carte'       => array( 'image' => 'gerant-menu.webp' ),
+		'tables'      => array( 'image' => 'cartes.webp' ),
+		'caisse'      => array( 'image' => 'gerant-caisse.webp' ),
+		'coordonnees' => array( 'signature_image' => 'nasir-consulting.png' ),
+	);
+	return isset( $all[ $section ][ $field ] ) ? get_template_directory_uri() . '/assets/img/' . $all[ $section ][ $field ] : $url;
 }
 
 add_action( 'wp_enqueue_scripts', 'nrt_assets' );

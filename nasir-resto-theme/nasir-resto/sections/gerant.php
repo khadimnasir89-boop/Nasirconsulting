@@ -11,9 +11,9 @@ defined( 'ABSPATH' ) || exit;
 			<h2><?php echo esc_html( $s['title'] ); ?></h2>
 			<?php if ( $s['text'] ) : ?><p class="lead"><?php echo esc_html( $s['text'] ); ?></p><?php endif; ?>
 		</div>
-		<div class="shot">
+		<div class="shot<?php echo nrt_has_video( $s ) ? ' has-video' : ''; ?>">
 			<?php
-			if ( ! nrt_section_image( $s['image'] ) ) {
+			if ( ! nrt_section_media( $s ) ) {
 				nrt_shot( 'gerant-commandes.webp', 'L’écran des commandes : quatre colonnes, nouvelles, en cuisine, prêtes à servir et à encaisser', 1366, 820, array( 'gerant-commandes-tel.webp', 390, 760 ) );
 			}
 			?>

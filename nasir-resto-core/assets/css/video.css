@@ -1,0 +1,9 @@
+/* Lecteur vidéo du site, avec ou sans le thème TerangaScan. */
+.nresto-video { position: relative; width: 100%; margin-inline: auto; aspect-ratio: var(--ratio, 16/9); overflow: hidden; border-radius: inherit; background: #0d1022; }
+.nresto-video.is-tall { max-width: 24rem; }
+.nresto-video > video, .nresto-video > iframe, .nresto-video img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; border: 0; object-fit: cover; }
+.nresto-video.is-unknown > video { object-fit: contain; }
+.nresto-video > a { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-decoration: none; }
+.nresto-video > a:focus-visible { outline: 3px solid #ffc21a; outline-offset: -6px; }
+.nresto-video-play { position: relative; display: inline-flex; align-items: center; gap: .6rem; min-height: 60px; padding: .75rem 1.6rem .75rem 1.25rem; border-radius: 18px; background: #fff; color: #161a33; font-weight: 700; }
+.nresto-video > a:hover .nresto-video-play { background: #e4e8f6; }

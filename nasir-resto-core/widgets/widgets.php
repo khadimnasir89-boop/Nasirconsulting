@@ -64,3 +64,8 @@ class NResto_Widget_Caisse extends NResto_Widget_Section {
 	const SECTION = 'caisse';
 	const ICON    = 'eicon-counter';
 }
+
+class NResto_Widget_Video extends NResto_Widget_Section {
+	const SECTION = 'video';
+	const ICON    = 'eicon-youtube';
+}

@@ -13,14 +13,27 @@ class NResto_Site {
 
 	const OPTION = 'nresto_site';
 
+	/** Ordre des sections, sections masquées et sections ajoutées : array( order, hidden, custom ). */
+	const PLAN = 'nresto_site_plan';
+
+	/** Réglages sans affichage sur la page d'accueil. */
+	const SETTINGS = array( 'coordonnees', 'partage' );
+
+	/** Valeurs envoyées par l'écran de modification pour l'aperçu, jamais enregistrées. */
+	private static $preview = array( 'section' => '', 'values' => array() );
+
 	public static function init() {
 		add_shortcode( 'nresto_section', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_scripts' ), 5 );
+		add_action( 'template_redirect', array( __CLASS__, 'start_preview' ), 1 );
+		add_action( 'wp_head', array( __CLASS__, 'share_tags' ), 3 );
+		add_filter( 'wp_nav_menu_objects', array( __CLASS__, 'hide_dead_links' ) );
 	}
 
 	/** Le générateur de QR code, à charger par le thème quand il affiche une table de démonstration. */
 	public static function register_scripts() {
 		wp_register_script( 'nresto-qrcode', NRESTO_URL . 'assets/js/vendor-qrcode.js', array(), NRESTO_VERSION, true );
+		NResto_Video::register();
 	}
 
 	/**
@@ -29,19 +42,31 @@ class NResto_Site {
 	 * points : une ligne par élément, « Titre | Texte ».
 	 */
 	public static function sections() {
-		return array(
+		$all = array(
 			'accueil'    => array(
 				'label'  => 'Accueil',
 				'title'  => 'Vos clients commandent depuis leur table',
 				'text'   => 'Ils scannent le QR code, choisissent leurs plats et suivent leur commande jusqu’au service. Vous recevez tout sur un seul écran.',
 				'button' => 'Demander une démonstration',
 				'image'  => 0,
+				'screen' => 0,
+			),
+			'video'      => array(
+				'label' => 'La vidéo',
+				'title' => 'TerangaScan en vidéo',
+				'text'  => '',
+				'video' => '',
+				'image' => 0,
 			),
 			'client'     => array(
 				'label'  => 'Le téléphone du client',
 				'title'  => 'Tout se passe sur le téléphone du client',
 				'text'   => 'Le menu s’ouvre dans le navigateur. Il n’y a pas d’application à installer.',
 				'points' => "Il choisit en photo | Il voit vos plats, vos prix et ceux que vous conseillez. Il peut aussi chercher un plat par son nom.\nIl précise | « Sans piment », « bien cuit » : la cuisine lit sa demande sous le nom du plat.\nIl suit sa commande | Reçue, en cuisine, prête, servie. Son écran change de couleur à chaque étape.\nIl paie | Par mobile money ou en espèces, tout de suite ou à la fin du repas.",
+				'screen_1' => 0,
+				'screen_2' => 0,
+				'screen_3' => 0,
+				'screen_4' => 0,
 			),
 			'simulateur' => array(
 				'label' => 'Le simulateur',
@@ -54,24 +79,28 @@ class NResto_Site {
 				'text'   => 'Une tablette au comptoir suffit.',
 				'points' => "Une sonnerie à chaque commande | La table, les plats et les précisions du client s’affichent aussitôt.\nUn bouton par étape | Envoyer en cuisine, commande prête, servie à table. Le client le voit en même temps.\nLe temps d’attente sur chaque ticket | Il passe au rouge quand une table attend trop longtemps.",
 				'image'  => 0,
+				'video'  => '',
 			),
 			'cuisine'    => array(
 				'label' => 'L’écran de la cuisine',
 				'title' => 'La cuisine sait quoi préparer d’abord',
 				'text'  => 'Sur un second écran, la commande la plus ancienne passe en premier. Les plats sont écrits en grand, avec les précisions du client.',
 				'image' => 0,
+				'video' => '',
 			),
 			'carte'      => array(
 				'label' => 'Le menu et les prix',
 				'title' => 'Un prix change, le menu est à jour tout de suite',
 				'text'  => 'Le gérant modifie lui-même ses plats, ses prix et ses photos. Quand un plat est fini, il le marque « Épuisé » et personne ne peut plus le commander.',
 				'image' => 0,
+				'video' => '',
 			),
 			'tables'     => array(
 				'label' => 'Les cartes QR à imprimer',
 				'title' => 'Imprimez une carte par table',
 				'text'  => 'Les cartes sont aux couleurs du restaurant, quatre par feuille A4. Vous pouvez changer le menu et les prix sans les réimprimer.',
 				'image' => 0,
+				'video' => '',
 			),
 			'paiement'   => array(
 				'label'  => 'Le paiement',
@@ -84,6 +113,7 @@ class NResto_Site {
 				'title' => 'La caisse du jour se remplit toute seule',
 				'text'  => 'Le gérant voit le total encaissé par moyen de paiement, les heures les plus chargées et les plats les plus commandés.',
 				'image' => 0,
+				'video' => '',
 			),
 			'essai'      => array(
 				'label'  => 'La table de démonstration',
@@ -110,12 +140,225 @@ class NResto_Site {
 				'email'    => 'partners@nasirconsulting.com',
 				'address'  => '',
 				'message'  => 'Bonjour, je souhaite une démonstration de TerangaScan pour mon restaurant.',
+				'facebook'  => '',
+				'instagram' => '',
+				'tiktok'    => '',
+				'youtube'   => '',
+				'linkedin'  => '',
+				'signature' => 'Une application de',
+				'signature_image' => 0,
+			),
+			'partage'     => array(
+				'label'       => 'Google et partages',
+				'description' => '',
+				'image'       => 0,
 			),
 		);
+		foreach ( self::plan()['custom'] as $name => $label ) {
+			$all[ $name ] = array( 'label' => $label ) + self::custom_fields();
+		}
+		return $all;
+	}
+
+	/** Champs d'une section ajoutée par l'administrateur. */
+	public static function custom_fields() {
+		return array( 'title' => '', 'text' => '', 'button' => '', 'url' => '', 'image' => 0, 'video' => '', 'place' => 'droite', 'background' => 'blanc' );
+	}
+
+	/** Choix proposés pour un champ à liste. */
+	public static function choices( $field ) {
+		$all = array(
+			'place'      => array( 'droite' => 'À droite du texte', 'gauche' => 'À gauche du texte', 'dessous' => 'Sous le texte, en grand' ),
+			'background' => array( 'blanc' => 'Blanc', 'clair' => 'Gris clair', 'bleu' => 'Bleu', 'nuit' => 'Nuit' ),
+		);
+		return isset( $all[ $field ] ) ? $all[ $field ] : array();
+	}
+
+	public static function plan() {
+		$plan = get_option( self::PLAN, array() );
+		return array_merge( array( 'order' => array(), 'hidden' => array(), 'custom' => array() ), is_array( $plan ) ? $plan : array() );
+	}
+
+	/** Toutes les sections de l'accueil dans l'ordre choisi, y compris les sections masquées. */
+	public static function ordered() {
+		$names = array_values( array_diff( array_keys( self::sections() ), self::SETTINGS ) );
+		$plan  = self::plan();
+		$order = array_values( array_intersect( $plan['order'], $names ) );
+		foreach ( $names as $i => $name ) {
+			if ( in_array( $name, $order, true ) ) {
+				continue;
+			}
+			// Une section absente de l'ordre enregistré prend place après sa voisine d'origine, une section ajoutée avant le contact.
+			$at = array_search( isset( $plan['custom'][ $name ] ) ? 'contact' : ( $i ? $names[ $i - 1 ] : '' ), $order, true );
+			$at = isset( $plan['custom'][ $name ] ) ? ( false === $at ? count( $order ) : $at ) : ( false === $at ? 0 : $at + 1 );
+			array_splice( $order, $at, 0, array( $name ) );
+		}
+		return $order;
+	}
+
+	/** Sections à afficher sur l'accueil, dans l'ordre. */
+	public static function home() {
+		$out = array();
+		foreach ( self::ordered() as $name ) {
+			if ( '' === self::why_hidden( $name ) || $name === self::$preview['section'] ) {
+				$out[] = $name;
+			}
+		}
+		return $out;
+	}
+
+	/** Raison pour laquelle une section ne s'affiche pas, ou chaîne vide. */
+	public static function why_hidden( $name ) {
+		if ( in_array( $name, self::plan()['hidden'], true ) ) {
+			return 'Masquée';
+		}
+		if ( '' === trim( (string) self::get( $name, 'title' ) ) ) {
+			return 'Masquée : le titre est vide';
+		}
+		if ( 'video' === $name && ! NResto_Video::parse( self::get( 'video', 'video' ) ) ) {
+			return 'Masquée : aucune vidéo choisie';
+		}
+		if ( 'essai' === $name && ! self::demo() ) {
+			return 'Masquée : aucune table choisie';
+		}
+		return '';
+	}
+
+	/** Nettoie une valeur reçue selon le champ. */
+	public static function clean( $field, $value ) {
+		if ( is_array( $value ) ) {
+			return '';
+		}
+		if ( 0 === strpos( $field, 'image' ) || 0 === strpos( $field, 'screen' ) || in_array( $field, array( 'table', 'signature_image' ), true ) ) {
+			return absint( $value );
+		}
+		if ( 'email' === $field ) {
+			return sanitize_email( $value );
+		}
+		if ( 'video' === $field ) {
+			return NResto_Video::clean( $value );
+		}
+		if ( 'url' === $field ) {
+			$value = trim( $value );
+			return preg_match( '/^[#\/]/', $value ) ? sanitize_text_field( $value ) : esc_url_raw( $value, array( 'http', 'https', 'mailto', 'tel' ) );
+		}
+		if ( in_array( $field, array( 'facebook', 'instagram', 'tiktok', 'youtube', 'linkedin' ), true ) ) {
+			return esc_url_raw( trim( $value ), array( 'http', 'https' ) );
+		}
+		$choices = self::choices( $field );
+		if ( $choices ) {
+			return isset( $choices[ $value ] ) ? $value : key( $choices );
+		}
+		return sanitize_textarea_field( $value );
+	}
+
+	/** Enregistre une section. Un champ identique au texte de départ n'est pas stocké. */
+	public static function save( $section, $values ) {
+		$all = self::sections();
+		if ( ! isset( $all[ $section ] ) ) {
+			return;
+		}
+		$saved = get_option( self::OPTION, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		foreach ( $values as $field => $value ) {
+			if ( 'label' === $field || ! isset( $all[ $section ][ $field ] ) ) {
+				continue;
+			}
+			$value = self::clean( $field, $value );
+			if ( $value === $all[ $section ][ $field ] ) {
+				unset( $saved[ $section ][ $field ] );
+			} else {
+				$saved[ $section ][ $field ] = $value;
+			}
+		}
+		update_option( self::OPTION, $saved );
+	}
+
+	/** Aperçu demandé par l'écran de modification : seul un administrateur peut l'ouvrir. */
+	public static function start_preview() {
+		// phpcs:disable WordPress.Security.NonceVerification -- vérifié juste après.
+		if ( ! isset( $_REQUEST['nresto_apercu'], $_REQUEST['_wpnonce'] ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_key( $_REQUEST['_wpnonce'] ), 'nresto_site' ) ) {
+			return;
+		}
+		$name = sanitize_key( $_REQUEST['nresto_apercu'] );
+		$all  = self::sections();
+		if ( ! isset( $all[ $name ] ) ) {
+			return;
+		}
+		self::$preview['section'] = $name;
+		foreach ( self::posted() as $field => $value ) {
+			if ( isset( $all[ $name ][ $field ] ) ) {
+				self::$preview['values'][ $field ] = self::clean( $field, $value );
+			}
+		}
+		// phpcs:enable
+		add_filter( 'show_admin_bar', '__return_false' );
+		nocache_headers();
+	}
+
+	/** Champs envoyés par l'écran de modification. Les points arrivent ligne par ligne. */
+	public static function posted() {
+		$values = isset( $_POST['f'] ) && is_array( $_POST['f'] ) ? wp_unslash( $_POST['f'] ) : array(); // phpcs:ignore WordPress.Security -- jeton vérifié par l'appelant, valeurs nettoyées par clean().
+		if ( isset( $values['points'] ) && is_array( $values['points'] ) ) {
+			$lines = array();
+			foreach ( $values['points'] as $point ) {
+				$title = isset( $point['title'] ) && is_string( $point['title'] ) ? trim( preg_replace( '/[\s|]+/u', ' ', $point['title'] ) ) : '';
+				$text  = isset( $point['text'] ) && is_string( $point['text'] ) ? trim( preg_replace( '/\s+/u', ' ', $point['text'] ) ) : '';
+				if ( '' !== $title ) {
+					$lines[] = $title . ( '' !== $text ? ' | ' . $text : '' );
+				}
+			}
+			$values['points'] = implode( "\n", $lines );
+		}
+		return $values;
+	}
+
+	/** Description et image montrées par Google, WhatsApp et Facebook. Une extension de référencement garde la main. */
+	public static function share_tags() {
+		if ( ! is_front_page() || defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
+			return;
+		}
+		$text  = trim( preg_replace( '/\s+/u', ' ', (string) self::get( 'partage', 'description' ) ) );
+		$image = (int) self::get( 'partage', 'image' );
+		$image = $image ? wp_get_attachment_image_src( $image, 'large' ) : false;
+		if ( '' !== $text ) {
+			echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
+		}
+		if ( '' === $text && ! $image ) {
+			return;
+		}
+		$tags = array( 'og:type' => 'website', 'og:title' => get_bloginfo( 'name' ), 'og:url' => home_url( '/' ), 'og:description' => $text, 'og:image' => $image ? $image[0] : '' );
+		foreach ( array_filter( $tags ) as $name => $content ) {
+			echo '<meta property="' . esc_attr( $name ) . '" content="' . esc_attr( $content ) . '">' . "\n";
+		}
+	}
+
+	/** Un lien de menu vers une section masquée ne s'affiche pas. */
+	public static function hide_dead_links( $items ) {
+		$home  = untrailingslashit( home_url() );
+		$known = self::ordered();
+		$shown = null;
+		foreach ( $items as $i => $item ) {
+			$parts = explode( '#', $item->url, 2 );
+			if ( 'custom' !== $item->type || empty( $parts[1] ) || ! in_array( $parts[1], $known, true ) || ! in_array( untrailingslashit( $parts[0] ), array( '', $home ), true ) ) {
+				continue;
+			}
+			$shown = null === $shown ? self::home() : $shown;
+			if ( ! in_array( $parts[1], $shown, true ) ) {
+				unset( $items[ $i ] );
+			}
+		}
+		return $items;
 	}
 
 	/** Valeur d'un champ : celle enregistrée, sinon celle de départ. Un champ vidé reste vide. */
 	public static function get( $section, $field ) {
+		if ( $section === self::$preview['section'] && isset( self::$preview['values'][ $field ] ) ) {
+			return self::$preview['values'][ $field ];
+		}
 		$saved = get_option( self::OPTION, array() );
 		if ( isset( $saved[ $section ][ $field ] ) ) {
 			return $saved[ $section ][ $field ];
@@ -179,7 +422,7 @@ class NResto_Site {
 	 */
 	public static function section( $name, $args = array() ) {
 		$all = self::sections();
-		if ( 'coordonnees' === $name || ! isset( $all[ $name ] ) ) {
+		if ( in_array( $name, self::SETTINGS, true ) || ! isset( $all[ $name ] ) ) {
 			return;
 		}
 		$s = array( 'name' => $name );
@@ -191,12 +434,23 @@ class NResto_Site {
 		}
 		$s['points'] = self::points( isset( $s['points'] ) ? $s['points'] : '' );
 		array_walk_recursive( $s, array( __CLASS__, 'spacing' ) );
-		$s           = array_merge( array( 'text' => '', 'button' => '', 'image' => 0, 'demo' => null, 'link' => '' ), $s );
+		$s = array_merge( array( 'text' => '', 'button' => '', 'image' => 0, 'video' => '', 'demo' => null, 'link' => '' ), $s );
+		if ( 'video' === $name && ! NResto_Video::parse( $s['video'] ) ) {
+			if ( current_user_can( 'manage_options' ) && ( $args || $name === self::$preview['section'] ) ) {
+				echo '<p id="video" style="padding:2rem;text-align:center">Choisissez une vidéo pour afficher cette section.</p>';
+			}
+			return;
+		}
+		$template = $name;
+		if ( isset( self::plan()['custom'][ $name ] ) ) {
+			$template  = 'libre';
+			$s['link'] = $s['url'];
+		}
 		if ( 'essai' === $name ) {
 			$s['demo'] = self::demo();
 			if ( ! $s['demo'] ) {
-				if ( current_user_can( 'manage_options' ) && $args ) {
-					echo '<p>Choisissez une table de démonstration dans Apparence &gt; Personnaliser &gt; Site TerangaScan.</p>';
+				if ( current_user_can( 'manage_options' ) && ( $args || $name === self::$preview['section'] ) ) {
+					echo '<p id="essai" style="padding:2rem;text-align:center">Choisissez une table de démonstration dans TerangaScan &gt; Page d’accueil.</p>';
 				}
 				return;
 			}
@@ -204,7 +458,7 @@ class NResto_Site {
 		} elseif ( in_array( $name, array( 'accueil', 'contact' ), true ) ) {
 			$s['link'] = self::whatsapp_url();
 		}
-		if ( ! NResto_View::render( 'sections/' . $name, array( 's' => $s ) ) ) {
+		if ( ! NResto_View::render( 'sections/' . $template, array( 's' => $s ) ) ) {
 			NResto_View::render( 'section', array( 's' => $s ) );
 		}
 	}

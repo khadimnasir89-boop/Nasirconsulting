@@ -48,12 +48,13 @@ function nrt_brand() {
 	);
 }
 
-/** Menu affiché tant qu'aucun menu n'est choisi dans Apparence > Menus. */
-function nrt_default_menu() {
+/** Liens montrés tant qu'aucun menu n'est enregistré : adresse => nom. */
+function nrt_default_links() {
 	$links = array();
 	if ( nrt_home_is_default() ) {
+		$shown = method_exists( 'NResto_Site', 'home' ) ? NResto_Site::home() : array_keys( NResto_Site::sections() );
 		foreach ( array( 'client' => 'Côté client', 'gerant' => 'Côté restaurant', 'paiement' => 'Paiement', 'questions' => 'Questions' ) as $section => $label ) {
-			if ( '' !== trim( NResto_Site::get( $section, 'title' ) ) ) {
+			if ( in_array( $section, $shown, true ) && '' !== trim( NResto_Site::get( $section, 'title' ) ) ) {
 				$links[ home_url( '/#' . $section ) ] = $label;
 			}
 		}
@@ -62,6 +63,12 @@ function nrt_default_menu() {
 	if ( $blog ) {
 		$links[ get_permalink( $blog ) ] = get_the_title( $blog );
 	}
+	return $links;
+}
+
+/** Menu affiché tant qu'aucun menu n'est choisi dans Apparence > Menus. */
+function nrt_default_menu() {
+	$links = nrt_default_links();
 	if ( ! $links ) {
 		return;
 	}
@@ -94,6 +101,19 @@ function nrt_section_image( $id ) {
 	if ( ! $html ) {
 		return false;
 	}
-	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- généré par WordPress.
+	echo '<picture>' . $html . '</picture>'; // phpcs:ignore WordPress.Security.EscapeOutput -- généré par WordPress.
 	return true;
+}
+
+/** La section a-t-elle une vidéo lisible ? */
+function nrt_has_video( $s ) {
+	return ! empty( $s['video'] ) && class_exists( 'NResto_Video' ) && NResto_Video::parse( $s['video'] );
+}
+
+/** Vidéo ou image choisie par l'administrateur. Renvoie false si la capture du thème doit s'afficher. */
+function nrt_section_media( $s ) {
+	if ( nrt_has_video( $s ) ) {
+		return NResto_Video::render( $s['video'], (int) $s['image'], $s['title'] );
+	}
+	return nrt_section_image( $s['image'] );
 }

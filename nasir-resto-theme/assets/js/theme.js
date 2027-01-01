@@ -104,6 +104,8 @@
 		root.querySelectorAll( '.film' ).forEach( film );
 		root.querySelectorAll( '[data-qr]' ).forEach( draw );
 	}
+	/* Une section remplacée dans l'aperçu de l'administration. */
+	document.addEventListener( 'nresto:section', function ( e ) { start( e.target ); } );
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () { start( document ); } );
 	} else {

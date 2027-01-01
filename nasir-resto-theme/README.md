@@ -14,10 +14,11 @@ L'accueil s'affiche tout de suite avec des textes prêts à l'emploi.
 
 | Quoi | Où |
 | --- | --- |
-| Textes de l'accueil, WhatsApp, téléphone, e-mail | **Restaurants > Textes et contact** |
-| Logo, nom du site et icône de l'onglet | **Apparence > Personnaliser > Identité du site** (le logo TerangaScan s'affiche par défaut) |
-| Menu du haut et du bas | **Apparence > Menus** |
-| Ajout dans le pied de page (horaires, réseaux) | **Apparence > Widgets** |
+| Textes, images et vidéos de l'accueil | **TerangaScan > Page d'accueil** |
+| Pages et articles | **TerangaScan > Pages** |
+| Menu du haut et du bas | **TerangaScan > Menu du site** |
+| Nom, logo, icône, coordonnées, réseaux sociaux | **TerangaScan > Réglages du site** (le logo TerangaScan s'affiche par défaut) |
+| Ajout dans le pied de page (horaires, plan) | **Apparence > Widgets** |
 | Accueil composé par vous | Créez une page, composez-la avec Elementor ou l'éditeur, puis choisissez-la dans **Réglages > Lecture** |
 
 Tant que la page choisie comme accueil est vide, le thème affiche ses propres sections. Pour une page composée sur toute la largeur, choisissez le modèle « Pleine largeur ».
@@ -28,4 +29,4 @@ Tant que la page choisie comme accueil est vide, le thème affiche ses propres s
 - `nasir-resto/connexion.php` et `nasir-resto/sections/` : pages et sections du Core dessinées par le thème.
 - Avec Elementor Pro, l'en-tête, le pied de page, les articles et les archives peuvent être remplacés.
 - Police Archivo, licence OFL (`assets/fonts/`).
-- `assets/img/` : captures de l'application avec un restaurant fictif. Les photos de plats ont été créées par IA (modèle Z-Image-Turbo, licence Apache 2.0) ; la photo d'accueil se remplace dans **Restaurants > Textes et contact > Accueil**.
+- `assets/img/` : captures de l'application avec un restaurant fictif. Les photos de plats ont été créées par IA (modèle Z-Image-Turbo, licence Apache 2.0) ; la photo d'accueil se remplace dans **TerangaScan > Images et vidéos**.

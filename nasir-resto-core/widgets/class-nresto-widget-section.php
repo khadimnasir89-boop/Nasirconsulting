@@ -63,6 +63,9 @@ abstract class NResto_Widget_Section extends \Elementor\Widget_Base {
 				)
 			);
 		}
+		if ( isset( $fields['video'] ) ) {
+			$this->add_control( 'video', array( 'label' => 'Vidéo', 'type' => \Elementor\Controls_Manager::TEXT, 'label_block' => true, 'default' => NResto_Video::url( NResto_Site::get( static::SECTION, 'video' ) ), 'description' => 'Un lien YouTube ou Vimeo, ou l’adresse d’un fichier MP4 de la médiathèque.' ) );
+		}
 		if ( isset( $fields['image'] ) ) {
 			$this->add_control( 'image', array( 'label' => 'Image', 'type' => \Elementor\Controls_Manager::MEDIA, 'description' => NResto_Customizer::HELP['image'] ) );
 		}
@@ -76,6 +79,9 @@ abstract class NResto_Widget_Section extends \Elementor\Widget_Base {
 			if ( isset( $settings[ $field ] ) ) {
 				$args[ $field ] = (string) $settings[ $field ];
 			}
+		}
+		if ( isset( $settings['video'] ) ) {
+			$args['video'] = NResto_Video::clean( $settings['video'] );
 		}
 		if ( isset( $settings['points'] ) && is_array( $settings['points'] ) ) {
 			$args['points'] = array();

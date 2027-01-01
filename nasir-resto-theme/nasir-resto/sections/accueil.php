@@ -19,6 +19,6 @@ defined( 'ABSPATH' ) || exit;
 			<?php if ( $s['text'] ) : ?><p class="lead"><?php echo esc_html( $s['text'] ); ?></p><?php endif; ?>
 			<?php if ( $s['button'] && $s['link'] ) : ?><p><a class="btn btn-light" href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a></p><?php endif; ?>
 		</div>
-		<div class="phone"><?php nrt_shot( 'client-menu.webp', 'Le menu d’un restaurant sur le téléphone du client : photo de la maison, catégories et plats conseillés', 390, 780, array(), true ); ?></div>
+		<div class="phone"><?php nrt_section_image( $s['screen'] ) || nrt_shot( 'client-menu.webp', 'Le menu d’un restaurant sur le téléphone du client : photo de la maison, catégories et plats conseillés', 390, 780, array(), true ); ?></div>
 	</div>
 </section>

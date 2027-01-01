@@ -20,4 +20,5 @@ foreach ( array( 'restaurants', 'tables', 'categories', 'items', 'orders', 'orde
 delete_option( 'nresto_version' );
 delete_option( 'nresto_vapid' );
 delete_option( 'nresto_site' );
+delete_option( 'nresto_site_plan' );
 remove_role( 'nresto_restaurant' );

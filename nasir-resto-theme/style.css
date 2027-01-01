@@ -4,7 +4,7 @@ Theme URI: https://nasirconsulting.com
 Author: Nasir Consulting
 Author URI: https://nasirconsulting.com
 Description: Le site de TerangaScan, la commande à table par QR code. Accueil avec photo, écrans de l'application et simulateur, espace restaurant, blog et pages. Compatible Elementor. À utiliser avec l'extension TerangaScan Core.
-Version: 1.2.0
+Version: 1.3.0
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -326,6 +326,33 @@ main { overflow-x: clip; }
 	.tables .shot img { width: 190%; max-width: none; margin-left: -45%; }
 }
 
+/* Vidéos et sections ajoutées */
+.shot.has-video { background: none; box-shadow: none; }
+.side .shot.has-video { width: 100%; }
+.caisse .shot.has-video { padding-bottom: var(--nrt-band); border-radius: 0; }
+.has-video .nresto-video { border-radius: 24px; }
+.video { padding-block: var(--nrt-band); background: var(--mist); }
+.video .shot { margin-top: clamp(2.25rem, 4.5vw, 4rem); }
+
+.libre { padding-block: var(--nrt-band); }
+.fond-clair { background: var(--mist); }
+.fond-bleu { background: var(--brand); color: #fff; }
+.fond-nuit { background: var(--night); color: #fff; }
+.libre .lead { margin-top: 1.35rem; color: var(--soft); }
+.fond-bleu .lead { color: #dde2f7; }
+.fond-nuit .lead { color: #c3c8de; }
+.libre .btn { margin-top: 1.75rem; }
+.fond-bleu :focus-visible, .fond-nuit :focus-visible { outline-color: var(--ready); }
+.libre .shot { box-shadow: none; background: none; }
+.libre-droite .wrap, .libre-gauche .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
+.libre-gauche .side-text { order: 2; }
+.libre-dessous .side-text { max-width: 60rem; }
+.libre-dessous .shot { margin-top: clamp(2.25rem, 4.5vw, 4rem); }
+@media (max-width: 61.99rem) {
+	.libre-droite .wrap, .libre-gauche .wrap { grid-template-columns: minmax(0, 1fr); }
+	.libre-gauche .side-text { order: 0; }
+}
+
 /* Questions */
 .questions { padding-block: var(--nrt-band); }
 .questions .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 6vw, 6rem); }
@@ -430,6 +457,7 @@ figcaption, .wp-caption-text { margin-top: .5rem; color: var(--soft); font-size:
 .site-foot { border-top: 1px solid var(--line); }
 .site-foot .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2rem clamp(2rem, 6vw, 6rem); padding-block: 3rem 2rem; }
 .foot-by { display: grid; align-content: start; justify-items: start; gap: .5rem; margin: 0; }
+.foot-by img { max-width: 172px; max-height: 96px; width: auto; }
 .site-foot address { display: grid; align-content: start; justify-items: start; font-style: normal; }
 .site-foot address a, .site-foot nav a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
 .site-foot a:hover { text-decoration: underline; }
@@ -440,6 +468,8 @@ figcaption, .wp-caption-text { margin-top: .5rem; color: var(--soft); font-size:
 .widget ul { margin: 0; padding: 0; list-style: none; }
 .widget li { padding-block: .3rem; }
 .legal { grid-column: 1 / -1; color: var(--soft); font-size: .9375rem; }
+.foot-social { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin: 0; padding: 0; list-style: none; }
+.foot-social a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 @media (max-width: 47.99rem) { .site-foot .wrap { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) {

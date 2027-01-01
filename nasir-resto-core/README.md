@@ -8,7 +8,7 @@ Elle contient tout le métier : restaurants, menus, tables, commandes, paiements
 
 - **Le client** scanne le QR code de sa table, choisit ses plats, envoie sa commande et la suit : reçue, en cuisine, prête, servie. Il paie depuis la même page. Aucune application à installer.
 - **Le restaurant** reçoit les commandes avec une sonnerie, les fait avancer, encaisse, et gère son menu, ses prix, ses tables et ses QR codes.
-- **Vous** créez les restaurants et leurs accès depuis l'administration WordPress.
+- **Vous** créez les restaurants et leurs accès, et vous modifiez le site, depuis l'administration WordPress.
 
 ## Installer
 
@@ -30,22 +30,34 @@ Il faut WordPress 6.2 ou plus récent et PHP 7.4 ou plus récent. Un hébergemen
 
 Les écrans de commande (menu du client, suivi, espace restaurant, cartes à imprimer) sont dans le Core. Les QR codes déjà imprimés continuent donc de marcher avec n'importe quel thème. Les textes de l'accueil et vos coordonnées restent aussi : ils sont enregistrés par le Core.
 
-## Textes, coordonnées et démonstration
+## Modifier le site
 
-**Restaurants > Textes et contact** ouvre l'outil Personnaliser :
+Le menu **TerangaScan** de l'administration réunit les restaurants et le site. Ces écrans sont réservés à l'administrateur.
 
-- un volet par section de l'accueil ; videz le titre d'une section pour la masquer ;
-- « Coordonnées » : le numéro WhatsApp des boutons, le téléphone, l'e-mail et l'adresse ;
-- « Essai » : choisissez une table d'un restaurant de démonstration pour afficher son QR code sur l'accueil.
+| Écran | À quoi il sert |
+| --- | --- |
+| Restaurants | Créer les restaurants et leurs accès |
+| Page d'accueil | Modifier chaque section avec un aperçu, changer l'ordre, masquer, ajouter une section |
+| Pages | Créer une page, la publier ou la retirer, l'ajouter au menu, écrire des articles |
+| Menu du site | Les liens du haut et du pied de page |
+| Images et vidéos | Ajouter des fichiers et remplacer les visuels de l'accueil |
+| Réglages du site | Nom, logo, icône, coordonnées, réseaux sociaux, pied de page, description pour Google et les partages |
+
+- **Vidéos** : collez un lien YouTube ou Vimeo, ou choisissez un fichier MP4. Pour YouTube et Vimeo, le lecteur ne se charge qu'au clic. Une vidéo plus lourde que la limite de l'hébergeur va sur YouTube.
+- **Masquer une section** : l'interrupteur de la page d'accueil, ou un titre vide. Son lien disparaît aussi du menu de départ.
+- **Revenir en arrière** : dans une section, « Rétablir les textes de départ » remet aussi les images de départ.
+- **Table de démonstration** : dans la section du même nom, choisissez une table pour afficher son QR code sur l'accueil.
+
+Les mêmes réglages restent disponibles dans **Apparence > Personnaliser**.
 
 Pour placer une section ailleurs :
 
 - **Elementor** : les widgets sont dans la catégorie « TerangaScan » ;
-- **éditeur WordPress** : le code court `[nresto_section nom="paiement" titre="Payer à table"]`. Noms possibles : `accueil`, `client`, `simulateur`, `gerant`, `cuisine`, `carte`, `tables`, `paiement`, `caisse`, `essai`, `questions`, `contact`.
+- **éditeur WordPress** : le code court `[nresto_section nom="paiement" titre="Payer à table"]`. Noms possibles : `accueil`, `video`, `client`, `simulateur`, `gerant`, `cuisine`, `carte`, `tables`, `paiement`, `caisse`, `essai`, `questions`, `contact`.
 
 ## Créer un restaurant
 
-1. Ouvrez **Restaurants** dans le menu de l'administration.
+1. Ouvrez **TerangaScan > Restaurants** dans l'administration.
 2. Remplissez le nom, l'e-mail du gérant et le nombre de tables. Cochez « Menu d'exemple » pour ne pas partir d'une page vide.
 3. Copiez le message d'accès affiché et envoyez-le au gérant. Le mot de passe n'est montré qu'une fois.
 
@@ -111,5 +123,6 @@ Avec une extension de cache, excluez `/table/`, `/suivi/`, `/espace-restaurant/`
 - `widgets/` : widgets Elementor, chargés seulement si Elementor est actif.
 - Un thème peut remplacer une page du Core avec un fichier du même nom dans son dossier `nasir-resto/`, par exemple `nasir-resto/connexion.php`.
 - API : `/wp-json/nresto/v1/`, partie `client/` publique (jetons non devinables) et partie `resto/` réservée aux comptes restaurant.
+- Thème : le filtre `nresto_home_sections` indique que l'accueil affiche les sections, `nresto_default_menu` donne les liens de départ et `nresto_default_image` les images de départ.
 - Filtres : `nresto_wave_api` et `nresto_paytech_api` pour pointer vers un serveur de test.
 - Composants inclus : police Archivo (licence OFL), qrcode-generator 2.0.4 (licence MIT).

@@ -27,7 +27,7 @@ $nrt_shots = array(
 					<h3><?php echo esc_html( $nrt_p['title'] ); ?></h3>
 					<p><?php echo esc_html( $nrt_p['text'] ); ?></p>
 				</div>
-				<?php if ( $nrt_shot ) : ?><div class="phone"><?php nrt_shot( $nrt_shot[0], $nrt_shot[1], 390, 780 ); ?></div><?php endif; ?>
+				<?php if ( $nrt_shot ) : ?><div class="phone"><?php nrt_section_image( $s[ 'screen_' . ( $nrt_i + 1 ) ] ) || nrt_shot( $nrt_shot[0], $nrt_shot[1], 390, 780 ); ?></div><?php endif; ?>
 			</li>
 			<?php endforeach; ?>
 		</ol>

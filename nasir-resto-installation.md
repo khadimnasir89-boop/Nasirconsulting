@@ -1,6 +1,6 @@
 # TerangaScan : installation
 
-Extension 2.2.0, thème 1.2.0. Les fichiers gardent le nom technique `nasir-resto` pour que vos données et vos QR codes restent valables.
+Extension 2.3.0, thème 1.3.0. Les fichiers gardent le nom technique `nasir-resto` pour que vos données et vos QR codes restent valables.
 
 ## Remplacer un essai déjà installé
 
@@ -12,7 +12,7 @@ Extension 2.2.0, thème 1.2.0. Les fichiers gardent le nom technique `nasir-rest
 
 Les restaurants, menus, commandes, accès et QR codes sont conservés. Les textes d'accueil que vous avez modifiés le restent aussi.
 
-Si le site s'appelait exactement « Nasir Resto », son titre devient « TerangaScan ». Sinon, changez-le dans Réglages > Général.
+Si le site s'appelait exactement « Nasir Resto », son titre devient « TerangaScan ». Sinon, changez-le dans TerangaScan > Réglages du site.
 
 ## Première installation
 
@@ -20,8 +20,20 @@ Si le site s'appelait exactement « Nasir Resto », son titre devient « Teranga
 2. **Extension** : Extensions > Ajouter > Téléverser > `nasir-resto-core.zip`, puis Activer.
 3. **Thème** : Apparence > Thèmes > Ajouter > Téléverser > `nasir-resto-theme.zip`, puis Activer.
 4. **Permaliens** : Réglages > Permaliens > « Titre de la publication ».
-5. **Contact** : Restaurants > Textes et contact > Coordonnées, vérifiez le numéro WhatsApp et l'e-mail.
-6. **Premier restaurant** : Restaurants > Ajouter, puis envoyez au gérant le message d'accès affiché.
+5. **Contact** : TerangaScan > Réglages du site, vérifiez le numéro WhatsApp et l'e-mail.
+6. **Premier restaurant** : TerangaScan > Restaurants, puis envoyez au gérant le message d'accès affiché.
+
+## Modifier le site
+
+Tout se passe dans le menu **TerangaScan** de l'administration :
+
+- **Page d'accueil** : textes, images et vidéo de chaque section, ordre, sections masquées ou ajoutées. L'aperçu suit vos changements.
+- **Pages** : créer, publier, retirer une page, l'ajouter au menu, écrire des articles.
+- **Menu du site** : liens du haut et du bas.
+- **Images et vidéos** : remplacer un visuel sans ouvrir la section.
+- **Réglages du site** : nom, logo, coordonnées, réseaux sociaux, pied de page, texte affiché par Google.
+
+Seul l'administrateur voit ces écrans. Un gérant ne voit que son restaurant.
 
 Vous aviez déjà l'extension « Nasir Resto » (version 1) : ne la supprimez pas avant l'étape 2. Le Core la désactive et reprend toutes les données. Supprimez-la ensuite.
 

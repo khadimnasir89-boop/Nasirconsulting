@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TerangaScan Core
  * Description: Le moteur de TerangaScan : restaurants, menus, tables et QR codes, commandes en temps réel, écran cuisine, paiement Wave, Orange Money et espèces, contenu du site et widgets Elementor. Fonctionne avec le thème TerangaScan.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Nasir Consulting
@@ -29,7 +29,7 @@ if ( defined( 'NRESTO_VERSION' ) ) {
 	return;
 }
 
-define( 'NRESTO_VERSION', '2.2.0' );
+define( 'NRESTO_VERSION', '2.3.0' );
 define( 'NRESTO_FILE', __FILE__ );
 define( 'NRESTO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NRESTO_URL', plugin_dir_url( __FILE__ ) );
@@ -51,10 +51,12 @@ foreach ( array(
 	'class-nresto-router',
 	'class-nresto-api-client',
 	'class-nresto-api-resto',
+	'class-nresto-video',
 	'class-nresto-site',
 	'class-nresto-customizer',
 	'class-nresto-elementor',
 	'class-nresto-transfer',
+	'class-nresto-site-admin',
 	'class-nresto-admin',
 ) as $nresto_file ) {
 	require_once NRESTO_PATH . 'includes/' . $nresto_file . '.php';
@@ -77,6 +79,7 @@ add_action(
 		NResto_Elementor::init();
 		if ( is_admin() ) {
 			NResto_Admin::init();
+			NResto_Site_Admin::init();
 		}
 	}
 );
