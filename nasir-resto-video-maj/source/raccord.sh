@@ -1,0 +1,2 @@
+# raccord.sh vieux.mp4 piece.mp4 a b sortie : remplace les images a à b (comptées dans vieux) par piece
+ffmpeg -nostdin -v error -y -i $1 -i $2 -filter_complex "[0]split[x][y];[x]trim=end_frame=$3,setpts=PTS-STARTPTS[u];[y]trim=start_frame=$4,setpts=PTS-STARTPTS[w];[1]setpts=PTS-STARTPTS[v];[u][v][w]concat=n=3,fps=30" -c:v libx264 -preset veryfast -qp 8 -pix_fmt yuv444p -video_track_timescale 15360 $5; ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 $5
