@@ -11,7 +11,7 @@ $body_class = 'connexion';
 require NResto_View::path( 'tete' );
 ?>
 <main class="solo">
-	<strong class="maker">TerangaScan</strong>
+	<img class="maker" src="<?php echo esc_url( NRESTO_URL . 'assets/img/logo-clair.svg' ); ?>" alt="TerangaScan" width="215" height="30">
 	<h1>Espace restaurant</h1>
 	<p>Recevez les commandes de vos tables, envoyez-les en cuisine et tenez votre menu à jour.</p>
 	<?php require NRESTO_PATH . 'templates/connexion-formulaire.php'; ?>

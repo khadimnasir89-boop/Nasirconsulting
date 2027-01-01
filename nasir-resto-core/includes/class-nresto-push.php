@@ -120,7 +120,7 @@ class NResto_Push {
 			'title' => $restaurant ? $restaurant->name : 'Votre commande',
 			'body'  => sprintf( $text[ $o->status ], $o->number ),
 			'url'   => NResto_Router::url( 'suivi', $o->token ),
-			'icon'  => $restaurant ? nresto_image( $restaurant->logo_id ) : '',
+			'icon'  => ( $restaurant ? nresto_image( $restaurant->logo_id ) : '' ) ?: NRESTO_URL . 'assets/img/icone-192.png',
 			'tag'   => 'nresto-' . $o->token,
 		);
 	}

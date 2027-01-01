@@ -14,6 +14,8 @@ $color = isset( $color ) ? nresto_color( $color ) : '#2D3A8C';
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="<?php echo esc_attr( $color ); ?>">
 <meta name="robots" content="noindex">
+<link rel="icon" href="<?php echo esc_url( NRESTO_URL . 'assets/img/icone.svg' ); ?>" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?php echo esc_url( NRESTO_URL . 'assets/img/icone-180.png' ); ?>">
 <title><?php echo esc_html( $title ); ?></title>
 <link rel="preload" href="<?php echo esc_url( NRESTO_URL . 'assets/fonts/archivo.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 <?php foreach ( $styles as $nresto_css ) : ?>

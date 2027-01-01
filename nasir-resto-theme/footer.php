@@ -17,9 +17,10 @@ $nrt_login   = nrt_login_url();
 	<div class="wrap foot-widgets"><?php dynamic_sidebar( 'nrt-pied' ); ?></div>
 	<?php endif; ?>
 	<div class="wrap">
-		<div>
+		<p class="foot-by">
+			<span>Une application de</span>
 			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/nasir-consulting.png' ); ?>" alt="Nasir Consulting" width="172" height="96" loading="lazy">
-		</div>
+		</p>
 		<?php if ( $nrt_phone || $nrt_email || $nrt_address ) : ?>
 		<address>
 			<?php if ( $nrt_phone ) : ?><a href="<?php echo esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', $nrt_phone ) ); ?>"><?php echo esc_html( $nrt_phone ); ?></a><?php endif; ?>

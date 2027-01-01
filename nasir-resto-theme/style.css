@@ -123,7 +123,7 @@ main { overflow-x: clip; }
 .site-head { position: relative; z-index: 10; background: #fff; }
 .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 80px; }
 .brand { display: flex; align-items: center; gap: .8rem; font-size: 1.25rem; font-weight: 800; font-stretch: 112%; line-height: 1.1; text-decoration: none; }
-.brand img { width: 59px; height: 40px; }
+.brand img { width: 229px; height: 32px; }
 .custom-logo { width: auto; max-height: 52px; }
 .site-nav { display: flex; align-items: center; gap: 1.75rem; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 0; padding: 0; list-style: none; }
@@ -143,7 +143,7 @@ main { overflow-x: clip; }
 	.site-nav li a { padding: .85rem 0; border-bottom: 1px solid var(--line); font-size: 1.1875rem; }
 	.site-nav .sub-menu { display: block; position: static; padding: 0 0 0 1rem; box-shadow: none; }
 }
-@media (max-width: 24rem) { .brand { font-size: 1.0625rem; } .brand img { width: 47px; height: 32px; } }
+@media (max-width: 24.99rem) { .brand img { width: 186px; height: 26px; } }
 
 /* Sections : une bande pleine largeur, où qu'elle soit posée. */
 .sec { scroll-margin-top: 1rem; }
@@ -429,6 +429,7 @@ figcaption, .wp-caption-text { margin-top: .5rem; color: var(--soft); font-size:
 /* Pied de page */
 .site-foot { border-top: 1px solid var(--line); }
 .site-foot .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2rem clamp(2rem, 6vw, 6rem); padding-block: 3rem 2rem; }
+.foot-by { display: grid; align-content: start; justify-items: start; gap: .5rem; margin: 0; }
 .site-foot address { display: grid; align-content: start; justify-items: start; font-style: normal; }
 .site-foot address a, .site-foot nav a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
 .site-foot a:hover { text-decoration: underline; }

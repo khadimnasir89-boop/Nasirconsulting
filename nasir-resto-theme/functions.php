@@ -62,6 +62,16 @@ function nrt_assets() {
 
 /** La police est demandée tout de suite : le titre ne change pas de forme après l'affichage. */
 add_action( 'wp_head', 'nrt_preload', 2 );
+
+/** Icône de l'onglet, tant qu'aucune n'est choisie dans Identité du site. */
+function nrt_icon() {
+	if ( has_site_icon() || ! defined( 'NRESTO_URL' ) ) {
+		return;
+	}
+	printf( '<link rel="icon" href="%1$sicone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="%1$sicone-180.png">' . "\n", esc_url( NRESTO_URL . 'assets/img/' ) );
+}
+add_action( 'wp_head', 'nrt_icon', 2 );
+add_action( 'login_head', 'nrt_icon' );
 function nrt_preload() {
 	echo '<link rel="preload" href="' . esc_url( get_template_directory_uri() . '/assets/fonts/archivo.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 	if ( is_front_page() && nrt_home_is_default() && ! NResto_Site::get( 'accueil', 'image' ) ) {

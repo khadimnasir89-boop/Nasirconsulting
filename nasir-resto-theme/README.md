@@ -15,7 +15,7 @@ L'accueil s'affiche tout de suite avec des textes prêts à l'emploi.
 | Quoi | Où |
 | --- | --- |
 | Textes de l'accueil, WhatsApp, téléphone, e-mail | **Restaurants > Textes et contact** |
-| Logo et nom du site | **Apparence > Personnaliser > Identité du site** |
+| Logo, nom du site et icône de l'onglet | **Apparence > Personnaliser > Identité du site** (le logo TerangaScan s'affiche par défaut) |
 | Menu du haut et du bas | **Apparence > Menus** |
 | Ajout dans le pied de page (horaires, réseaux) | **Apparence > Widgets** |
 | Accueil composé par vous | Créez une page, composez-la avec Elementor ou l'éditeur, puis choisissez-la dans **Réglages > Lecture** |

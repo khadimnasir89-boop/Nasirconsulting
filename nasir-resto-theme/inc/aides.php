@@ -42,10 +42,9 @@ function nrt_brand() {
 		return;
 	}
 	printf(
-		'<a class="brand" href="%s" rel="home"><img src="%s" alt="" width="59" height="40"><span>%s</span></a>',
+		'<a class="brand" href="%s" rel="home"><img src="%s" alt="TerangaScan" width="229" height="32"></a>',
 		esc_url( home_url( '/' ) ),
-		esc_url( get_template_directory_uri() . '/assets/img/nc.png' ),
-		esc_html( get_bloginfo( 'name' ) )
+		esc_url( get_template_directory_uri() . '/assets/img/logo.svg' )
 	);
 }
 

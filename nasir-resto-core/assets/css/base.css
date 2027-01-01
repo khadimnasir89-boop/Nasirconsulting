@@ -147,6 +147,7 @@ textarea.input { min-height: 84px; resize: vertical; }
 .connexion { background: var(--new); }
 .connexion .solo { color: #fff; width: 100%; max-width: 27rem; }
 .connexion .solo h1 { font-size: clamp(2rem, 9vw, 2.75rem); line-height: 1.05; }
+.connexion .maker { margin-bottom: 1rem; }
 .connexion form { display: grid; gap: 1.1rem; margin-top: 1rem; padding: 1.5rem; background: #fff; color: var(--ink); border-radius: 24px; }
 .connexion .solo > p { max-width: 34ch; font-size: 1.0625rem; }
 .connexion .solo > a { justify-self: start; min-height: 44px; display: flex; align-items: center; }
