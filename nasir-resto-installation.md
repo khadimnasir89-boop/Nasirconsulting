@@ -1,6 +1,6 @@
 # TerangaScan : installation
 
-Extension 2.3.0, thème 1.3.0. Les fichiers gardent le nom technique `nasir-resto` pour que vos données et vos QR codes restent valables.
+Extension 2.4.0, thème 1.3.0. Les fichiers gardent le nom technique `nasir-resto` pour que vos données et vos QR codes restent valables.
 
 ## Remplacer un essai déjà installé
 
@@ -38,3 +38,12 @@ Seul l'administrateur voit ces écrans. Un gérant ne voit que son restaurant.
 Vous aviez déjà l'extension « Nasir Resto » (version 1) : ne la supprimez pas avant l'étape 2. Le Core la désactive et reprend toutes les données. Supprimez-la ensuite.
 
 Le détail est dans `nasir-resto-core/README.md` et `nasir-resto-theme/README.md`.
+
+## Reprendre les ventes dans Gestoflow
+
+Dans l'espace restaurant : Caisse > Exporter.
+
+- **Télécharger le catalogue** : plats, catégories et prix, une seule fois puis à chaque changement de carte. Gestoflow annonce créer les articles à partir d'un fichier Excel avec son assistant Mina IA.
+- **Télécharger les ventes** : ventes encaissées d'un jour ou d'une période, détaillées par commande, par article et par paiement. À saisir en fin de journée dans Gestoflow.
+
+Il n'y a pas encore d'envoi automatique : il faut pour cela un accès technique (API) fourni par l'éditeur de Gestoflow.

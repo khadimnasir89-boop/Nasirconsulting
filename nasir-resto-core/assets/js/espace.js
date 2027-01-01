@@ -467,6 +467,30 @@
 			return el( 'li', { tabindex: '0', 'aria-label': x + ' h : ' + text, 'data-tip': text }, el( 'span', { 'class': 'col-bar' }, x === top ? el( 'b', { 'class': 'num' }, String( c ) ) : null, el( 'i', { style: { height: 100 * c / max + '%' } } ) ), el( 'small', {}, x + ' h' ) );
 		} ) );
 	}
+	/** Enregistre sur l'appareil un fichier reçu de l'API. */
+	function download( path ) {
+		return call( path ).then( function ( f ) {
+			var bytes = Uint8Array.from( atob( f.data ), function ( c ) { return c.charCodeAt( 0 ); } );
+			var url = URL.createObjectURL( new Blob( [ bytes ], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } ) );
+			var a = el( 'a', { href: url, download: f.name } );
+			document.body.append( a );
+			a.click();
+			a.remove();
+			setTimeout( function () { URL.revokeObjectURL( url ); }, 60000 );
+			toast( 'Fichier téléchargé : ' + f.name );
+		} );
+	}
+	function exportBox( day, today ) {
+		dialog( 'Exporter en Excel', function () {
+			var from = input( day, { type: 'date', max: today, required: true } ), to = input( day, { type: 'date', max: today, required: true } );
+			return el( 'div', { 'class': 'export' },
+				el( 'p', { 'class': 'hint' }, 'Pour reprendre vos chiffres dans Gestoflow, dans un tableur ou chez votre comptable.' ),
+				el( 'h3', {}, 'Ventes encaissées' ),
+				form( [ el( 'div', { 'class': 'two' }, field( 'Du', from ), field( 'Au', to ) ) ], 'Télécharger les ventes', function () { return download( 'export?type=ventes&from=' + from.value + '&to=' + to.value ); } ),
+				el( 'h3', {}, 'Plats et prix' ),
+				form( [], 'Télécharger le catalogue', function () { return download( 'export?type=catalogue' ); } ) );
+		} );
+	}
 	function drawDay( date ) {
 		return call( 'day' + ( date ? '?date=' + date : '' ) ).then( function ( d ) {
 			if ( page !== 'caisse' ) { return; }
@@ -475,7 +499,7 @@
 			var due = d.orders.filter( function ( o ) { return o.status !== 'cancelled' && o.payment !== 'paid'; } ).reduce( function ( n, o ) { return n + o.total; }, 0 );
 			var pick = input( d.date, { type: 'date', max: d.today, 'aria-label': 'Jour', onchange: function () { drawDay( pick.value ); } } );
 			N.fill( view, el( 'div', { 'class': 'page' },
-				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Caisse' ), el( 'div', {}, pick ) ),
+				el( 'div', { 'class': 'page-head' }, el( 'h1', {}, 'Caisse' ), el( 'div', { 'class': 'till-tools' }, pick, el( 'button', { type: 'button', 'class': 'btn btn-line', onclick: function () { exportBox( d.date, d.today ); } }, N.icon( 'save' ), 'Exporter' ) ) ),
 				el( 'section', { 'class': 'till' },
 					el( 'div', { 'class': 'till-sum' }, el( 'h2', {}, 'Encaissé' ), el( 'p', { 'class': 'big num' }, N.money( total ) ), el( 'p', {}, sold.length + ( sold.length > 1 ? ' commandes' : ' commande' ) + ( due ? ', ' + N.money( due ) + ' pas encore payés' : '' ) ) ),
 					el( 'div', { 'class': 'panel' }, el( 'h2', {}, 'Moyens de paiement' ), d.received.length ? bars( d.received.map( function ( r ) { return [ r.label, r.amount, N.money( r.amount ) ]; } ) ) : el( 'p', { 'class': 'hint' }, 'Aucun paiement ce jour.' ) ) ),

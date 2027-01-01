@@ -293,3 +293,10 @@ dialog.box::backdrop { background: rgb(12 14 30 / .62); }
 	.till-sum .big { font-size: 1.8rem; }
 	.kitchen .ticket h3 { font-size: 1.6rem; }
 }
+
+/* Caisse : export Excel */
+.till-tools { display: flex; align-items: center; gap: .75rem; }
+.till-tools .input { flex: 1 1 auto; min-width: 0; }
+.till-tools .btn { flex: none; }
+.export { display: grid; gap: 1rem; }
+.export h3 { margin-top: .5rem; font-size: 1.0625rem; }

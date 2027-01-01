@@ -77,7 +77,7 @@ Adresse : `https://votre-site/espace-restaurant/`
 | Cuisine | Les plats à préparer, en grand, le plus ancien en premier. Pour un second écran. |
 | Menu | Catégories, plats, prix, photos, plats conseillés, ordre, « Épuisé » en un geste. |
 | Tables et QR | Ajouter des tables, imprimer les cartes (quatre par feuille A4), changer un code. |
-| Caisse | Total du jour par moyen de paiement, commandes par heure, plats les plus commandés et liste des commandes. |
+| Caisse | Total du jour par moyen de paiement, commandes par heure, plats les plus commandés et liste des commandes. « Exporter » télécharge les ventes et le catalogue en Excel, pour Gestoflow, un tableur ou un comptable. |
 | Réglages | Nom, logo, photo de couverture, couleur, moyens de paiement, mot de passe. |
 
 À l'ouverture, appuyez une fois sur la bande jaune : le navigateur a besoin de ce geste pour autoriser la sonnerie.

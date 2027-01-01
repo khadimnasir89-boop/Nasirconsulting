@@ -29,6 +29,7 @@ class NResto_Api_Resto {
 			array( '/resto/tables', 'GET', 'tables' ),
 			array( '/resto/tables', 'POST', 'table' ),
 			array( '/resto/day', 'GET', 'day' ),
+			array( '/resto/export', 'GET', 'export' ),
 			array( '/resto/settings', 'GET', 'settings' ),
 			array( '/resto/settings', 'POST', 'save_settings' ),
 			array( '/resto/password', 'POST', 'password' ),
@@ -122,6 +123,12 @@ class NResto_Api_Resto {
 		$date = (string) $req['date'];
 		$day  = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) && strtotime( $date ) ? $date : wp_date( 'Y-m-d' );
 		return self::ok( array( 'date' => $day, 'today' => wp_date( 'Y-m-d' ) ) + NResto_Orders::day( self::$r->id, $day ) );
+	}
+
+	/** Fichier Excel du catalogue ou des ventes. */
+	public static function export( $req ) {
+		$file = 'catalogue' === $req['type'] ? NResto_Export::catalogue( self::$r ) : NResto_Export::sales( self::$r, (string) $req['from'], (string) $req['to'] );
+		return is_wp_error( $file ) ? $file : self::ok( $file );
 	}
 
 	/* ---------- Menu ---------- */
