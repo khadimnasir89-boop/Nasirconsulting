@@ -86,7 +86,7 @@ def plan3d(f):
     for k in keys:
         if k in ('m', '0', '1', '2'):
             if n == 'tabs' and abs(int(k)-(0 if f < TAB_CUTS[0] else 1 if f < TAB_CUTS[1] else 2)) > 0: continue
-            tab = n == 'tabs' and not V; img = poser(img, n, f, k, UI.ui(n, V, int(f), '' if k == 'm' else k), .0188 if tab else .138, 'emission', .024 if tab else .030, UI.ui(n, V, int(f), k, brut=True) if n == 'tabs' and V else None)
+            tab = n == 'tabs' and not V; img = poser(img, n, f, k, UI.ui(n, V, int(f), '' if k == 'm' else k), .0188 if tab else .138, 'emission', .024 if tab else .030, UI.ui(n, V, int(f), k, brut=True) if n == 'tabs' else None)
         elif k.startswith('carte'): img = poser(img, n, f, k, tuile(k+'.png'), .0406, 'papier')
         elif f >= 300 and f-TAPS['plus1' if k == 'thieb' else 'plus2'] > (6 if k == 'yassa' else 4): img = poser(img, n, f, k, tuile(k+'.jpg')[:, :], .102, 'papier')
     return develop(img, 1.06, .10 if n != 'tabs' else .16, .22 if n in ('cards',) and f > 1258 else .28)
@@ -151,6 +151,28 @@ def texte(img, txt, x, y, size, f, t0, t1, col=(1, 1, 1), font='g', pas=3, al=1.
             p = 40; q = np.pad(a[..., 0], p); q = cv2.GaussianBlur(q, (0, 0), 16)*ombre*(1-s)*e; X0, Y0, X1, Y1 = max(x0-p, 0), max(y0-p, 0), min(x1+p, W), min(y1+p, H); q = q[Y0-y0+p:Y1-y0+p, X0-x0+p:X1-x0+p, None]; img[Y0:Y1, X0:X1] *= 1-q
         img[y0:y1, x0:x1] = img[y0:y1, x0:x1]*(1-a)+np.array(col, np.float32)[::-1]*a
     return img
+def rgb(h): return tuple(int(h[i:i+2], 16)/255 for i in (1, 3, 5))
+# ---------- logo TerangaScan : la forme, le nom, puis le rond (l'invité) qui prend sa place ----------
+MQ = json.load(open(R+'/marque/marque.json'))
+@lru_cache(8)
+def calque(s, n, w): a = cv2.imread(f'{R}/marque/{s}-{n}.png', -1); return cv2.resize(a, (w, round(w*MQ['vb'][3]/MQ['vb'][2])), interpolation=cv2.INTER_AREA).astype(np.float32)/255
+def marque(img, x, y, w, f, t0, t1, s='couleur', rond=12):
+    """x, y : coin haut gauche ; w : largeur ; entrée derrière un bord bas, sortie derrière le bord haut"""
+    if f < t0 or f >= t1+10: return img
+    u = w/MQ['vb'][2]; q = inn((f-t1)/8, 2.4) if f >= t1 else 0
+    if q >= 1: return img
+    for n, t in (('forme', t0), ('nom', t0+4)):
+        e = out((f-t)/16, 4)
+        if e <= 0: continue
+        c = calque(s, n, w); h = c.shape[0]; dy = (1-e)*h*1.04-q*h*1.04; a = cv2.warpAffine(c[..., 3], np.float32([[1, 0, 0], [0, 1, dy]]), (w, h), flags=cv2.INTER_LINEAR)[..., None]
+        k = np.median(c[c[..., 3] > .99][:, :3], 0); img[y:y+h, x:x+w] = img[y:y+h, x:x+w]*(1-a)+k*a
+    d = f-t0-rond; h = round(w*MQ['vb'][3]/MQ['vb'][2])
+    if d > 0:
+        e = 1-math.exp(-d/3.1)*math.cos(d*.26); dy = (1-e)*h*1.9-q*h*1.04; z = min(1, d/3); cx, cy, r = x+MQ['cx']*u, y+MQ['cy']*u+dy, MQ['r']*u*z
+        m = np.zeros(img.shape[:2], np.uint8); cv2.circle(m, (int(cx*16), int(cy*16)), int(r*16), 255, -1, cv2.LINE_AA, 4); a = m.astype(np.float32)/255
+        if q: a[:y] = 0
+        a = a[..., None]; img = img*(1-a)+np.array(rgb(MQ['col'])[::-1], np.float32)*a
+    return img
 def gestes(img, x, y, f, t0, t1):  # trois points qui s'allument à chaque geste
     if not t0 <= f < t1+8: return img
     r = 13 if not V else 14; G = [TAPS['plus1'], TAPS['panier'], TAPS['envoyer']]; al = out((f-t0)/12)*(1-inn((f-t1)/8))
@@ -169,8 +191,8 @@ def textes(img, f):
         if V: img = T('On mange', X, 1290, 112, f, 34, 164, ombre=.55); img = T('d’abord avec', X, 1398, 112, f, 40, 164, ombre=.55); img = T('les yeux.', X, 1506, 112, f, 74, 164, ombre=.55)
         else: img = T('On mange d’abord', X, 850, 112, f, 34, 164, ombre=.55); img = T('avec les yeux.', X, 966, 112, f, 68, 164, ombre=.55)
     elif f < 300:
-        if V: img = T('Nasir Resto', X, 350, 124, f, 196, 286); img = T('La commande à table', X, 432, 68, f, 212, 286, font='t')
-        else: img = T('Nasir Resto', X, 540, 136, f, 196, 286); img = T('La commande à table', X+4, 632, 66, f, 212, 286, font='t')
+        if V: img = marque(img, X, 250, 860, f, 196, 286, 'fond-sombre'); img = T('La commande à table', X, 446, 68, f, 220, 286, font='t')
+        else: img = marque(img, X, 440, 880, f, 196, 286, 'fond-sombre'); img = T('La commande à table', X, 648, 66, f, 220, 286, font='t')
     elif f < 480:
         if V: img = voile(img); img = T('Le menu,', X, 320, 94, f, 304, 352); img = T('en photos.', X, 418, 94, f, 308, 352); img = T('Commandé', X, 320, 94, f, 362, 466); img = T('en trois gestes.', X, 418, 94, f, 368, 466); 
         else: img = T('Le menu,', X, 250, 104, f, 304, 352); img = T('en photos.', X, 356, 104, f, 308, 352); img = T('Commandé', X, 250, 104, f, 362, 466); img = T('en trois gestes.', X, 356, 104, f, 368, 466)
@@ -201,17 +223,17 @@ def textes(img, f):
 LOGO = cv2.imread(R+'/logo_nc.png', -1); COUL = ['#2D3A8C', '#CF3329', '#FFC21A', '#13774C']
 def rgb(h): return tuple(int(h[i:i+2], 16)/255 for i in (1, 3, 5))
 def fin(f):
-    img = np.ones((H, W, 3), np.float32)*np.array([.985, .975, .97], np.float32); t = f-1320; X = 80 if V else 190; y = 640 if V else 372; sz = 124 if V else 190
-    img = texte(img, 'Nasir Resto', X, y, sz, f, 1324, 9999, INK); lw = mots('Nasir Resto', sz, 'g')[1]
-    img = texte(img, 'Scannez, commandez, payez.', X+4, y+(92 if V else 104), 48 if V else 60, f, 1332, 9999, BLEU, 't', 2) 
+    img = np.ones((H, W, 3), np.float32)*np.array([.985, .975, .97], np.float32); t = f-1320; X = 80 if V else 190; y = 640 if V else 372; sz = 118 if V else 176
+    lw = 860 if V else 1300; img = marque(img, X, y-(120 if V else 190), lw, f, 1322, 9999)
+    img = texte(img, 'Scannez, commandez, payez.', X, y+(92 if V else 96), 50 if V else 60, f, 1344, 9999, BLEU, 't', 2)
     g = 16; w = (lw-3*g)/4; yb = y+(150 if V else 168)
     for i, c in enumerate(COUL):  # les quatre étapes de la commande
-        e = out((f-1342-i*5)/14, 4); x0 = X+4+i*(w+g)
+        e = out((f-1348-i*4)/14, 4); x0 = X+i*(w+g)
         if e > 0: cv2.line(img, (int((x0+5)*16), int(yb*16)), (int((x0+5+(w-10)*e)*16), int(yb*16)), rgb(c)[::-1], 11, cv2.LINE_AA, 4)
     y2 = yb+(210 if V else 190); lh = 190 if V else 200; e = out((f-1356)/18, 4); s = lh/LOGO.shape[0]; l = cv2.resize(LOGO, None, fx=s, fy=s, interpolation=cv2.INTER_AREA).astype(np.float32)/255
     ly = int(y2-54+(1-e)*30); lx = X if not V else X; a = l[..., 3:]*e; img[ly:ly+l.shape[0], lx:lx+l.shape[1]] = img[ly:ly+l.shape[0], lx:lx+l.shape[1]]*(1-a)+l[..., :3]*a
     tx = X+l.shape[1]+(70 if not V else 0); ty = y2+4 if not V else y2+lh+60
-    if V: tx = X+4
+    if V: tx = X
     img = texte(img, 'Demandez votre démonstration', tx, ty, 50 if V else 50, f, 1364, 9999, INK, 't', 2); img = texte(img, '+221 77 592 43 33', tx, ty+(86 if V else 84), 78 if V else 76, f, 1370, 9999, INK, 'g', 2)
     img = texte(img, 'partners@nasirconsulting.com', tx, ty+(154 if V else 146), 42, f, 1376, 9999, INK, 't', 2); img = texte(img, 'nasirconsulting.com', tx, ty+(212 if V else 202), 42, f, 1380, 9999, INK, 't', 2)
     return img

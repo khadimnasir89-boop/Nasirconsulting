@@ -40,6 +40,7 @@ def ui(shot, V, f, key='', brut=False):
     if shot == 'tabs':
         n = (['t-avant', 't-cuisine', 't-caisse'] if not V else ['g-avant', 'g-cuisine', 'g-caisse'])[int(key)]
         if key == '0' and f >= NEWORDER: n = 't-apres' if not V else 'g-apres'
+        if brut and not V: n = 'ancien-'+n  # écran présent dans le rendu 3D, avant le logo TerangaScan
         a = im(n).copy()
         if V and not brut: a[2252:2462] = a[2322:].copy(); a[2462:] = a[2461, 4]  # marge du bas, comme sur un vrai téléphone
         return a
