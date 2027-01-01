@@ -15,7 +15,7 @@ class NResto_Elementor {
 	}
 
 	public static function category( $manager ) {
-		$manager->add_category( self::CATEGORY, array( 'title' => 'Nasir Resto', 'icon' => 'eicon-device-mobile' ) );
+		$manager->add_category( self::CATEGORY, array( 'title' => 'TerangaScan', 'icon' => 'eicon-device-mobile' ) );
 	}
 
 	public static function widgets( $manager ) {

@@ -23,7 +23,20 @@ class NResto_Install {
 	/** Relance l'installation après une mise à jour des fichiers. */
 	public static function maybe_upgrade() {
 		if ( get_option( 'nresto_version' ) !== NRESTO_VERSION ) {
+			self::rename();
 			self::activate();
+		}
+	}
+
+	/** L'application s'appelait Nasir Resto. On ne remplace que les textes restés tels quels. */
+	private static function rename() {
+		if ( 'Nasir Resto' === get_option( 'blogname' ) ) {
+			update_option( 'blogname', 'TerangaScan' );
+		}
+		$texts = get_option( NResto_Site::OPTION );
+		if ( is_array( $texts ) && isset( $texts['coordonnees']['message'] ) && 'Bonjour, je souhaite une démonstration de Nasir Resto pour mon restaurant.' === $texts['coordonnees']['message'] ) {
+			unset( $texts['coordonnees']['message'] );
+			update_option( NResto_Site::OPTION, $texts );
 		}
 	}
 

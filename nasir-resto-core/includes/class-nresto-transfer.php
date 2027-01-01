@@ -42,7 +42,7 @@ class NResto_Transfer {
 	public static function import( $restaurant_id, $json, $replace ) {
 		$data = json_decode( $json, true );
 		if ( ! is_array( $data ) || ! isset( $data['format'], $data['categories'] ) || self::FORMAT !== $data['format'] || ! is_array( $data['categories'] ) ) {
-			return new WP_Error( 'nresto_file', 'Ce fichier n’est pas un menu exporté depuis Nasir Resto.' );
+			return new WP_Error( 'nresto_file', 'Ce fichier n’est pas un menu exporté depuis TerangaScan.' );
 		}
 		$count = 0;
 		foreach ( $data['categories'] as $category ) {

@@ -11,7 +11,7 @@ function nrt_file_version( $path ) {
 	return NRT_VERSION . '.' . ( is_file( $file ) ? filemtime( $file ) : 0 );
 }
 
-/** L'extension Nasir Resto Core est-elle active ? */
+/** L'extension TerangaScan Core est-elle active ? */
 function nrt_core() {
 	return class_exists( 'NResto_Site' ) && class_exists( 'NResto_Router' );
 }

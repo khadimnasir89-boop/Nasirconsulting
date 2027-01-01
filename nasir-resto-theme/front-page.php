@@ -3,7 +3,7 @@
  * Accueil.
  *
  * Votre page d'accueil si elle a un contenu (Elementor ou éditeur WordPress),
- * sinon les sections du thème avec les textes de Personnaliser > Site Nasir Resto.
+ * sinon les sections du thème avec les textes de Personnaliser > Site TerangaScan.
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -15,6 +15,7 @@
 [aria-current] #nav-new { background: var(--new); }
 #nav-kitchen { background: var(--kitchen); color: #fff; }
 .side-end { margin-top: auto; display: grid; gap: .5rem; font-size: .9375rem; }
+.maker { padding: .75rem .75rem 0; border-top: 1px solid rgb(255 255 255 / .14); color: #c3c8de; font-size: .8125rem; font-weight: 700; font-stretch: 110%; }
 .side-end .switch, .exit { padding: 0 .75rem; }
 .exit { display: flex; align-items: center; gap: .8rem; min-height: 46px; color: #c3c8de; font-weight: 600; text-decoration: none; }
 @media (hover: hover) { .side nav a:not([aria-current]):hover, .exit:hover { color: #fff; } }
@@ -213,6 +214,7 @@ dialog.box::backdrop { background: rgb(12 14 30 / .62); }
 	.who { padding: 0; font-size: .9375rem; text-align: center; }
 	.side nav a, .exit { flex-direction: column; justify-content: center; gap: .25rem; min-height: 66px; padding: 0 .25rem; font-size: .8125rem; text-align: center; line-height: 1.15; }
 	.side nav b { position: absolute; top: 6px; right: 14px; margin: 0; min-width: 22px; height: 22px; font-size: .8125rem; }
+	.maker { padding-inline: 0; font-size: .75rem; font-stretch: 100%; text-align: center; }
 	.side-end .switch { flex-direction: column; justify-content: center; gap: .35rem; padding: 0; font-size: .8125rem; text-align: center; }
 	#view { padding: 1.35rem 1.1rem 2rem; }
 	.ticket h3 { font-size: 1.5rem; }
@@ -231,7 +233,7 @@ dialog.box::backdrop { background: rgb(12 14 30 / .62); }
 	.side-end { margin: 0; }
 	.side-end .switch { flex-direction: row; font-size: .875rem; line-height: 1.1; text-align: left; }
 	.side-end .switch span { max-width: 6.2em; }
-	.exit { display: none; }
+	.exit, .maker { display: none; }
 	.side nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: .3rem .25rem calc(.3rem + env(safe-area-inset-bottom)); background: var(--ink); }
 	.side nav a { min-height: 60px; font-size: .75rem; padding: 0; }
 	.side nav a[href='#reglages'] { position: fixed; top: .5rem; right: .75rem; width: 46px; min-height: 46px; }

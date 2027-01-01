@@ -1,15 +1,15 @@
 <?php
 /**
- * Thème Nasir Resto : l'apparence du site.
+ * Thème TerangaScan : l'apparence du site.
  *
  * Tout le métier (restaurants, commandes, paiements, textes de l'accueil, widgets
- * Elementor) est dans l'extension Nasir Resto Core. Le thème s'affiche sans elle,
+ * Elementor) est dans l'extension TerangaScan Core. Le thème s'affiche sans elle,
  * et le Core fonctionne sans le thème.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NRT_VERSION', '1.1.0' );
+define( 'NRT_VERSION', '1.2.0' );
 
 require_once get_template_directory() . '/inc/aides.php';
 require_once get_template_directory() . '/inc/elementor.php';

@@ -109,7 +109,7 @@ class NResto_Site {
 				'phone'    => '+221 77 592 43 33',
 				'email'    => 'partners@nasirconsulting.com',
 				'address'  => '',
-				'message'  => 'Bonjour, je souhaite une démonstration de Nasir Resto pour mon restaurant.',
+				'message'  => 'Bonjour, je souhaite une démonstration de TerangaScan pour mon restaurant.',
 			),
 		);
 	}
@@ -196,7 +196,7 @@ class NResto_Site {
 			$s['demo'] = self::demo();
 			if ( ! $s['demo'] ) {
 				if ( current_user_can( 'manage_options' ) && $args ) {
-					echo '<p>Choisissez une table de démonstration dans Apparence &gt; Personnaliser &gt; Site Nasir Resto.</p>';
+					echo '<p>Choisissez une table de démonstration dans Apparence &gt; Personnaliser &gt; Site TerangaScan.</p>';
 				}
 				return;
 			}

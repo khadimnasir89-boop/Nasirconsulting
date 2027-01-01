@@ -133,7 +133,7 @@ class NResto_Payments {
 		if ( is_wp_error( $session ) ) {
 			self::set( $payment, array( 'status' => 'failed' ) );
 			self::mark_orders( $restaurant, $orders, 0, 'unpaid' );
-			error_log( 'Nasir Resto, paiement ' . $route . ' (restaurant ' . $restaurant->id . ') : ' . $session->get_error_message() ); // phpcs:ignore
+			error_log( 'TerangaScan, paiement ' . $route . ' (restaurant ' . $restaurant->id . ') : ' . $session->get_error_message() ); // phpcs:ignore
 			return new WP_Error( 'nresto_gateway', self::label( $operator ) . ' ne répond pas. Réessayez ou choisissez un autre moyen de paiement.', array( 'status' => 502 ) );
 		}
 		self::set( $payment, array( 'provider_ref' => $session['ref'] ) );

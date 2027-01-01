@@ -1,6 +1,6 @@
-# Thème Nasir Resto
+# Thème TerangaScan
 
-L'apparence du site Nasir Resto : en-tête, pied de page, accueil, connexion des restaurants, pages et articles. Tout le métier est dans l'extension **Nasir Resto Core**, à installer avant.
+L'apparence du site TerangaScan : en-tête, pied de page, accueil, connexion des restaurants, pages et articles. Tout le métier est dans l'extension **TerangaScan Core**, à installer avant.
 
 ## Installer
 

@@ -1,22 +1,14 @@
-# Nasir Resto Core
+# TerangaScan Core
+
+Teranga signifie « hospitalité » en wolof. Les dossiers et les ZIP gardent le nom technique `nasir-resto` : le changer ferait perdre le lien avec une installation existante.
 
 Extension WordPress : commande à table par QR code, suivi en temps réel et paiement par mobile money ou en espèces, pour plusieurs restaurants sur un seul site.
 
-Elle contient tout le métier : restaurants, menus, tables, commandes, paiements, textes du site et widgets Elementor. L'apparence du site est dans le thème **Nasir Resto**.
+Elle contient tout le métier : restaurants, menus, tables, commandes, paiements, textes du site et widgets Elementor. L'apparence du site est dans le thème **TerangaScan**.
 
 - **Le client** scanne le QR code de sa table, choisit ses plats, envoie sa commande et la suit : reçue, en cuisine, prête, servie. Il paie depuis la même page. Aucune application à installer.
 - **Le restaurant** reçoit les commandes avec une sonnerie, les fait avancer, encaisse, et gère son menu, ses prix, ses tables et ses QR codes.
 - **Vous** créez les restaurants et leurs accès depuis l'administration WordPress.
-
-## Nouveautés de la version 2.1
-
-- Menu du client en photos : couverture du restaurant, plats conseillés, fiche de chaque plat, recherche.
-- Suivi en plein écran, dans la couleur de l'étape en cours.
-- Espace restaurant redessiné pour ordinateur, tablette et téléphone, avec un écran Cuisine sur fond noir.
-- Caisse avec les commandes par heure et les plats les plus commandés.
-- Nouvelles cartes QR à imprimer. Les cartes déjà imprimées restent valables.
-
-**Mise à jour depuis la version 2.0** : sauvegardez le site, téléversez le nouveau ZIP et choisissez « Remplacer ». Les restaurants, menus, commandes, accès et QR codes sont conservés. Dans chaque restaurant, ajoutez ensuite une photo de couverture (Réglages), les photos des plats et les plats conseillés (Menu).
 
 ## Installer
 
@@ -27,6 +19,8 @@ Elle contient tout le métier : restaurants, menus, tables, commandes, paiements
 5. Vérifiez que le site est en `https://` et que le fuseau horaire est le bon (**Réglages > Général**, « Dakar »).
 
 Il faut WordPress 6.2 ou plus récent et PHP 7.4 ou plus récent. Un hébergement mutualisé cPanel suffit.
+
+**Un essai est déjà installé ?** Sauvegardez le site, téléversez les deux ZIP et choisissez « Remplacer ». Les restaurants, menus, commandes, accès et QR codes sont conservés.
 
 > Imprimez les QR codes seulement quand le nom de domaine est définitif : l'adresse du site est inscrite dans chaque code.
 
@@ -46,7 +40,7 @@ Les écrans de commande (menu du client, suivi, espace restaurant, cartes à imp
 
 Pour placer une section ailleurs :
 
-- **Elementor** : les widgets sont dans la catégorie « Nasir Resto » ;
+- **Elementor** : les widgets sont dans la catégorie « TerangaScan » ;
 - **éditeur WordPress** : le code court `[nresto_section nom="paiement" titre="Payer à table"]`. Noms possibles : `accueil`, `client`, `simulateur`, `gerant`, `cuisine`, `carte`, `tables`, `paiement`, `caisse`, `essai`, `questions`, `contact`.
 
 ## Créer un restaurant

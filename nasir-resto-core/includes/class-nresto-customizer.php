@@ -39,7 +39,7 @@ class NResto_Customizer {
 	}
 
 	public static function register( $wp_customize ) {
-		$wp_customize->add_panel( self::PANEL, array( 'title' => 'Site Nasir Resto', 'priority' => 25, 'description' => 'Ces textes sont gardés même si vous changez de thème.' ) );
+		$wp_customize->add_panel( self::PANEL, array( 'title' => 'Site TerangaScan', 'priority' => 25, 'description' => 'Ces textes sont gardés même si vous changez de thème.' ) );
 		foreach ( NResto_Site::sections() as $name => $fields ) {
 			$section = 'nresto_' . $name;
 			$wp_customize->add_section( $section, array( 'title' => $fields['label'], 'panel' => self::PANEL, 'priority' => 'coordonnees' === $name ? 1 : 10 ) );

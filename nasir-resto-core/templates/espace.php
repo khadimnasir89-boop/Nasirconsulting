@@ -34,6 +34,7 @@ $nresto_leave_label = $nresto_is_admin ? 'Tous les restaurants' : 'Se déconnect
 	<div class="side-end">
 		<button type="button" class="switch" id="open" role="switch" aria-checked="true"><i></i><span></span></button>
 		<a class="exit" href="<?php echo esc_url( $nresto_leave ); ?>"><?php echo nresto_icon( 'exit' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $nresto_leave_label ); ?></span></a>
+		<span class="maker">TerangaScan</span>
 	</div>
 </header>
 <div class="stage">
