@@ -11,9 +11,9 @@
 defined( 'ABSPATH' ) || exit;
 
 // Une démonstration se demande par le formulaire : la solution est déjà cochée.
-$n360_demo_resto = '/contact/?poles=nasir-resto&motif=demonstration&de=Nasir%20Resto#devis';
+$n360_demo_scan  = '/contact/?poles=terangascan&motif=demonstration&de=TerangaScan#devis';
 $n360_demo_madia = '/contact/?poles=madia&motif=demonstration&de=Madia#devis';
-$n360_wa_resto   = 'whatsapp:Bonjour, je souhaite une démonstration de Nasir Resto.';
+$n360_wa_scan    = 'Bonjour, je souhaite une démonstration de TerangaScan pour mon restaurant.';
 
 return array(
 
@@ -146,8 +146,8 @@ return array(
 			'titre'    => 'Solutions',
 			'champs'   => array(
 				'seo_titre'       => 'Applications pour restaurants et commerces | Nasir Consulting',
-				'seo_description' => 'Nasir Resto fait commander à table par QR code, Madia suit factures, stock et créances. Deux applications conçues à Dakar, avec paiement mobile et FCFA.',
-				'seo_image'       => '@partage-nasir-resto.jpg',
+				'seo_description' => 'TerangaScan fait commander à table par QR code, Madia suit factures, stock et créances. Deux applications conçues à Dakar, avec paiement mobile et FCFA.',
+				'seo_image'       => '@partage-terangascan.jpg',
 			),
 			'sections' => array(
 				array(
@@ -161,20 +161,21 @@ return array(
 				array(
 					'solution',
 					array(
-						'titre'    => "Nasir\nResto",
-						'accroche' => 'La commande à table par QR code, en direct',
-						'texte'    => 'Pour les restaurants, les cafés et les terrasses. Le client commande depuis son téléphone, la cuisine reçoit une sonnerie, le gérant suit tout sur un écran.',
-						'points'   => array( 'Une carte QR à imprimer pour chaque table', 'Menu, prix et ruptures modifiés en un geste', 'Caisse du jour par moyen de paiement' ),
+						'titre'    => 'TerangaScan',
+						'accroche' => 'La commande à table par QR code',
+						'texte'    => 'Teranga, c’est l’hospitalité en wolof. Ici, elle tient dans un QR code : le client commande depuis sa table, la cuisine reçoit une sonnerie et le gérant suit tout sur un écran.',
+						'points'   => array( 'Une carte QR à imprimer pour chaque table', 'Menu, photos et prix modifiés en un geste', 'La caisse du jour, par moyen de paiement' ),
 						'mise'     => 'film',
-						'film'     => '@nasir-resto-salle-en-direct.mp4',
-						'affiche'  => '@nasir-resto-salle-affiche.webp',
+						'film'     => '@terangascan-ouverture.mp4',
+						'affiche'  => '@terangascan-ouverture-affiche.webp',
+						'voile'    => 'leger',
 						'fond'     => '#10183F',
-						'bouton1'  => 'Découvrir Nasir Resto',
-						'lien1'    => '/solutions/nasir-resto/',
+						'bouton1'  => 'Découvrir TerangaScan',
+						'lien1'    => '/solutions/terangascan/',
 						'bouton2'  => 'Demander une démonstration',
-						'lien2'    => $n360_demo_resto,
+						'lien2'    => $n360_demo_scan,
 						'qr'       => 'yes',
-						'qr_lien'  => '/solutions/nasir-resto/',
+						'qr_lien'  => '/solutions/terangascan/',
 						'qr_titre' => 'Table 5',
 						'qr_texte' => 'Scannez, c’est un vrai',
 					),
@@ -315,67 +316,98 @@ return array(
 
 	/* ---------- Pages des solutions ---------- */
 	'n360_solution' => array(
-		'nasir-resto' => array(
+		'terangascan' => array(
 			'sections' => array(
 				array(
 					'solution',
 					array(
-						'titre'    => "La commande | à table\npar QR code",
+						'titre'    => "Vos clients | commandent\ndepuis | leur table",
 						'balise'   => 'h1',
-						'accroche' => 'Nasir Resto : le client scanne, choisit, suit et paie.',
-						'texte'    => 'Un QR code sur chaque table ouvre votre carte sur le téléphone du client. La commande arrive en cuisine avec une sonnerie, et chacun sait où en est le plat.',
+						'logo'     => '@terangascan-logo-clair.webp',
+						'accroche' => 'La commande à table par QR code',
+						'texte'    => 'Ils scannent le QR code, choisissent leurs plats et suivent leur commande jusqu’au service. Vous recevez tout sur un seul écran.',
 						'points'   => array(),
 						'mise'     => 'film',
-						'film'     => '@nasir-resto-salle-en-direct.mp4',
-						'affiche'  => '@nasir-resto-salle-affiche.webp',
+						'film'     => '@terangascan-ouverture.mp4',
+						'affiche'  => '@terangascan-ouverture-affiche.webp',
+						'voile'    => 'leger',
 						'fond'     => '#10183F',
 						'bouton1'  => 'Demander une démonstration',
-						'lien1'    => $n360_demo_resto,
+						'lien1'    => $n360_demo_scan,
 						'bouton2'  => 'Voir le film',
-						'lien2'    => '/films/nasir-resto/',
+						'lien2'    => '/films/terangascan/',
 						'qr'       => 'yes',
-						'qr_lien'  => $n360_wa_resto,
+						'qr_lien'  => 'whatsapp:' . $n360_wa_scan,
 						'qr_titre' => 'Table 5',
 						'qr_texte' => 'Scannez pour une démonstration',
 					),
 				),
+				array( 'comptoir' ),
 				array(
 					'ecrans',
 					array(
-						'titre'  => "À table, | trois gestes\net rien | à installer",
-						'intro'  => 'Une seule page suffit, de la carte au paiement. Elle s’ouvre avec l’appareil photo du téléphone.',
-						'fond'   => '#EDF0FA',
-						'ecrans' => array(
-							array( 'titre' => 'Il choisit', 'texte' => 'Le menu s’ouvre à la bonne table. Le client ajoute ses plats et précise « sans piment ».', 'image' => '@nasir-resto-menu-client.webp', 'format' => 'tel' ),
-							array( 'titre' => 'Il suit', 'texte' => 'Reçue, en cuisine, prête, servie : l’écran change de couleur à chaque étape.', 'image' => '@nasir-resto-suivi-commande.webp', 'format' => 'tel' ),
-							array( 'titre' => 'Il paie comme il veut', 'texte' => 'Wave, Orange Money, Mixx by Yas ou espèces. L’argent va directement sur le compte du restaurant.', 'image' => '@nasir-resto-paiement.webp', 'format' => 'tel' ),
-						),
-					),
-				),
-				array(
-					'ecrans',
-					array(
-						'titre'  => "En salle | et en cuisine,\ntout sur | un écran",
-						'intro'  => 'Une tablette au comptoir suffit. Vous envoyez en cuisine, vous servez, vous encaissez.',
+						'titre'  => "Tout se passe\nsur le téléphone | du client",
+						'intro'  => 'Le menu s’ouvre dans le navigateur. Il n’y a pas d’application à installer.',
 						'fond'   => '#FFFFFF',
 						'ecrans' => array(
-							array( 'titre' => 'Les commandes en direct', 'texte' => 'Chaque commande avance d’une colonne à l’autre, avec le numéro de table et le total.', 'image' => '@nasir-resto-commandes-gerant.webp', 'format' => 'ordi' ),
-							array( 'titre' => 'Votre carte, à jour', 'texte' => 'Un plat est épuisé ? Un geste le retire du menu. Prix, photos et catégories se changent de la même façon.', 'image' => '@nasir-resto-menu-gerant.webp', 'format' => 'ordi' ),
+							array( 'titre' => 'Il choisit en photo', 'texte' => 'Il voit vos plats, vos prix et ceux que vous conseillez. Il peut aussi chercher un plat par son nom.', 'image' => '@terangascan-plats.webp', 'format' => 'tel' ),
+							array( 'titre' => 'Il précise', 'texte' => '« Sans piment », « bien cuit » : la cuisine lit sa demande sous le nom du plat.', 'image' => '@terangascan-precision.webp', 'format' => 'tel' ),
+							array( 'titre' => 'Il suit sa commande', 'texte' => 'Reçue, en cuisine, prête, servie : son écran change de couleur à chaque étape.', 'image' => '@terangascan-suivi.webp', 'format' => 'tel' ),
+							array( 'titre' => 'Il paie', 'texte' => 'Par mobile money ou en espèces, tout de suite ou à la fin du repas.', 'image' => '@terangascan-paiement.webp', 'format' => 'tel' ),
 						),
 					),
 				),
-				array( 'films', array( 'titre' => "Le film,\nen 46 secondes", 'intro' => '', 'choix' => array( '#n360_film/nasir-resto', '#n360_film/une-table-pour-deux', '#n360_film/agrohouse' ), 'bouton' => 'Tous les films' ) ),
+				array(
+					'films',
+					array(
+						'titre'   => "TerangaScan\nen 49 secondes",
+						'intro'   => 'Des plats qui donnent faim, une commande qui traverse quatre pièces, une caisse à jour. Touchez l’image pour lancer le film avec le son.',
+						'choix'   => array( '#n360_film/terangascan' ),
+						'mise'    => 'une',
+						'extrait' => '@terangascan-etapes.mp4',
+						'vue'     => '@terangascan-etapes-affiche.webp',
+						'bouton'  => '',
+					),
+				),
+				array(
+					'ecrans',
+					array(
+						'titre'  => "Le restaurant voit\ntoutes ses tables | sur un écran",
+						'intro'  => 'Une tablette au comptoir suffit.',
+						'fond'   => '#FFFFFF',
+						'ecrans' => array(
+							array( 'titre' => '', 'texte' => "Une sonnerie à chaque commande | La table, les plats et les précisions du client s’affichent aussitôt.\nUn bouton par étape | Envoyer en cuisine, commande prête, servie à table. Le client le voit en même temps.\nLe temps d’attente sur chaque ticket | Il passe au rouge quand une table attend trop longtemps.", 'image' => '@terangascan-commandes.webp', 'petite' => '@terangascan-commandes-telephone.webp', 'format' => 'large' ),
+							array( 'titre' => 'La cuisine sait quoi préparer d’abord', 'texte' => 'Sur un second écran, la commande la plus ancienne passe en premier. Les plats sont écrits en grand, avec les précisions du client.', 'image' => '@terangascan-cuisine.webp', 'petite' => '@terangascan-cuisine-telephone.webp', 'format' => 'ordi' ),
+							array( 'titre' => 'Un prix change, le menu est à jour tout de suite', 'texte' => 'Le gérant modifie lui-même ses plats, ses prix et ses photos. Quand un plat est fini, il le marque « Épuisé » et personne ne peut plus le commander.', 'image' => '@terangascan-menu.webp', 'petite' => '@terangascan-menu-telephone.webp', 'format' => 'ordi' ),
+							array( 'titre' => 'Une carte à imprimer par table', 'texte' => 'Les cartes sont aux couleurs du restaurant, quatre par feuille A4. Vous pouvez changer le menu et les prix sans les réimprimer.', 'image' => '@terangascan-cartes.webp', 'format' => 'ordi' ),
+							array( 'titre' => 'La caisse du jour se remplit toute seule', 'texte' => 'Le total encaissé par moyen de paiement, les heures les plus chargées et les plats les plus commandés. Les ventes se téléchargent en Excel.', 'image' => '@terangascan-caisse.webp', 'petite' => '@terangascan-caisse-telephone.webp', 'format' => 'ordi' ),
+						),
+					),
+				),
+				array(
+					'valeurs',
+					array(
+						'titre'  => "Chaque restaurant\nencaisse sur son\npropre compte",
+						'intro'  => 'Le client paie depuis la page où il suit sa commande. Le restaurant choisit les moyens qu’il accepte.',
+						'points' => array(
+							array( 'titre' => 'Sur le numéro du restaurant', 'texte' => 'Wave, Orange Money et Mixx by Yas. Le client paie, le gérant vérifie et confirme. Aucun compte à ouvrir.' ),
+							array( 'titre' => 'Avec confirmation automatique', 'texte' => 'Avec un compte Wave Business ou PayTech, la commande passe à « payée » sans intervention.' ),
+							array( 'titre' => 'En espèces', 'texte' => 'Le client prévient depuis son téléphone et un serveur vient encaisser.' ),
+						),
+					),
+				),
 				array(
 					'faq',
 					array(
 						'titre'     => "Avant de vous\nlancer",
 						'questions' => array(
-							array( 'question' => 'Le client doit-il installer une application ?', 'reponse' => 'Non. Il scanne le QR code avec l’appareil photo de son téléphone et la carte s’ouvre dans son navigateur.' ),
-							array( 'question' => 'Quels moyens de paiement sont acceptés ?', 'reponse' => 'Les espèces, Wave, Orange Money et Mixx by Yas. L’argent arrive directement sur le compte du restaurant. Avec un compte marchand, la confirmation peut être automatique.' ),
+							array( 'question' => 'Faut-il installer une application ?', 'reponse' => 'Non. Le client scanne le QR code avec son appareil photo et le menu s’ouvre. Le restaurant utilise une page web, sur une tablette, un téléphone ou un ordinateur.' ),
+							array( 'question' => 'Faut-il une connexion internet ?', 'reponse' => 'Oui, pour le restaurant comme pour le client : le réseau mobile ou le Wi-Fi du restaurant. Vos serveurs peuvent toujours prendre une commande comme d’habitude.' ),
+							array( 'question' => 'Qui peut changer le menu et les prix ?', 'reponse' => 'Le gérant, depuis son espace, quand il veut. Il n’a besoin de personne.' ),
+							array( 'question' => 'Peut-on arrêter les commandes un moment ?', 'reponse' => 'Oui. Un bouton ferme les commandes. Le menu reste visible et un message prévient les clients.' ),
 							array( 'question' => 'Que se passe-t-il si le réseau coupe pendant l’envoi ?', 'reponse' => 'Le client réessaie sans risque : une seule commande arrive en cuisine.' ),
-							array( 'question' => 'Comment éviter les commandes passées de l’extérieur ?', 'reponse' => 'Une table ne peut pas avoir plus de six commandes en attente. Et si quelqu’un a gardé l’adresse d’un QR code, vous changez le code de cette table et réimprimez sa carte.' ),
+							array( 'question' => 'Et si un client garde l’adresse du QR code ?', 'reponse' => 'Le gérant change le code de la table et imprime une nouvelle carte. L’ancien code ne marche plus.' ),
 							array( 'question' => 'Peut-on équiper plusieurs restaurants ?', 'reponse' => 'Oui. Chaque restaurant a son menu, ses tables, ses QR codes et son accès. Un gérant ne voit que le sien.' ),
-							array( 'question' => 'Qui imprime les QR codes ?', 'reponse' => 'Vous, depuis l’espace du restaurant : les cartes sortent à quatre par feuille A4.' ),
 						),
 					),
 				),
@@ -383,10 +415,10 @@ return array(
 					'appel',
 					array(
 						'titre'    => "Essayez-le\nà votre table",
-						'texte'    => 'Nous vous montrons Nasir Resto avec quelques plats de votre carte. Dites-nous combien de tables vous avez.',
+						'texte'    => 'Nous vous montrons TerangaScan avec quelques plats de votre carte. Envoyez le nom de votre restaurant et le nombre de tables.',
 						'bouton'   => 'Demander un devis',
-						'lien'     => '/contact/?poles=nasir-resto&de=Nasir%20Resto#devis',
-						'whatsapp' => 'Bonjour, je souhaite une démonstration de Nasir Resto.',
+						'lien'     => '/contact/?poles=terangascan&de=TerangaScan#devis',
+						'whatsapp' => $n360_wa_scan,
 					),
 				),
 			),
@@ -480,7 +512,7 @@ return array(
 			array( 'films', array( 'titre' => "Votre site\nne ferme jamais", 'intro' => '', 'choix' => array( '#n360_film/la-boutique-reste-ouverte' ), 'mise' => 'grille', 'bouton' => 'Tous les films' ) ),
 		),
 		'ux-design'                       => array( array( 'projets', array( 'titre' => "Des parcours | que nous\navons dessinés", 'choix' => array( '#nc_project/wesaywedo', '#nc_project/ikfini-sn', '#nc_project/nazir-footwear', '#nc_project/galsenfoot-sn' ), 'reste' => '' ) ) ),
-		'reseaux-sociaux'                 => array( array( 'films', array( 'titre' => "Des films prêts\nà publier", 'choix' => array( '#n360_film/vous-voyez-une-veste', '#n360_film/afia-cafe-foire-de-dakar', '#n360_film/groupe-teranga-oumrah', '#n360_film/agrohouse', '#n360_film/nasir-resto' ) ) ) ),
+		'reseaux-sociaux'                 => array( array( 'films', array( 'titre' => "Des films prêts\nà publier", 'choix' => array( '#n360_film/vous-voyez-une-veste', '#n360_film/afia-cafe-foire-de-dakar', '#n360_film/groupe-teranga-oumrah', '#n360_film/agrohouse', '#n360_film/terangascan' ) ) ) ),
 		'web-marketing-seo'               => array(
 			array( 'films', array( 'titre' => "Le référencement\nen deux films", 'intro' => '', 'choix' => array( '#n360_film/nasir-consulting', '#n360_film/une-table-pour-deux' ), 'mise' => 'grille', 'bouton' => 'Tous les films' ) ),
 			array( 'journal', array( 'titre' => "Nos conseils\nsur le blog" ) ),

@@ -115,6 +115,12 @@ final class N360_Widget_Ecrans extends N360_Widget {
 	}
 }
 
+final class N360_Widget_Comptoir extends N360_Widget {
+	public function section() {
+		return 'comptoir';
+	}
+}
+
 final class N360_Widget_Faq extends N360_Widget {
 	public function section() {
 		return 'faq';
@@ -185,6 +191,7 @@ function n360_classes_widgets() {
 		'N360_Widget_Prestations',
 		'N360_Widget_Voisins',
 		'N360_Widget_Ecrans',
+		'N360_Widget_Comptoir',
 		'N360_Widget_Tarifs_Tete',
 		'N360_Widget_Tarifs',
 		'N360_Widget_Faq',

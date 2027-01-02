@@ -22,8 +22,12 @@ $n360_tel    = $n360_ecrans ? N360_Sections::image( $a['telephone'], 'large', ar
 $n360_tete   = 'h1' === $a['balise']; // La section ouvre la page : titre sur toute la largeur et fil d'Ariane.
 $n360_titre  = n360_enseigne( $a['titre'], array( 'balise' => $a['balise'], 'hauteur' => $n360_tete ? 0.75 : 1 ) );
 $n360_qr     = N360_Sections::oui( $a['qr'] ) ? n360_url( is_array( $a['qr_lien'] ) ? $a['qr_lien']['url'] : $a['qr_lien'] ) : '';
+$n360_logo   = N360_Sections::image( $a['logo'], 'medium_large', array( 'sizes' => '280px', 'loading' => 'eager' ) );
+$n360_leger  = ! $n360_ecrans && 'leger' === $a['voile'];
+// « Voir le film » l'ouvre sur place, comme dans les listes de films.
+$n360_film = N360_Sections::film_lie( $a['lien2'] );
 ?>
-<section class="n360-solution n360-solution--<?php echo $n360_ecrans ? 'ecrans' : 'film'; ?><?php echo $n360_tete ? ' n360-solution--tete' : ''; ?>" style="--fond:<?php echo esc_attr( $n360_fond ); ?>;--accent:<?php echo esc_attr( $n360_accent ); ?>">
+<section class="n360-solution n360-solution--<?php echo $n360_ecrans ? 'ecrans' : 'film'; ?><?php echo $n360_tete ? ' n360-solution--tete' : ''; ?><?php echo $n360_leger ? ' n360-solution--leger' : ''; ?>" style="--fond:<?php echo esc_attr( $n360_fond ); ?>;--accent:<?php echo esc_attr( $n360_accent ); ?>">
 	<?php if ( ! $n360_ecrans ) : ?>
 		<div class="n360-solution__fond"><?php echo N360_Sections::boucle( $a['film'], $a['affiche'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 	<?php endif; ?>
@@ -43,6 +47,9 @@ $n360_qr     = N360_Sections::oui( $a['qr'] ) ? n360_url( is_array( $a['qr_lien'
 		<?php endif; ?>
 		<div class="n360-solution__texte">
 			<?php echo $n360_tete ? '' : $n360_titre; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php if ( $n360_logo ) : ?>
+				<div class="n360-solution__logo"><?php echo $n360_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+			<?php endif; ?>
 			<?php if ( $a['accroche'] ) : ?>
 				<p class="n360-solution__accroche"><?php echo esc_html( $a['accroche'] ); ?></p>
 			<?php endif; ?>
@@ -57,7 +64,7 @@ $n360_qr     = N360_Sections::oui( $a['qr'] ) ? n360_url( is_array( $a['qr_lien'
 					<a class="n360-bouton n360-bouton--blanc"<?php echo n360_attributs_lien( $a['lien1'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $a['bouton1'] ); ?></a>
 				<?php endif; ?>
 				<?php if ( $a['bouton2'] ) : ?>
-					<a class="n360-bouton n360-bouton--trait"<?php echo n360_attributs_lien( $a['lien2'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $a['bouton2'] ); ?></a>
+					<a class="n360-bouton n360-bouton--trait"<?php echo n360_attributs_lien( $a['lien2'] ) . ( $n360_film ? ' ' . $n360_film : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $a['bouton2'] ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>

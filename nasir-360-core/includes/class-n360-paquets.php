@@ -30,7 +30,7 @@ final class N360_Paquets {
 	}
 
 	/**
-	 * Films fournis par les paquets actifs : fichier => [ chemin, fiche, champ, titre ].
+	 * Films fournis par les paquets actifs : fichier => [ chemin, fiche, champ, titre, seulement s'il manque ].
 	 *
 	 * @return array[]
 	 */
@@ -38,7 +38,7 @@ final class N360_Paquets {
 		$films = array();
 		foreach ( self::actifs() as $p ) {
 			foreach ( $p['films'] as $nom => $f ) {
-				$films[ $nom ] = array( trailingslashit( $p['dossier'] ) . $nom, $f[0], $f[1], $f[2] );
+				$films[ $nom ] = array( trailingslashit( $p['dossier'] ) . $nom, $f[0], $f[1], $f[2], ! empty( $f[3] ) );
 			}
 		}
 		return $films;
@@ -64,16 +64,18 @@ final class N360_Paquets {
 		if ( ! isset( $films[ $nom ] ) ) {
 			return false;
 		}
-		list( $chemin, $slug, $champ, $titre ) = $films[ $nom ];
+		list( $chemin, $slug, $champ, $titre, $si_absent ) = $films[ $nom ];
 		$fiche = get_page_by_path( $slug, OBJECT, 'n360_film' );
 		if ( ! $fiche ) {
 			return false; // Le contenu n'est pas encore installé.
 		}
-		$id = N360_Installateur::media( $nom, $chemin, array( $titre, '' ) );
-		if ( ! $id ) {
-			return false;
+		if ( ! $si_absent || ! n360_champ( $fiche->ID, $champ ) ) {
+			$id = N360_Installateur::media( $nom, $chemin, array( $titre, '' ) );
+			if ( ! $id ) {
+				return false;
+			}
+			update_post_meta( $fiche->ID, '_n360_' . sanitize_key( $champ ), $id );
 		}
-		update_post_meta( $fiche->ID, '_n360_' . sanitize_key( $champ ), $id );
 		update_option( self::FAITS, array_values( array_unique( array_merge( (array) get_option( self::FAITS, array() ), array( $nom ) ) ) ), false );
 		return true;
 	}

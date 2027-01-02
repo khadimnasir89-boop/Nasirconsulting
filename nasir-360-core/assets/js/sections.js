@@ -394,7 +394,7 @@
 				return;
 			}
 			var carte = v.closest( '.n360-film__vue' );
-			if ( ! carte ) {
+			if ( ! carte || carte.closest( '.n360-films--une' ) ) {
 				guetteur.observe( v );
 				return;
 			}
@@ -894,7 +894,7 @@
 		};
 
 		// Services venus d'un lien, puis ceux choisis plus tôt sur le site.
-		( adresse.get( 'poles' ) || '' ).split( ',' ).forEach( function ( cle ) {
+		( adresse.get( 'poles' ) || '' ).replace( 'nasir-resto', 'terangascan' ).split( ',' ).forEach( function ( cle ) {
 			cases.forEach( function ( c ) {
 				if ( cle && c.value === cle ) {
 					panier.mettre( cle, nomCase( c ) );
@@ -1097,6 +1097,64 @@
 		}
 	} )();
 
+	/* ---------- Simulateur : le ticket avance, le téléphone du client suit ---------- */
+	function comptoir( section ) {
+		if ( ! neuf( section, 'comptoir' ) ) {
+			return;
+		}
+		var etapes;
+		try {
+			etapes = JSON.parse( section.dataset.comptoir );
+		} catch ( e ) {
+			return;
+		}
+		var bouton = section.querySelector( '[data-ticket-bouton]' );
+		var client = section.querySelector( '.n360-comptoir__client' );
+		var mots = tous( '.n360-comptoir__mots .n360-ens__f', section );
+		var barres = tous( '.n360-comptoir__etapes li', section );
+		var touche = false;
+		function aller( n ) {
+			var e = etapes[ n ];
+			var avant = section.dataset.etape;
+			section.dataset.pas = n;
+			section.dataset.etape = e.e;
+			section.dataset.suite = e.s;
+			section.querySelector( '[data-ticket-etat]' ).textContent = e.t;
+			section.querySelector( '[data-ticket-regle]' ).textContent = n > 3 ? 'Payée' : 'À payer';
+			section.querySelector( '[data-client-mot]' ).textContent = mots[ n ].textContent + '.';
+			section.querySelector( '[data-client-phrase]' ).textContent = e.p;
+			bouton.textContent = e.b;
+			barres.forEach( function ( li, i ) {
+				li.className = i === Math.min( n, 3 ) ? 'est-ici' : ( i < n ? 'est-faite' : '' );
+			} );
+			if ( avant !== e.e ) {
+				client.style.setProperty( '--avant', 'var(--' + avant + ')' );
+				client.classList.remove( 'est-en-route' );
+				void client.offsetWidth; // Relance l'animation.
+				client.classList.add( 'est-en-route' );
+			}
+		}
+		bouton.hidden = false;
+		bouton.addEventListener( 'click', function () {
+			touche = true;
+			aller( ( Number( section.dataset.pas ) + 1 ) % etapes.length );
+		} );
+		// La première étape avance seule, une fois : elle montre le lien entre les deux écrans.
+		if ( 'IntersectionObserver' in window && ! calme.matches && ! doc.body.classList.contains( 'elementor-editor-active' ) ) {
+			var vu = new IntersectionObserver( function ( entrees ) {
+				if ( entrees[ 0 ].isIntersecting ) {
+					vu.disconnect();
+					setTimeout( function () {
+						if ( ! touche ) {
+							aller( 1 );
+						}
+					}, 1400 );
+				}
+			}, { threshold: 0.6 } );
+			vu.observe( client );
+		}
+	}
+
 	/* ---------- Départ ---------- */
 	function lancer( racine ) {
 		racine = racine || doc;
@@ -1110,6 +1168,7 @@
 		avec( '[data-tour]', tour );
 		avec( '[data-methode]', methode );
 		avec( '[data-filtre]', filtre );
+		avec( '[data-comptoir]', comptoir );
 		avec( '[data-devis-form]', formulaire );
 		liensDevis();
 		boucles( racine );

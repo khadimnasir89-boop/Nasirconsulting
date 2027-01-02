@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Préremplissage d'un formulaire public, nettoyé ici.
-$n360_choix = isset( $_GET['poles'] ) && is_string( $_GET['poles'] ) ? array_map( 'sanitize_title', explode( ',', wp_unslash( $_GET['poles'] ) ) ) : array();
+$n360_choix = isset( $_GET['poles'] ) && is_string( $_GET['poles'] ) ? N360_Contact::actuels( array_map( 'sanitize_title', explode( ',', wp_unslash( $_GET['poles'] ) ) ) ) : array();
 $n360_motif = isset( $_GET['motif'] ) && is_string( $_GET['motif'] ) ? sanitize_key( wp_unslash( $_GET['motif'] ) ) : 'devis';
 $n360_de    = isset( $_GET['de'] ) && is_string( $_GET['de'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['de'] ) ), 0, 160 ) : '';
 $n360_prises = isset( $_GET['tarifs'] ) ? N360_Tarifs::choisies( wp_unslash( $_GET['tarifs'] ) ) : array();

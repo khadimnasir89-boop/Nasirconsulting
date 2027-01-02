@@ -266,6 +266,9 @@ final class N360_Medias {
 			$url = $u2;
 			$u2  = '';
 		}
+		if ( ! $url && n360_champ( $id, 'video_legere' ) ) {
+			$url = wp_get_attachment_url( (int) n360_champ( $id, 'video_legere' ) ); // Le film complet arrive avec son paquet.
+		}
 		$format = n360_champ( $id, 'format' );
 		return array(
 			'url'      => (string) $url,

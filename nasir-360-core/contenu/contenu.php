@@ -132,22 +132,23 @@ return array(
 				'seo_image' => '@partage-films.jpg',
 			),
 		),
-		'nasir-resto' => array(
-			'titre'   => 'Nasir Resto : ce soir, la table 5 a faim',
-			'date'    => '2026-12-22 16:30:00',
-			'extrait' => 'La nuit tombe sur une terrasse, une cliente scanne le QR code de sa table. En 46 secondes et sans un mot, le film suit sa commande, de la carte au paiement.',
-			'image'   => 'nasir-resto-film-affiche.webp',
-			'texte'   => '<p>Comment montrer une application de commande sans expliquer une application ? Nous sommes partis d’une scène que tout le monde connaît : une table, une envie, une carte.</p><p>Le restaurant, le téléphone et le plat sont des images de synthèse. Les écrans, eux, sont ceux de Nasir Resto. À la fin, la salle vue du dessus prend une couleur par étape : reçue, en cuisine, prête, servie.</p><p>Le film se comprend sans le son.</p>',
+		'terangascan' => array(
+			'titre'   => 'TerangaScan : on mange d’abord avec les yeux',
+			'ancien'  => 'nasir-resto',
+			'date'    => '2027-01-02 09:00:00',
+			'extrait' => 'Un thiéboudienne, un yassa, un verre de bissap, puis le menu en photos sort du téléphone. En 49 secondes et sans voix, le film suit une commande de la table à la caisse.',
+			'image'   => 'terangascan-film-affiche.webp',
+			'texte'   => '<p>Avant l’application, il y a la faim. Le film s’ouvre donc sur les plats, en gros plan, et l’écran arrive après.</p><p>La commande passe ensuite de pièce en pièce : bleue quand elle est reçue, rouge en cuisine, jaune quand elle est prête, verte une fois servie. Ce sont les couleurs que le client voit sur son téléphone.</p><p>Les écrans sont ceux de <a href="/solutions/terangascan/">TerangaScan, la commande à table par QR code</a>. Le restaurant « Chez Awa », les prénoms et les montants sont des exemples. Les photos de plats sont créées avec l’intelligence artificielle, les décors sont des images de synthèse. La musique et les bruitages ont été composés pour le film, qui se comprend aussi sans le son.</p>',
 			'champs'  => array(
-				'video' => '@nasir-resto-film-vertical.mp4',
-				'video_large' => '@nasir-resto-film-horizontal.mp4',
-				'boucle' => '@nasir-resto-extrait.mp4',
+				'video' => '@terangascan-film-vertical.mp4',
+				'video_large' => '@terangascan-film-horizontal.mp4',
+				'boucle' => '@terangascan-extrait.mp4',
 				'format' => '9:16',
-				'duree' => '46',
-				'transcription' => "Ce soir, la table 5 a faim.\nElle scanne.\nNasir Resto. La commande à table, en direct.\nElle choisit.\nElle commande.\nVous recevez.\nElle suit tout, en direct.\nElle paie comme elle veut.\nEt toute la salle avec elle.\nUn QR code par table. Vos plats. Vos prix. Vous gérez tout.",
-				'seo_titre' => 'Film Nasir Resto : commander à table par QR code',
-				'seo_description' => 'En 46 secondes, une cliente scanne le QR code de sa table, commande, suit son plat et paie. Un film motion design signé Nasir Consulting, à Dakar.',
-				'seo_image' => '@partage-nasir-resto.jpg',
+				'duree' => '49',
+				'transcription' => "On mange d’abord avec les yeux.\nTerangaScan. La commande à table.\nLe menu, en photos.\nCommandé en trois gestes.\nReçue. En cuisine. Prête. Servie.\nBon appétit.\nPayez comme vous voulez.\nEn salle, vous voyez tout.\nEn cuisine, l’essentiel.\nÀ la caisse, tout est compté.\nTout part d’ici. Un QR code par table.\nScannez, commandez, payez.",
+				'seo_titre' => 'Film TerangaScan : la commande à table par QR code',
+				'seo_description' => 'En 49 secondes, une commande passe du menu en photos à la cuisine, puis à la caisse. Le film motion design de TerangaScan, signé Nasir Consulting à Dakar.',
+				'seo_image' => '@partage-terangascan.jpg',
 			),
 		),
 		'la-boutique-reste-ouverte' => array(
@@ -281,16 +282,17 @@ return array(
 	),
 
 	'n360_solution' => array(
-		'nasir-resto' => array(
-			'titre'   => 'Nasir Resto',
-			'extrait' => 'La commande à table par QR code : le client scanne, choisit, suit son plat et paie depuis son téléphone. Le restaurant reçoit tout en direct.',
-			'image'   => 'nasir-resto-plat-servi.webp',
+		'terangascan' => array(
+			'titre'   => 'TerangaScan',
+			'ancien'  => 'nasir-resto',
+			'extrait' => 'La commande à table par QR code : le client scanne, choisit en photo, suit son plat et paie depuis son téléphone. Le restaurant voit toutes ses tables sur un écran.',
+			'image'   => 'terangascan-table.webp',
 			'champs'  => array(
-				'court'           => 'Nasir Resto',
+				'court'           => 'TerangaScan',
 				'couleur'         => '#10183F',
-				'seo_titre'       => 'Commande par QR code pour restaurant à Dakar | Nasir Resto',
-				'seo_description' => 'Vos clients scannent le QR code de leur table, commandent et paient par Wave, Orange Money ou en espèces. Demandez une démonstration de Nasir Resto.',
-				'seo_image'       => '@partage-nasir-resto.jpg',
+				'seo_titre'       => 'Commande par QR code pour restaurant à Dakar | TerangaScan',
+				'seo_description' => 'TerangaScan : vos clients scannent le QR code de leur table, commandent et paient par Wave, Orange Money ou en espèces. Demandez une démonstration.',
+				'seo_image'       => '@partage-terangascan.jpg',
 			),
 		),
 		'madia'       => array(

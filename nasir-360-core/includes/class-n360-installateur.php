@@ -139,7 +139,7 @@ final class N360_Installateur {
 					<li>Les contenus déjà présents sont reconnus à leur adresse : aucun doublon, aucune adresse perdue.</li>
 					<li>Une copie des textes, des pages et des réglages est gardée avant tout changement. Le retour arrière se trouve dans Nasir 360 > Mise en ligne.</li>
 					<li>L’article et la page d’exemple de WordPress sont mis à la corbeille, et le nom « Mon site » devient « Nasir Consulting ».</li>
-					<li><?php echo $films ? 'Paquets de films actifs : ' . esc_html( $films ) . ' films complets seront ajoutés.' : 'Activez aussi les trois paquets « Nasir 360 Films » pour ajouter les films complets. Ils peuvent aussi être installés après.'; ?></li>
+					<li><?php echo $films ? 'Paquets de films actifs : ' . esc_html( $films ) . ' films complets seront ajoutés.' : 'Activez aussi les quatre paquets « Nasir 360 Films » pour ajouter les films complets. Ils peuvent aussi être installés après.'; ?></li>
 					<li><?php echo $elementor ? 'Elementor est actif : chaque page sera modifiable avec lui.' : '<strong>Elementor n’est pas actif.</strong> Les pages s’afficheront, mais activez-le d’abord pour pouvoir les modifier.'; ?></li>
 				</ul>
 				<p><label><input type="checkbox" name="n360_remplacer" value="1" <?php checked( ! $fait || $retard ); ?>> Remplacer le contenu des pages et des fiches déjà présentes par la nouvelle version</label></p>
@@ -283,8 +283,17 @@ final class N360_Installateur {
 	 */
 	private static function texte( $fichier ) {
 		$chemin = N360_CHEMIN . 'contenu/textes/' . basename( $fichier );
-		$t      = is_readable( $chemin ) ? (string) file_get_contents( $chemin ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions -- Fichier local de l'extension.
-		$base   = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+		return self::liens( is_readable( $chemin ) ? (string) file_get_contents( $chemin ) : '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Fichier local de l'extension.
+	}
+
+	/**
+	 * Adapte les liens internes d'un texte fourni à un site installé dans un sous-dossier.
+	 *
+	 * @param string $t Texte.
+	 * @return string
+	 */
+	private static function liens( $t ) {
+		$base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
 		return $base ? str_replace( 'href="/', 'href="' . $base . '/', $t ) : $t;
 	}
 
@@ -450,74 +459,186 @@ final class N360_Installateur {
 		$ordre = 0;
 		foreach ( $d[ $type ] as $slug => $c ) {
 			$ordre += 10;
-			$texte  = isset( $c['texte'] ) ? $c['texte'] : '';
-			if ( 'nc_service' === $type ) {
-				$texte = self::texte( 'service-' . $slug . '.html' );
-			} elseif ( 'post' === $type ) {
-				$texte = self::texte( 'article-' . $slug . '.html' );
-			}
-			$id    = self::trouver( $type, $slug );
-			if ( ! $id && in_array( $type, array( 'nc_partner', 'nc_team', 'nc_testimonial' ), true ) ) {
-				foreach ( array_merge( array( $c['titre'] ), isset( $c['alias'] ) ? $c['alias'] : array() ) as $nom ) {
-					$id = $id ? $id : self::trouver_titre( $type, $nom );
-				}
-			}
-			$neuf  = ! $id;
-			N360_Secours::reprendre( $id );
-			N360_Secours::noter( $id );
-			$p     = array(
-				'post_type'    => $type,
-				'post_status'  => 'publish',
-				'post_title'   => $c['titre'],
-				'post_name'    => $slug,
-				'post_content' => $texte,
-				'post_excerpt' => isset( $c['extrait'] ) ? $c['extrait'] : '',
-				'menu_order'   => $ordre,
-				'comment_status' => 'closed',
-			);
-			if ( ! empty( $c['date'] ) ) {
-				$p['post_date'] = $c['date'];
-				if ( strtotime( $c['date'] ) > current_time( 'timestamp' ) ) { // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Comparaison à l'heure du site.
-					unset( $p['post_date'] );
-				}
-			}
-			if ( $neuf ) {
-				$id = wp_insert_post( wp_slash( $p ), true );
-				if ( ! is_wp_error( $id ) ) {
-					N360_Secours::noter( $id, true );
-				}
-			} elseif ( 'post' === $type ) {
-				$id = (int) $id; // Les articles déjà publiés ne sont jamais réécrits.
-			} elseif ( self::$remplacer ) {
-				$maj = array( 'ID' => $id, 'menu_order' => $ordre, 'post_title' => $p['post_title'] );
-				if ( $p['post_excerpt'] ) {
-					$maj['post_excerpt'] = $p['post_excerpt'];
-				}
-				if ( $p['post_content'] ) {
-					$maj['post_content'] = $p['post_content'];
-				}
-				$id = wp_update_post( wp_slash( $maj ), true );
-			}
-			if ( is_wp_error( $id ) ) {
-				throw new RuntimeException( esc_html( $c['titre'] . ' : ' . $id->get_error_message() ) );
-			}
-			if ( ! empty( $c['image'] ) && ( $neuf || self::$remplacer || ! has_post_thumbnail( $id ) ) ) {
-				$image = self::media( $c['image'] );
-				if ( $image ) {
-					set_post_thumbnail( $id, $image );
-				}
-			}
-			self::champs( $id, isset( $c['champs'] ) ? $c['champs'] : array(), $neuf );
-			if ( ! $neuf && self::$remplacer && isset( $c['champs']['defi'] ) ) {
-				delete_post_meta( $id, '_n360_objectifs' ); // Repris dans « Le défi » depuis la version 1.1.
-			}
-			if ( ! empty( $c['secteur'] ) && ( $neuf || self::$remplacer || ! get_the_terms( $id, 'nc_sector' ) ) ) {
-				self::secteur( $id, $c['secteur'][0], $c['secteur'][1] );
-			}
-			if ( 'post' === $type && $neuf ) {
-				self::rubrique( $id );
+			self::fiche( $type, $slug, $c, $ordre );
+		}
+	}
+
+	/**
+	 * Installe ou met à jour une fiche.
+	 *
+	 * @param string   $type  Type.
+	 * @param string   $slug  Identifiant.
+	 * @param array    $c     Contenu fourni.
+	 * @param int|null $ordre Place dans la liste, ou null pour garder la sienne.
+	 * @return int
+	 */
+	private static function fiche( $type, $slug, $c, $ordre ) {
+		$texte  = isset( $c['texte'] ) ? self::liens( $c['texte'] ) : '';
+		if ( 'nc_service' === $type ) {
+			$texte = self::texte( 'service-' . $slug . '.html' );
+		} elseif ( 'post' === $type ) {
+			$texte = self::texte( 'article-' . $slug . '.html' );
+		}
+		$id    = self::trouver( $type, $slug );
+		if ( ! $id && in_array( $type, array( 'nc_partner', 'nc_team', 'nc_testimonial' ), true ) ) {
+			foreach ( array_merge( array( $c['titre'] ), isset( $c['alias'] ) ? $c['alias'] : array() ) as $nom ) {
+				$id = $id ? $id : self::trouver_titre( $type, $nom );
 			}
 		}
+		// Un contenu qui a changé de nom : la fiche d'avant est reprise, avec sa place et ses liens.
+		$repris = ! $id && ! empty( $c['ancien'] ) ? self::trouver( $type, $c['ancien'] ) : 0;
+		$id     = $id ? $id : $repris;
+		$neuf   = ! $id;
+		N360_Secours::reprendre( $id );
+		N360_Secours::noter( $id );
+		$p = array(
+			'post_type'    => $type,
+			'post_status'  => 'publish',
+			'post_title'   => $c['titre'],
+			'post_name'    => $slug,
+			'post_content' => $texte,
+			'post_excerpt' => isset( $c['extrait'] ) ? $c['extrait'] : '',
+			'menu_order'   => (int) $ordre,
+			'comment_status' => 'closed',
+		);
+		if ( ! empty( $c['date'] ) ) {
+			$p['post_date'] = $c['date'];
+			if ( strtotime( $c['date'] ) > current_time( 'timestamp' ) ) { // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- Comparaison à l'heure du site.
+				unset( $p['post_date'] );
+			}
+		}
+		if ( $neuf ) {
+			$id = wp_insert_post( wp_slash( $p ), true );
+			if ( ! is_wp_error( $id ) ) {
+				N360_Secours::noter( $id, true );
+			}
+		} elseif ( 'post' === $type ) {
+			$id = (int) $id; // Les articles déjà publiés ne sont jamais réécrits.
+		} elseif ( self::$remplacer ) {
+			$maj = array( 'ID' => $id, 'post_title' => $p['post_title'] );
+			if ( null !== $ordre ) {
+				$maj['menu_order'] = $ordre;
+			}
+			if ( $repris ) {
+				self::oublier( $id );
+				$maj['post_name'] = $slug; // L'ancienne adresse est redirigée toute seule.
+				if ( 'n360_film' === $type ) {
+					// Une nouvelle vidéo : Google attend sa date, pas celle de la précédente.
+					$maj += array( 'post_date' => current_time( 'mysql' ), 'post_date_gmt' => current_time( 'mysql', true ), 'edit_date' => true );
+				}
+			}
+			if ( $p['post_excerpt'] ) {
+				$maj['post_excerpt'] = $p['post_excerpt'];
+			}
+			if ( $p['post_content'] ) {
+				$maj['post_content'] = $p['post_content'];
+			}
+			$id = wp_update_post( wp_slash( $maj ), true );
+		}
+		if ( is_wp_error( $id ) ) {
+			throw new RuntimeException( esc_html( $c['titre'] . ' : ' . $id->get_error_message() ) );
+		}
+		if ( ! empty( $c['image'] ) && ( $neuf || self::$remplacer || ! has_post_thumbnail( $id ) ) ) {
+			$image = self::media( $c['image'] );
+			if ( $image ) {
+				set_post_thumbnail( $id, $image );
+			}
+		}
+		self::champs( $id, isset( $c['champs'] ) ? $c['champs'] : array(), $neuf );
+		if ( ! $neuf && self::$remplacer && isset( $c['champs']['defi'] ) ) {
+			delete_post_meta( $id, '_n360_objectifs' ); // Repris dans « Le défi » depuis la version 1.1.
+		}
+		if ( ! empty( $c['secteur'] ) && ( $neuf || self::$remplacer || ! get_the_terms( $id, 'nc_sector' ) ) ) {
+			self::secteur( $id, $c['secteur'][0], $c['secteur'][1] );
+		}
+		if ( 'post' === $type && $neuf ) {
+			self::rubrique( $id );
+		}
+		return (int) $id;
+	}
+
+	/**
+	 * Une fiche change de nom : ce qui décrivait l'ancien contenu s'efface, vidéos et textes pour Google compris.
+	 *
+	 * @param int $id Fiche.
+	 */
+	private static function oublier( $id ) {
+		foreach ( array( 'video', 'video_large', 'video_legere', 'video_url', 'boucle', 'apercu', 'carton', 'soustitres', 'centre' ) as $cle ) {
+			delete_post_meta( $id, '_n360_' . $cle );
+		}
+		foreach ( array( 'title', 'metadesc', 'opengraph-title', 'opengraph-description', 'opengraph-image', 'opengraph-image-id', 'twitter-title', 'twitter-description', 'twitter-image', 'twitter-image-id' ) as $cle ) {
+			delete_post_meta( $id, '_yoast_wpseo_' . $cle );
+		}
+	}
+
+	/**
+	 * Met à jour une seule fiche avec le contenu fourni, page Elementor comprise. Les autres ne bougent pas.
+	 *
+	 * @param string $type Type.
+	 * @param string $slug Identifiant.
+	 * @return int
+	 */
+	public static function une_fiche( $type, $slug ) {
+		$d = self::donnees();
+		if ( ! isset( $d[ $type ][ $slug ] ) ) {
+			return 0;
+		}
+		$avant            = self::$remplacer;
+		self::$remplacer = true;
+		try {
+			$id    = self::fiche( $type, $slug, $d[ $type ][ $slug ], null );
+			$pages = self::pages();
+			if ( $id && 'n360_solution' === $type && isset( $pages[ $type ][ $slug ] ) ) {
+				self::construire( $id, $pages[ $type ][ $slug ]['sections'] );
+			}
+			// Yoast enverrait l'image à la une, en WebP : WhatsApp et Facebook lisent mieux l'image de partage.
+			$image = $id && defined( 'WPSEO_VERSION' ) && ! get_post_meta( $id, '_yoast_wpseo_opengraph-image', true ) ? (int) n360_champ( $id, 'seo_image' ) : 0;
+			if ( $image && wp_get_attachment_url( $image ) ) {
+				update_post_meta( $id, '_yoast_wpseo_opengraph-image', wp_get_attachment_url( $image ) );
+				update_post_meta( $id, '_yoast_wpseo_opengraph-image-id', $image );
+			}
+		} finally {
+			self::$remplacer = $avant;
+		}
+		return $id;
+	}
+
+	/**
+	 * Fichiers fournis avec l'extension.
+	 *
+	 * @return string[]
+	 */
+	public static function noms_medias() {
+		return array_keys( self::fichiers() );
+	}
+
+	/**
+	 * Réglages d'un bloc au format d'Elementor, avec ses valeurs d'origine.
+	 *
+	 * @param string $nom      Section.
+	 * @param array  $reglages Valeurs qui les remplacent.
+	 * @return array
+	 */
+	public static function reglages_widget( $nom, $reglages = array() ) {
+		$w = self::widget( $nom, $reglages );
+		return $w['settings'];
+	}
+
+	/**
+	 * Réglages du premier bloc d'un type dans une page fournie.
+	 *
+	 * @param string $slug Page.
+	 * @param string $nom  Section.
+	 * @return array
+	 */
+	public static function reglages_page( $slug, $nom ) {
+		$pages = self::pages();
+		foreach ( $pages['page'][ $slug ]['sections'] as $s ) {
+			if ( $nom === $s[0] ) {
+				return self::reglages_widget( $nom, isset( $s[1] ) ? $s[1] : array() );
+			}
+		}
+		return array();
 	}
 
 	/**
@@ -1092,6 +1213,9 @@ final class N360_Installateur {
 			'/realisations/'  => '/nos-realisations/',
 			'/secteur/*'      => '/nos-realisations/',
 			'/category/blog/' => '/blog/',
+			// Nasir Resto s'appelle TerangaScan depuis la version 1.5.
+			'/solutions/nasir-resto/' => '/solutions/terangascan/',
+			'/films/nasir-resto/'     => '/films/terangascan/',
 			'/sitemap_index.xml' => '/sitemap.xml', // Sans effet tant que Yoast publie le sien.
 		);
 		foreach ( $redirections as $source => $cible ) {

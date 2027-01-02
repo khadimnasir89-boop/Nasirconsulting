@@ -41,6 +41,9 @@ return array(
 	'/comparer-devis-site-internet-dakar/',
 	'/fiche-google-dakar-peu-appels/',
 	'/forfait-community-management-dakar/',
+	// Solution renommée avec la version 1.5 : des QR codes et des liens déjà envoyés portent encore ces adresses.
+	'/solutions/nasir-resto/',
+	'/films/nasir-resto/',
 	'/sitemap_index.xml',
 	'/feed/',
 );

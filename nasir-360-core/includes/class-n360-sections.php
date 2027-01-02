@@ -143,13 +143,13 @@ final class N360_Sections {
 						'Solutions',
 						array(
 							array(
-								'solution' => '#n360_solution/nasir-resto',
+								'solution' => '#n360_solution/terangascan',
 								'accroche' => 'La commande à table par QR code',
-								'texte'    => 'Le client scanne le code de sa table, choisit, commande et paie depuis son téléphone. La cuisine reçoit la commande en direct.',
-								'film'     => '@nasir-resto-salle-en-direct.mp4',
-								'image'    => '@nasir-resto-salle-affiche.webp',
+								'texte'    => 'Le client scanne le code de sa table, choisit en photo, suit sa commande et paie depuis son téléphone. La cuisine et la caisse voient tout en direct.',
+								'film'     => '@terangascan-etapes.mp4',
+								'image'    => '@terangascan-etapes-affiche.webp',
 								'fond'     => '#10183F',
-								'demo'     => '/contact/?poles=nasir-resto&motif=demonstration&de=Nasir%20Resto#devis',
+								'demo'     => '/contact/?poles=terangascan&motif=demonstration&de=TerangaScan#devis',
 							),
 							array(
 								'solution' => '#n360_solution/madia',
@@ -211,14 +211,16 @@ final class N360_Sections {
 				'nom'    => 'Solution à la une',
 				'icone'  => 'eicon-device-mobile',
 				'champs' => array(
-					'titre'      => self::c( 'enseigne', 'Titre', "Nasir\nResto" ),
+					'titre'      => self::c( 'enseigne', 'Titre', 'TerangaScan' ),
 					'balise'     => self::c( 'choix', 'Niveau du titre', 'h2', array( 'choix' => $balises ) ),
-					'accroche'   => self::c( 'texte', 'Accroche', 'La commande à table, en direct' ),
+					'logo'       => self::c( 'image', 'Logo de la solution', '', array( 'aide' => 'Facultatif, au-dessus de l’accroche. En blanc ou en couleurs claires : le fond est sombre.' ) ),
+					'accroche'   => self::c( 'texte', 'Accroche', 'La commande à table par QR code' ),
 					'texte'      => self::c( 'zone', 'Texte', '' ),
 					'points'     => self::c( 'liste', 'Points clés', array(), array( 'champs' => array( 'texte' => self::c( 'texte', 'Point', '' ) ) ) ),
 					'mise'       => self::c( 'choix', 'Présentation', 'film', array( 'choix' => array( 'film' => 'Film en fond', 'ecrans' => 'Écrans de l’application' ) ) ),
 					'film'       => self::c( 'video', 'Film en boucle' ),
 					'affiche'    => self::c( 'image', 'Image avant le film' ),
+					'voile'      => self::c( 'choix', 'Voile sur le film', 'plein', array( 'choix' => array( 'plein' => 'Normal', 'leger' => 'Léger : l’image est déjà sombre à gauche et en haut' ) ) ),
 					'ecran'      => self::c( 'image', 'Écran d’ordinateur' ),
 					'telephone'  => self::c( 'image', 'Écran de téléphone' ),
 					'fond'       => self::c( 'couleur', 'Couleur de fond', '#10183F' ),
@@ -228,7 +230,7 @@ final class N360_Sections {
 					'bouton2'    => self::c( 'texte', 'Second bouton', 'Demander une démonstration' ),
 					'lien2'      => self::c( 'lien', 'Lien du second bouton', '/contact/' ),
 					'qr'         => self::c( 'oui', 'Afficher un QR code à scanner', '' ),
-					'qr_lien'    => self::c( 'lien', 'Adresse ouverte par le QR code', '/solutions/nasir-resto/' ),
+					'qr_lien'    => self::c( 'lien', 'Adresse ouverte par le QR code', '/solutions/terangascan/' ),
 					'qr_titre'   => self::c( 'texte', 'Titre du QR code', 'Table 5' ),
 					'qr_texte'   => self::c( 'texte', 'Texte sous le QR code', 'Scannez pour essayer' ),
 				),
@@ -253,7 +255,9 @@ final class N360_Sections {
 					'intro'  => self::c( 'zone', 'Introduction', 'Publicités, motion design, films institutionnels. Touchez une image pour lancer le film.' ),
 					'choix'  => self::c( 'contenus', 'Films à montrer', array(), array( 'contenu' => 'n360_film', 'aide' => 'Laissez vide pour suivre la liste de Nasir 360 > Films : même ordre, et les nouveaux films arrivent seuls.' ) ),
 					'nombre' => self::c( 'nombre', 'Nombre', 8 ),
-					'mise'   => self::c( 'choix', 'Présentation', 'rail', array( 'choix' => array( 'rail' => 'Bande qui défile', 'grille' => 'Grille détaillée' ) ) ),
+					'mise'   => self::c( 'choix', 'Présentation', 'rail', array( 'choix' => array( 'rail' => 'Bande qui défile', 'grille' => 'Grille détaillée', 'une' => 'Un seul film, en grand' ) ) ),
+					'extrait' => self::c( 'video', 'Extrait muet du film en grand (16:9)', '', array( 'aide' => 'Facultatif, pour « Un seul film, en grand ». Sans lui, l’image du film est affichée.' ) ),
+					'vue'    => self::c( 'image', 'Image du film en grand (16:9)' ),
 					'bouton' => self::c( 'texte', 'Bouton', 'Tous les films' ),
 					'lien'   => self::c( 'lien', 'Lien du bouton', '/films/' ),
 				),
@@ -365,12 +369,37 @@ final class N360_Sections {
 						array(
 							'champs' => array(
 								'titre'  => self::c( 'texte', 'Titre', '' ),
-								'texte'  => self::c( 'zone', 'Texte', '' ),
+								'texte'  => self::c( 'zone', 'Texte', '', array( 'aide' => 'Sous un écran en grand, une ligne par point : « Titre | texte ».' ) ),
 								'image'  => self::c( 'image', 'Capture' ),
-								'format' => self::c( 'choix', 'Appareil', 'tel', array( 'choix' => array( 'tel' => 'Téléphone', 'ordi' => 'Ordinateur' ) ) ),
+								'petite' => self::c( 'image', 'Capture pour téléphone', '', array( 'aide' => 'Facultatif : remplace une capture d’ordinateur trop petite à lire sur un téléphone.' ) ),
+								'format' => self::c( 'choix', 'Appareil', 'tel', array( 'choix' => array( 'tel' => 'Téléphone', 'ordi' => 'Ordinateur', 'large' => 'Ordinateur, en grand' ) ) ),
 							),
 						)
 					),
+				),
+			),
+			'comptoir'    => array(
+				'nom'    => 'Simulateur de commande',
+				'icone'  => 'eicon-click',
+				'champs' => self::titre( "Faites avancer\nune commande" ) + array(
+					'intro' => self::c( 'zone', 'Introduction', 'Vous êtes au comptoir. Appuyez sur le bouton du ticket et regardez le téléphone du client.' ),
+					'table' => self::c( 'texte', 'Table', 'Table 5' ),
+					'plats' => self::c(
+						'liste',
+						'Plats commandés',
+						array(
+							array( 'nombre' => '2', 'plat' => 'Yassa poulet', 'precision' => 'Sans piment' ),
+							array( 'nombre' => '1', 'plat' => 'Dibi agneau', 'precision' => '' ),
+						),
+						array(
+							'champs' => array(
+								'plat'      => self::c( 'texte', 'Plat', '' ),
+								'nombre'    => self::c( 'texte', 'Quantité', '1' ),
+								'precision' => self::c( 'texte', 'Précision du client', '' ),
+							),
+						)
+					),
+					'total' => self::c( 'texte', 'Total', '10 500 FCFA' ),
 				),
 			),
 			'tarifs-tete' => array(
@@ -513,6 +542,21 @@ final class N360_Sections {
 			$p = absint( $valeur ) ? get_post( absint( $valeur ) ) : null;
 		}
 		return $p instanceof WP_Post && 'publish' === $p->post_status ? $p : null;
+	}
+
+	/**
+	 * Un lien vers la page d'un film : ses attributs pour la visionneuse, sinon une chaîne vide.
+	 *
+	 * @param array|string $lien Champ « URL » d'Elementor ou adresse.
+	 * @return string
+	 */
+	public static function film_lie( $lien ) {
+		$chemin = (string) wp_parse_url( n360_url( is_array( $lien ) ? ( isset( $lien['url'] ) ? $lien['url'] : '' ) : $lien ), PHP_URL_PATH );
+		if ( ! preg_match( '~/films/([a-z0-9-]+)/?$~', $chemin, $m ) ) {
+			return '';
+		}
+		$p = get_page_by_path( $m[1], OBJECT, 'n360_film' );
+		return $p && 'publish' === $p->post_status ? N360_Medias::donnees_film( $p->ID ) : '';
 	}
 
 	/**

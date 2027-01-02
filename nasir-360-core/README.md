@@ -1,4 +1,4 @@
-# Nasir 360 Core 1.4
+# Nasir 360 Core 1.5
 
 Extension WordPress du site Nasir Consulting. Elle contient tout le contenu et les outils ; l'apparence est dans le thème **Nasir 360**.
 
@@ -8,7 +8,7 @@ Il faut WordPress 6.6 ou plus récent et PHP 7.4 ou plus récent. Un hébergemen
 
 1. Sauvegardez le site : fichiers et base de données, depuis le panneau de l'hébergeur.
 2. Vérifiez qu'**Elementor** (version gratuite) est installé et activé.
-3. **Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis activez. Faites de même avec `nasir-360-films-1.zip`, `nasir-360-films-2.zip` et `nasir-360-films-3.zip`.
+3. **Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis activez. Faites de même avec les quatre paquets, de `nasir-360-films-1.zip` à `nasir-360-films-4.zip`.
 4. **Apparence > Thèmes > Ajouter > Téléverser** : `nasir-360-theme.zip`, puis activez.
 5. **Nasir 360 > Installer le contenu** : cliquez sur « Installer le site ». Les films vont dans la médiathèque et les contenus d'exemple de WordPress à la corbeille. Le nom du site et l'heure de Dakar sont réglés s'ils étaient restés par défaut.
 6. Si un message propose de désactiver l'ancienne extension « Nasir Consulting Core », acceptez : Nasir 360 la remplace. Vos services, réalisations et références restent en place.
@@ -16,13 +16,20 @@ Il faut WordPress 6.6 ou plus récent et PHP 7.4 ou plus récent. Un hébergemen
 
 Les anciennes adresses restent valables ou sont redirigées. Pour revenir en arrière : **Nasir 360 > Mise en ligne > Remettre le site comme avant**, puis réactivez l'ancien thème et l'ancienne extension.
 
-## Mettre à jour depuis la version 1.1, 1.2 ou 1.3
+## Mettre à jour depuis la version 1.1, 1.2, 1.3 ou 1.4
 
-**Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis « Remplacer la version actuelle ». Faites de même pour le thème, dans **Apparence > Thèmes**. Les paquets de films ne changent pas. À la première ouverture de l'administration, les pages reçoivent leurs retouches, sauf là où vous avez modifié le texte dans Elementor.
+1. Sauvegardez le site.
+2. **Extensions > Ajouter > Téléverser** : `nasir-360-core.zip`, puis « Remplacer la version actuelle ».
+3. Restez sur la page qui suit quelques secondes : un message annonce la fin. Les images sont copiées d'abord, puis les pages changent en une fois. Si la copie est interrompue, le site garde ses pages d'avant et reprend à la prochaine ouverture de l'administration.
+4. Facultatif : `nasir-360-films-4.zip`, à installer et activer. Il ajoute la version horizontale du film TerangaScan, lue sur les écrans larges.
+
+Depuis la 1.3 ou une version plus ancienne, mettez aussi le thème à jour dans **Apparence > Thèmes**.
+
+La version 1.5 remplace « Nasir Resto » par **TerangaScan** : page de la solution, film, accueil, page Solutions, formulaire, menus et textes pour Google, Yoast compris. Les adresses `/solutions/nasir-resto/` et `/films/nasir-resto/` mènent aux nouvelles : les liens et les QR codes déjà diffusés restent valables. Vos autres pages ne changent pas.
 
 ## Mettre à jour depuis la version 1.0
 
-Même ordre : l'extension, les trois paquets de films, puis le thème. À chaque téléversement, choisissez « Remplacer la version actuelle ». Ouvrez ensuite **Nasir 360 > Installer le contenu** et cliquez sur « Mettre le contenu à jour ».
+Même ordre : l'extension, les quatre paquets de films, puis le thème. À chaque téléversement, choisissez « Remplacer la version actuelle ». Ouvrez ensuite **Nasir 360 > Installer le contenu** et cliquez sur « Mettre le contenu à jour ».
 
 La case « Remplacer le contenu… » décide du sort de vos corrections : cochée, les pages prennent les nouveaux textes ; décochée, vos textes restent et seuls les manques sont ajoutés. Dans les deux cas, une copie est gardée : **Nasir 360 > Mise en ligne > Remettre le site comme avant**.
 
@@ -53,7 +60,7 @@ La page **Mise en ligne** réunit :
 | Le menu | Apparence > Menus |
 | Le titre et la phrase dans Google, l'image de partage | La boîte « Référencement » de la page |
 
-Dans Elementor, les 25 blocs du site sont dans la catégorie **Nasir 360**.
+Dans Elementor, les 26 blocs du site sont dans la catégorie **Nasir 360**.
 
 **Menu.** Une page de plus dans Apparence > Menus trouve sa place : si la ligne est pleine, le menu passe sur deux lignes.
 
@@ -68,6 +75,8 @@ Pour écrire un prix dans un texte, collez `[n360_prix cle="site-vitrine"]` : il
 La vidéo part en morceaux de 2 Mo au plus : la limite d'envoi de l'hébergement ne bloque pas. Après une coupure, choisissez à nouveau le même fichier : l'envoi reprend où il s'était arrêté. Exportez en MP4 (H.264), idéalement sous 20 Mo. Les sous-titres `.srt` sont convertis en `.vtt`.
 
 **Film de l'accueil.** Il porte l'étiquette « Film de l'accueil » dans la liste. Remplacez sa vidéo pour changer le film joué dans le logo. Pour en choisir un autre, modifiez le premier bloc de la page Accueil dans Elementor. Les téléphones reçoivent une version légère (moins de 1 Mo, muette) ; le film complet arrive quand le visiteur active le son. Si vous remplacez la vidéo, ajoutez aussi sa version légère dans la fiche du film : sans elle, un film de plus de 1,5 Mo attend un appui sur téléphone.
+
+**Une solution.** La page TerangaScan se modifie dans Elementor. Le bloc « Simulateur de commande » laisse le visiteur faire avancer un ticket : changez la table, les plats et le total dans ses réglages. Dans « Écrans d'application », une capture d'ordinateur peut avoir une version pour téléphone, plus lisible. Le bloc « Films » sait aussi présenter un seul film en grand.
 
 **Partenaires.** L'accueil montre une sélection de logos et un bouton vers la liste complète, sur la page L'agence. Un logo ajouté dans Nasir 360 > Références apparaît seul dans cette liste.
 

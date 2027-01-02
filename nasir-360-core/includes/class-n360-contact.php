@@ -64,6 +64,17 @@ final class N360_Contact {
 	}
 
 	/**
+	 * Identifiants qui ont changé de nom : un lien déjà envoyé à un client coche toujours la bonne case.
+	 *
+	 * @param string[] $slugs Identifiants reçus.
+	 * @return string[]
+	 */
+	public static function actuels( $slugs ) {
+		$noms = array( 'nasir-resto' => 'terangascan' );
+		return array_map( static function ( $s ) use ( $noms ) { return isset( $noms[ $s ] ) ? $noms[ $s ] : $s; }, $slugs );
+	}
+
+	/**
 	 * Tout ce que l'on peut demander : services, films et solutions, identifiant => nom court.
 	 *
 	 * @return string[]
@@ -132,7 +143,7 @@ final class N360_Contact {
 		$debut           = $lire( 'debut' );
 		$d['debut']      = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $debut ) && strtotime( $debut ) ? $debut : '';
 		$poles           = array();
-		$choisi          = isset( $_POST['poles'] ) && is_array( $_POST['poles'] ) ? array_map( 'sanitize_title', wp_unslash( $_POST['poles'] ) ) : array();
+		$choisi          = isset( $_POST['poles'] ) && is_array( $_POST['poles'] ) ? self::actuels( array_map( 'sanitize_title', wp_unslash( $_POST['poles'] ) ) ) : array();
 		foreach ( self::choix() as $slug => $nom ) {
 			if ( in_array( $slug, $choisi, true ) ) {
 				$poles[] = $nom;
